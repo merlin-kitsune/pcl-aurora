@@ -1493,7 +1493,7 @@
 1873	cc-tweaked-fabric		CC: Tweaked for Fabric
 1874	simple-farming		简单农业 (Simple Farming)
 1875	bigger-packets-please		Bigger Packets Please
-1876	lockyz-extra-dimensions-mod	ledm	更多维度世界 (Lockyz Extra Dimensions Mod)
+1876		ledm	更多维度世界 (Lockyz Extra Dimensions Mod)
 1877	psi-combat-magic		Psi: Combat Magic
 1878	dtphc		动态的树：潘马斯附属 (Dynamic Trees - Pam's Harvestcraft Compat)
 1879	largefluidtank	large-fluid-tank	大型储罐 (Large Fluid Tank)
@@ -5188,7 +5188,6 @@
 6050	leapoffaith-forge		信仰之跃 (Leap of Faith)
 6051	top-plus		TOP Plus
 6052	refined-storage-fluxified	refined-storage-fluxified	Refined Storage Fluxified
-6053	quit-confirm		Quit Confirm
 6054	compressedcreativity	compressedcreativity	压缩动力 (Compressed Creativity)
 6055	applied-mekanistics	applied-mekanistics	应用能源：通用机械附属 (Applied Mekanistics)
 6056	craftdumper		CraftDumper
@@ -5818,7 +5817,7 @@
 6754	throwable-blocks		Throwable Blocks
 6755	ancient-warfare-3	ancient-warfare	古代战争3 (Ancient Warfare 3)
 6756	no-chat-reports	no-chat-reports	禁用聊天举报 (No Chat Reports)
-6757	valleycraft	valleycraft	ValleyCraft
+6757	valleycraft		ValleyCraft
 6758	no-xp-bar		No Xp Bar!
 6759	towers-of-the-wild-additions	towers-of-the-wild-additions	Towers of the Wild: Additions
 6760	world-of-pure-imagination		想象界 (World of Pure Imagination)
@@ -5931,7 +5930,6 @@
 6888	dimensional-paintings	dimensional-paintings	维度绘画 (Dimensional Paintings)
 6889	item-recycler		物品回收机 (Item Recycler)
 6890	linsapi		LinsAPI
-6891	titlechanger		标题切换器 (TitleChanger)
 6892	adobe-blocks-2		Adobe Blocks 2
 6893	menacing-monsters		Menacing Monsters
 6894	packing-tape		Packing Tape
@@ -6970,7 +6968,7 @@
 8098	better-questing-gamestages-expansion	better-questing-gamestages-expansion	更好的任务-游戏阶段扩展 (Better Questing - Gamestages Expansion)
 8099	omega-chips	omega-chips	Omega Chips
 8100	youdroppedthis	youdroppedthis	You Dropped This
-8103	toomanyorigins		TooManyOrigins
+8103	toomanyorigins	toomanyorigins	TooManyOrigins
 8104	evil-regeneration	evil-regeneration	Evil Regeneration
 8105	food-treasure-box		食物宝盒 (Food Treasure Box)
 8106	revolution		Revolution
@@ -7025,7 +7023,7 @@
 8165	avaritia-port-fabric		Greedy Grinding Mod - Avaritia (Fabric)
 8166	explorify		Explorify – Dungeons & Structures
 8167	variant-bookshelves-fabric	variant-bookshelves	Variant Bookshelves
-8168	variant-tiered-shields-fabric		Variant Shields
+8168	variant-tiered-shields-fabric	variant-shields	Variant Shields
 8169	libertys-villagers	libertyvillagers	自由村民 (Liberty's Villagers)
 8171	rough-mobs-2		粗暴的怪物2 (Rough Mobs 2)
 8172	barren-isles		Barren Isles
@@ -11164,6 +11162,7 @@
 13070	oneironaut	oneironaut	Oneironaut
 13072	celestial-core		星月核心 (Celestial Core)
 13074	colorablefox		可染色狐狸/色绘你狐革 (Colorable Fox)
+13075	archeology-api		Archeology API
 13076	rpg-parties	rpg-parties	RPG Parties
 13077	astikor-carts-tfc	tfc-astikor-carts	Astikor Carts TFC
 13078	nanexs-mobs		Nanex's Mobs
@@ -11448,7 +11447,6 @@
 13396	audino	audino	Audino
 13397	tabbychat-unofficial	tabbychat-unofficial	TabbyChat Unofficial 1.7.10
 13398	odyssey-quests	odyssey-quests	Odyssey Quests / Heracles
-13399	flapjacks-economy		Jack's Economy (Create Edition)
 13400		onion-onion	Onion Onion
 13401	relics-vivid-light-addon	relics-vivid-light-addon	Relics: Vivid Light Addon
 13402	tofucreate	tofu-create	Tofu Create
@@ -12362,7 +12360,7 @@
 14490	ender-relay	ender-relay-ff	Ender Relay
 14491	enchanted-effects		Enchanted Effects
 14492	emi-create-schematics	emi-create-schematics	EMI: Create Schematics
-14493	the-silence		The Silence
+14493	the-silence	the-silence	The Silence
 14494	infinite-music-fabric	infinite-music	Music Delay Remover (Infinite Music)
 14495	kakapos	kakapos	Kakapos
 14496		tome-reader	Tome Reader
@@ -12379,7 +12377,6 @@
 14508	barbeques-delight	barbeques-delight	烧烤乐事 (Barbeque's Delight)
 14509	coffeecraft-by-blockbrothers	coffeecraft	CoffeeCraft
 14510	hearty-meals	hearty-meals	Hearty Meals
-14511		minecar-drill	Minecar Drill
 14513	enderfake		Enderfake
 14514		alwaysonline	Always Online
 14516		awakenedsilverfish	蠹虫觉醒了 (AwakenedSilverfish)
@@ -12560,7 +12557,7 @@
 14733	simple-pings	simple-pings	Simple Pings
 14734	great-scrollable-tooltips	great-scrollable-tooltips	Great Scrollable Tooltips
 14735	waterframes	waterframes	WATERFrAMES: Multimedia Displays
-14736	eugenes-whistle-spur	eugenes-whistle-spur	友止殷的马哨和马刺 (Eugene's Whistle & Spur)
+14736		eugenes-whistle-spur	友止殷的马哨和马刺 (Eugene's Whistle & Spur)
 14737	quickquark		畅启速始/夸克疾速启动 (QuickQuark)
 14738	minecraft-mineralogy		Minecraft Mineralogy
 14739	seed-delight	seed-delight	种子乐事 (Seed Delight)
@@ -14267,7 +14264,7 @@
 16781	endlesssword		无尽拔刀剑 (Endless Sword)
 16782	bh3		崩坏3
 16784	loaded-mods-checker	loadedmodschecker	存档模组核对 (Loaded Mods Checker)
-16785	i-have-slept		朕已安寝 (I have slept)
+16785	i-have-slept	i-have-slept	朕已安寝 (I have slept)
 16786		itemstackpromax	物品堆叠ProMax (ItemStackProMax)
 16787	item-split-bug-fix	item-split-bug-fix	物品分裂修复 (Item Split Bug Fix)
 16788	spontaneous-replace-cobwebbed	spontaneous-replace-cobwebbed	自然更替：蛛丝网迹 (Spontaneous-Replace: Cobwebbed)
@@ -14340,7 +14337,6 @@
 16866		2d-minecraft	2D Minecraft
 16867	till-it-breaks-updated	till-it-breaks-updated	Till It Breaks Updated
 16868	debark	debark	Debark
-16869	till-it-breaks		Till it Breaks
 16870	end-reborn-expansion	end-reborn	End Reborn
 16871		origins-genshin	Origins: Genshin
 16874	the-glitched-one		The Glitched One
@@ -14417,7 +14413,7 @@
 16958		ripples-of-the-past-made-in-heaven-addon	RotP：天堂制造附属 (Ripples of the Past: Made in Heaven Addon)
 16959		ripples-of-the-past-c-moon-addon	RotP：新月附属 (Ripples of the Past: C-Moon Addon)
 16960	imbued-gear	imbued-gear	Imbued Gear
-16961	tacz-js		TaCZ JS
+16961	tacz-js	tacz-js	TaCZ JS
 16962	ipla	ipla	Ipla
 16963	bcg-util		BCG Util
 16964	sciophobia	sciophobia	全局自定义文本阴影渲染 (Sciophobia)
@@ -15922,7 +15918,7 @@
 18824	ae2-mousetweaks-fix	ae2-mousetweaks-fix	AE2 + Mouse Tweaks Fix
 18825	ae2-qol-recipes	ae2-qol-recipes	AE2 QoL Recipes
 18826	cyberspace	cyberspace	Cyberspace
-18828	lazy-display-stand	lazy_display_stand	懒人展示架 (Lazy Display Stand)
+18828	lazy-display-stand		懒人展示架 (Lazy Display Stand)
 18829	engineered-compatibility	engineered-compatibility	Engineered Compatibility
 18830	create-abyss-catalysis	createabysscatalysis	机械动力：深渊催化 (Create: AbyssCatalysis)
 18832		worlddownloaderlegacy	世界下载器旧版 Forge (WorldDownloaderLegacy)
@@ -16100,7 +16096,7 @@
 19034		sprint-on-ctrl	Sprint on CTRL
 19035	kill-counter-kill-streak-announcer-mob-death		连杀计数 (Kill Counter)
 19036	calm-down-dog	calm-down-dog	Calm down, dog!
-19037	keybinding-hider		按键绑定隐藏器 (KeyBinding Hider)
+19037	keybinding-hider	keybinding-hider	按键绑定隐藏器 (KeyBinding Hider)
 19038	darkerer	darkerer	Darkerer
 19039	no-more-sleep-problems	no-more-sleep-problems	No More Sleep Problems
 19040	configbackuper	configbackuper	Config Backuper
@@ -16953,7 +16949,7 @@
 20069	create-qol	create-qol	Create: Quality Of Life
 20070	create-remote-terminal	create-remote-terminal	机械动力：远程终端 (Create: Remote Terminal)
 20071	fallen-fungus		Fallen Fungus
-20073	songs-of-war		战争之歌 (Songs of War)
+20073	songs-of-war	songs-of-war	战争之歌 (Songs of War)
 20074	cataclysm-summons	cataclysm-summons	Cataclysm Summons
 20075	cutepuppymod	cutepuppymod	CutePuppyMod
 20076	giant-swamp-tree	giant-swamp-tree	沼泽巨树 (Giant Swamp Tree)
@@ -17091,7 +17087,7 @@
 20233		eventbenchmark	事件性能测试 (EventBenchmark)
 20234	no-more-garbage-in-cell		No More Garbage In Cell
 20235	pick-up-filter-puf	pick-up-filter	Pick Up Filter
-20237	identity-fix-morph		Identity Fix (Morph)
+20237	identity-fix-morph	identity-fix	Identity Fix (Morph)
 20239	stick-it	stick-it	Stick It!
 20240	aimod		AI Chat Mod
 20241	epca	epca	终末-归寄万物 (End-Parasitize and Convert All)
@@ -17896,7 +17892,7 @@
 21181	quickelytraswapperplus-client	elytraswapper+	ElytraSwapper+ / Quick Elytra Swapper
 21182		elytrakey	ElytraKey
 21183	elytraswapperplus		Elytra Swapper + [Server]
-21184	taste-fatigue	taste-fatigue	味觉疲劳 (Taste Fatigue)
+21184		taste-fatigue	味觉疲劳 (Taste Fatigue)
 21185	realistic-nametag	realistic-nametag	Realistic Nametag
 21186	hitboxplus	hitboxplus	HitBox+ / HitBoxPlus
 21187		hittable	Hittable
@@ -18620,7 +18616,7 @@
 22027	chat-calculator	chat-calculator	Chat Calculator
 22029	unbreakable-leads	unbreakable-leads	Unbreakable Leads
 22030	mortality-a-terramity-addon	mortality-a-terramity-addon	Mortality - A Terramity Addon
-22033	chatjs		ChatJS
+22033	chatjs	chatjs	ChatJS
 22034	let-me-peek	peekmod	Let Me Peek
 22035	persistent-players		Persistent Players
 22036	torchmaster-cobblemon-compat		Torchmaster Cobblemon Compat
@@ -19421,7 +19417,6 @@
 23018		lastwords	鸳鸯董卓 (LastWords)
 23020		bubble-column-tweaks	气泡柱调整 (Bubble Column Tweaks)
 23022		villager-inventory-hwyla-plugin	Villager Inventory Plugin for Hwyla forks
-23023	blessfulled		Blessfulled: Damage Indicators+
 23024	irregular-implements	irregular-implements	Irregular Implements
 23025	sounds-be-gone	soundsbegone	Sounds Be Gone!
 23026		copper-grates-bubble	Copper Grates Bubble
@@ -19438,7 +19433,7 @@
 23039	dimensions-of-alexs-caves	dimensions-of-alexs-caves	Alex的洞穴：维度 (Dimensions-of-Alex's-Caves)
 23040	better-combat-particle	better-combat-particle	更好的战斗粒子 (Better Combat Particle)
 23041	vsplit	vsplit	V裂 (VSplit)
-23042	taczcurios	taczcurios	TaCZ饰品 (TaczCurios)
+23042	taczcurios		TaCZ饰品 (TaczCurios)
 23043	jeai		Just Enough Artificial Intelligence
 23046	unofficial-variedcommodities		Unofficial VariedCommodities
 23047	literal-sky-block-neo		Literal Sky Block Neo
@@ -19538,6 +19533,7 @@
 23168	tameableminisheep	tameableminisheep	TameableMinisheep
 23169	tameablemossbloom	tameablemossbloom	TameableMossbloom
 23170	wolf-armor-and-storage-legacy	wolf-armor-and-storage-legacy	Wolf Armor & Storage Legacy
+23172		mcedia	McediaTV
 23174	phonk-edit	phonk-edit	Phonk Edit
 23175	ae2addonlib		AE2AddonLib
 23176	infinity-mending-datapack-mod		Infinity and Mending
@@ -19857,7 +19853,6 @@
 23538	comes-alive-reworked		凡家物语：重制 (Comes Alive Reworked)
 23539	better-animal-feeding	better-animal-feeding	Better Animal Feeding
 23540	tiny-dragons	tiny-dragons	Tiny Dragons
-23541		eternal_winter_mirage	永冬幻境 (Eternal Winter Mirage)
 23542	tightfire	tightfire	Tightfire
 23543	wax-item-frames	wax-item-frames	Wax Item Frames
 23544	obese-crops	obese-crops	Obese Crops
@@ -20364,7 +20359,7 @@
 24161	legend-gear		LegendGear
 24162	fruitydelight	fruitydelight	水果乐事 (FruityDelight)
 24164	terran-expansion		Terran Expansion
-24165	anvilcraft-kubejs	anvilcraf-kubejs	铁砧工艺：KubeJS (AnvilCraft: KubeJS)
+24165	anvilcraft-kubejs		铁砧工艺：KubeJS (AnvilCraft: KubeJS)
 24166	steam-n-rails-neoforge	create-steam-n-rails-1.21.1	机械动力汽鸣铁道：重铸 (Steam 'n' Rails NeoForge)
 24167	foxified-dense-flowers	foxified-dense-flowers	Foxified Dense Flowers
 24168	chickens-2	chickens-2	Chickens 2: The Beakquel
@@ -20608,7 +20603,6 @@
 24469		log-filter1	日志过滤器 (Log Filter)
 24470	icustommenu		ICustomMenu
 24481		configurationsbackport	ConfigurationsBackport
-24483		day-counter-plus	Day Counter Plus
 24484	spore-underground-bunker-spawner-compat	sporeunderground-bunker-spawner-compat	Spore&Underground Bunker Spawner Compat
 24485		bta	British Transport Addon
 24486	sneak-push	sneak-push	Sneak Push
@@ -20634,7 +20628,7 @@
 24508	marvelous-species	marvelous-species	Marvelous Species
 24509		blink-eye	Blinkeye
 24510	sporeadds	sporeadds	Sporeadds
-24511	lord-of-the-mysteries-craft	lotmc	Lord of the Mysteries Craft
+24511	lord-of-the-mysteries-craft		Lord of the Mysteries Craft
 24513	weather2-remaster-addon-weather-computers-and		Weather, Computers and Broadcast
 24514		particleculling-1.8.9-port	粒子渲染机制优化 1.8.9 移植版 (ParticleCulling 1.8.9 port)
 24515		renderlib-1.8.9-port	RenderLib 1.8.9 port
@@ -21180,7 +21174,6 @@
 25178	mobcivics	mobcivics	MobCivics
 25180	tarotcards-remastered	tarotcards-remastered	塔罗牌：重制 (TarotCards: Remastered)
 25181	copyblock	copyblock	复制方块 (Copy Block)
-25182		apocalypse_end	天启终焉 (Apocalypse End)
 25184		bypass-fabric-check	Bypass Fabric Check
 25186	tensionadd		剑拔弩张之时附加 (TensionAdd)
 25187		trim-upgrade-core	纹饰增强 : 核心 (Trim Upgrade : Core)
@@ -21401,7 +21394,7 @@
 25439	better-trim-tooltips-forge	better-trim-tooltips-forge	更好的盔甲纹饰提示 (Better Trim Tooltips)
 25440	shutter-up	shutter-up	Shutter Up!
 25441		pridespecial	PrideSpecial Reborn
-25442	worldgenfeaturefix	worldgenfeaturefix	WorldgenFeatureFix
+25442		worldgenfeaturefix	WorldgenFeatureFix
 25443	bloodmoon-update		Bloodmoon Update
 25444	immersive-gateways	immersive-gateways	Immersive Gateways
 25445	slabbed	slabbed	Slabbed
@@ -21557,7 +21550,6 @@
 25626		loots	Loots
 25629	sophisticated-jei-index	sophisticated-jei-index	精妙背包：JEI 索引升级 (Sophisticated JEI Index)
 25630	tropicraft-legacy	tropicraft-legacy	Tropicraft Legacy
-25631	tcrmodsfilter		TCRMODSFilter
 25632	no-worldgen-warning		No Worldgen Warning
 25633	p1neros-epic-bow		P1nero's Epic Bow
 25634	p1neros-primal-arena-dimension		P1nero's Primal Arena Dimension
@@ -22024,7 +22016,7 @@
 26157		bosscraft-unofficial-port	Bosscraft 2
 26158	yunbeiuc	yunbeiuc	云北城建 (Yunbei Urban Construction)
 26159	log-deduplicator		Log Deduplicator
-26161	project-atmosphere		Project Atmosphere: Realistic Climate & Weather
+26161	project-atmosphere	project-atmosphere	Project Atmosphere: Realistic Climate & Weather
 26162		happy-ghast-shoot	Happy Ghast Shoot
 26163	naming-unconvention	naming-unconvention	Naming Unconvention
 26164	apotheosis-localized		神化本地化 (Apotheosis Localized)
@@ -22726,7 +22718,7 @@
 26966		golemscript	GolemScript
 26967	grindstone-sharpener	grindstone-sharpener	磨刀石 (Grindstone Sharpener)
 26968	dynamiducts		DynamiDucts
-26969	more-creeps-and-weirdos-revival	more-creeps-revival	More Creeps And Weirdos Revival
+26969	more-creeps-and-weirdos-revival		More Creeps And Weirdos Revival
 26970	rolling-giant-oldest-view	rolling-giant-oldest-view	Rolling Giant: Oldest View
 26971	nvl-simple-blocks		NVL Simple Blocks
 26974	beyond-the-skybox	beyond_the_skybox	Beyond_The_Skybox
@@ -22940,7 +22932,6 @@
 27216		optionalfurnacesmelting	OptionalFurnaceSmelting
 27217	just-enough-recipe-sharing	just-enough-recipe-sharing	Just Enough Recipe Sharing
 27218	surface-geodes	surface-geodes	Surface Geodes
-27219	emiaccelerator		EMIAccelerator
 27220	yazzs-dungeons-and-legends		Yazz's Dungeons and Legends
 27221	point-your-destination		目之所及！ (Point Your Destination!)
 27222	deep-retrograde	deep-retrograde	Deep-Retrograde
@@ -23128,7 +23119,6 @@
 27429	just-dire-things-forge	just-dire-things-forge	Just Dire Things [Forge]
 27430	fluid-pipes	fluidpipes	Fluid Pipes
 27431	nekoration-remastered		猫咪装饰：重置 (Nekoration Remastered)
-27432		chislate	锲石 (Chislate)
 27433		astralrail-cube	星轨立方 (Astralrail Cube)
 27434	more-zombies-legacy		更多僵尸 (Mo' Zombies)
 27435	lotr-horse-heal-alert		魔戒马匹喂食提醒 (LOTR Horse Heal Alert)
@@ -23598,7 +23588,7 @@
 27959	fungalworks	fungalworks	菌材实料 (Fungalworks)
 27960	slice-by-slice	slice-by-slice	片片俱到 (Slice by Slice)
 27961	auto-config		自动配置 API (Auto Config API)
-27962	small-progressions-2	small-progressions-2	Small Progressions 2
+27962	small-progressions-2		Small Progressions 2
 27963	methane-ice	methane-ice	可燃冰 (Methane Ice)
 27964	xaeromapstages		Xaero地图阶段控制 (XaeroMapStages)
 27965		inventorio-extra	Inventorio Extra
@@ -24097,7 +24087,6 @@
 28548	starter-cabin	starter-cabin	初始小屋 (Starter Cabin)
 28549	efab-unofficial		EFab 非官方版 (EFab - Unofficial)
 28551	true-power-optimization	true-power-optimization	True POWER: Optimization
-28555		handycommands_lff	奇妙命令 (HandyCommands)
 28556		anyslottotem	图腾随行 (AnySlotTotem)
 28557		ffcraft	FFCraft
 28558	daily-bounty		每日悬赏 (Daily Bounty)
@@ -24222,7 +24211,6 @@
 28709		sbl	SLB
 28710	jawas-lightsaber	jawas-lightsaber	Jawa's Lightsaber
 28711	slashblade-double-edged-reforged	slashbladedouble-edged-reforged	拔刀剑：双刃重铸 (SlashBlade: Double Edged Reforged)
-28713	odventure-core		OdvenTure-Core
 28714	meds-and-herbs-automated	meds-and-herbs-automated	机械动力：药物和草药自动化 (Create: Meds and Herbs: Automated)
 28715		sable-ragdoll-corpse	Sable: Ragdoll Corpse
 28716		coylocker123-ashes-mod	灰烬 (Ashes)
@@ -24341,7 +24329,7 @@
 28856		fast-masa-configui	Fast Masa ConfigUI
 28857	rankboard	rankboard	排行榜计分板 (RankBoard)
 28860	cobblemon-trainers-backpack	cobblemon-trainers-backpack	Cobblemon: Trainers Backpack
-28861	lightload		LightLoad
+28861	lightload	lightload	LightLoad
 28863	tfc-music-maker		TFC Music Maker
 28864	jade-sable-compat	jade-sable-compat	Jade Sable Compat
 28865	tierify	tierify	Tierify
@@ -24433,6 +24421,7 @@
 28968		lava-pockets-removed	Lava Pockets Removed
 28969	precraft-accelerator	pcaprecraft-accelerator	前置合成管理器 (PreCraft Accelerator)
 28970	prospect	prospect	Prospect
+28971		wayfarer-in-game-gis-system	越陌度阡 (Wayfarer)
 28972		mekanismlightning-generator	通用机械：闪电发电机 (Mekanism: Lightning Generator)
 28973		rs2ae_cell	RS Network Cell / ae2linkrs
 28974	eating-animation-fork		进食动画分叉版 (Eating Animation Fork)
@@ -24660,7 +24649,7 @@
 29254	tree-chopper-continued		砍树延续版 (Tree Chopper Continued)
 29256		worldgen-devtools	世界生成开发工具 (Worldgen Devtools)
 29258		carpet-ice-addition	冰毯 (Carpet Ice Addition)
-29260	ala-industrial	ala-industrial	Ala Industrial
+29260	ala-industrial		Ala Industrial
 29262	greglink		格雷桥接器 (GregLink)
 29263		automaticcrafting	自动合成台 (Auto Crafter)
 29264		the-final-boss	The Final Boss
@@ -25015,7 +25004,6 @@
 29734	notify-server-messages		Notify (Server messages)
 29735		intelium-mod	Intelium
 29736	cnpc-bettercombat		CNPC BetterCombat
-29737	orcinvasion		兽人入侵 (orcinvasion)
 29739	superb-warfare-refabricated	superb-warfare-refabricated	Superb Warfare ReFabricated
 29741	mca-quests	mca-quests	MCA: Quests
 29742	fish-n-ships	fish-n-ships	Fish N' Ships
@@ -25081,7 +25069,7 @@
 29813	matrix-speak-to-me	matrix-speak-to-me	Matrix, Speak to me!
 29814	targetsindicate		目标血显 (Targets Indicate)
 29815	nineturnring	nine_turn_ring	九转戒 (Nine Turn Ring)
-29816	compass-to-map	compass-to-map	Compass to Map: JourneyMap
+29816	compass-to-map		Compass to Map: JourneyMap
 29817	endsustain	endsustain	落幕终焉 (endsustain)
 29818	cobblemarket	cobblemarket	方可梦市场 (CobbleMarket)
 29821		dialogautologin	dialog auto login
@@ -25120,7 +25108,6 @@
 29857	immersive-fixes-old-ie	immersive-fixes-old-ie	沉浸工程修复 - 旧版 IE (Immersive Fixes - Old IE)
 29858	my-nethers-delight-fix	my-nethers-delight-fix	Farmer's Delight Addon Fixes
 29860	cdna	cdna	Chest DNA
-29861		presence-footsteps-lite	脚步声 Lite (Presence Footsteps Lite)
 29863	dungeon-train	dungeon-train	地牢列车 (Dungeon Train: A Lore-Rich Roguelite RPG Adventure)
 29864	tacz-accessory-table	tacz-accessory-table	TaCZ配件桌 (TaCZ Accessory Table)
 29866	findme-cobblemon		找到我：方块宝可梦 (FindMe: Cobblemon)
@@ -25364,7 +25351,6 @@
 30183	recipehandlerragecraftedition		合成冲突消除：重铸版 (No More Recipe Conflict Reforged)
 30184	keymap-viewer	keymap-viewer	按键大师 (Keymap Viewer)
 30188	multitools-enhanced	multitool-enhanced	Multitools Enhanced
-30190	cc-my-peripheral-extender	cc-my-peripheral-extender	外设扩展器 (Peripheral Extender)
 30191	hbmtweaks		HBMtweaks
 30192	chaosworld-core		乱界核心 (ChaosWorld-Core)
 30193	pinyin-search-for-sophisticated-backpacks		精妙背包拼音搜索 (Sophisticated Backpacks Pinyin)
@@ -25877,7 +25863,7 @@
 30861	create-magic-blueprint		机械动力：魔法蓝图 (Create: Magic Blueprint)
 30862	really-fast-load		Really Fast Load
 30863	bossesrise-cinematic-unlock		Bosses'Rise 镜头限制移除 (Bosses'Rise Cinematic Unlock)
-30864	dnfenhance	dnfenhance	装备强化 (DNF Enhance)
+30864	dnfenhance		装备强化 (DNF Enhance)
 30865	matcha-flavoured-fabric	matcha-flavoured-fabric	Matcha Flavoured Fabric
 30866	mc-258859	mc-258859	Steep Surfaces / MC-258859
 30867	bayou-reimagined		长沼蓝调：重新构想 (Bayou Blues: Reimagined)
@@ -25956,13 +25942,14 @@
 30965	throwabletorches	throwabletorches	ThrowableTorches
 30966	hooked-sable-physics-link		抓钩物理结构兼容 (Hooked Sable Physics Link)
 30967	cataclysm-curios-edited		灾变饰品槽位修改 (Cataclysm Curios Edited)
+30968		primogemcraft	原石工艺：重生 (PrimogemCraftNeo)
 30969	ice-and-fire-rlcraft-modern		冰火传说-RLCraft现代版 (Ice and Fire: RLCraft Modern)
 30970	miguelnetwork		米格尔网络 (MiguelNetwork)
 30971	schematicaplusreforged		SchematicaPlusReforged
 30974	maledict		咒邪 (Maledict)
 30976	classic-gamerule	classic-gamerule	Classic Gamerule
 30977	poopy-cobblemon		Poopy Cobblemon
-30978	quick-container-tabs		便捷容器标签 (Quick Container Tabs)
+30978	quick-container-tabs	quick-container-tabs	便捷容器标签 (Quick Container Tabs)
 30979	mineagent	mineagent	MineAgent
 30980		crosshair-damage-indicator	Crosshair Damage Indicator
 30981	bedrock-allow-deny-border		Bedrock Allow Deny Border
@@ -25980,19 +25967,19 @@
 30999	rainbow-lotus		彩虹莲 (Rainbow Lotus)
 31000	twilight-sparks-delight		暮光乐事 / 暮光农家乐 (Twilight Spark's Delight)
 31001	cataclysm-primed-soul-addon-unofficial-work-in		Cataclysm Primed Soul Addon
-31003	blackannins-drone		BlackAnnin的无人机 (BlackAnnin's Drone)
+31003	blackannins-drone	blackannins-drone	BlackAnnin的无人机 (BlackAnnin's Drone)
 31004	better-ie-coke-oven		更好的沉浸工程焦炉 (Better IE Coke Oven)
 31005	eosp2p		EOSP2P
 31006	more-health-reforged		更多生命：重铸版 (More Health (Reforged))
 31007	fastadvancements		FastAdvancements
-31008	vulkan-early-loading		Vulkan 早期加载 (Vulkan Early Loading)
+31008	vulkan-early-loading	vulkan-early-loading	Vulkan 早期加载 (Vulkan Early Loading)
 31009		nera_jadis	Nera Jadis: Arcane Arsenal
 31010	refugee		难民 (Refugee)
 31011	genshin-moonoracle		原神：月谕圣牌 (Genshin Moon Oracle)
 31012	the-call-of-carmen		卡门的呼唤 (The Call of Carmen)
 31013	manabove		高人一等 (ManAbove)
 31014	create-shining-stage		机械动力：闪耀舞台 (Create Shining Stage)
-31015	external-override-model-library		外置模型拓展 (External Override Model Library)
+31015	external-override-model-library	external-override-model-library	外置模型拓展 (External Override Model Library)
 31016	simpledifficulty-reforged	simpledifficulty-reforged	坚定意志：重铸版 (SimpleDifficulty Reforged)
 31018	continuity-version-fix		Continuity Version Fix
 31019	mekanism-empowered-unleashed		通用机械：增强·解放 (Mekanism: Empowered Unleashed)
@@ -26042,6 +26029,7 @@
 31070	akadaemon-addon		Akadaemon Addon
 31071	eternal-golden-apple	eternal-golden-apple	永恒金苹果 (Eternal Golden Apple)
 31072	modern-damage-system		现代化伤害系统 (Modern Damage System)
+31075		elementmark	元素标记 (ElementMark)
 31076	redstone-circuit		红石电路 (Redstone Circuit)
 31077	elytra-renewed		鞘翅革新 (Elytra Renewed)
 31078	parallelapi		Parallel API
@@ -26055,7 +26043,7 @@
 31089	player-interact		玩家交互 (Player Interact)
 31090	minecraft-earth-reborn		Minecraft Earth Reborn
 31100	laicaps	laicaps	Laicaps
-31101	epiphany-extra		顿悟 · 拓展 (Epiphany Extra)
+31101	epiphany-extra	epiphany-extra	顿悟 · 拓展 (Epiphany Extra)
 31102	eternity-enchantment		永恒附魔 (Eternity Enchantment)
 31103		ae2cc-bridge-forge	AE2CC Bridge Forge
 31105	lycanitestweaks		LycanitesTweaks
@@ -26065,6 +26053,7 @@
 31111	better-snow-villages		更好的雪村 (Better Snow Villages)
 31112	cyberware-unofficial		机械改造非官方版 (Cyberware Unofficial)
 31113	antos	antos	AntOS Computer | Quests + Guidebook
+31116		ae2-channel-alert	AE2频道过载提示音 (AE2 Channel Alert)
 31117	ssc-lso-compat		SSC LSO Compat
 31118	locknar-door-kick		TaCZ-动画附加 (Tacz-Animation-Additions)
 31119	loot-bag-renewed-fixed-version		战利品包-修复版 (Loot Bag - Renewed (Fixed Version))
@@ -26096,7 +26085,7 @@
 31148	create-feed-me-packages		机械动力：喂我发包！ (Create: Feed Me Packages!)
 31149	attributelimiter	attribute-limiter	属性限制器 (AttributeLimiter)
 31150	easy-ants	easy-ants	Easy Ants
-31151	cgc-compat-legacyitem		自定义枪械永续兼容：夕拾 (CGC Compat: LegacyItem)
+31151	cgc-compat-legacyitem	cgc-compat-legacyitem	自定义枪械永续兼容：夕拾 (CGC Compat: LegacyItem)
 31152	cgc-compat-shader	cgc-compat-shader	自定义枪械永续兼容：光影 (CGC Compat: Shader)
 31153		cc-audio-expand	CC音频拓展 (CC Audio Expand)
 31154	jdt-kubejs		JDT KubeJS
@@ -26158,15 +26147,16 @@
 31227		simple-backups-for-fabric	简单备份 Fabric 版 (Simple Backups for Fabric)
 31229	autofarming		自动农场 (Auto Farm / AutoFarming)
 31230	not-enough-game-designs	not-enough-game-designs	Not Enough Game Designs
-31232	endless-inventory-refined-integration		留了亿手 (Endless-Inventory Refined Integration)
+31232	endless-inventory-refined-integration	endless-inventory-refined-integration	留了亿手 (Endless-Inventory Refined Integration)
 31234		guard-villagers-tacz-support	警卫村民 TaCZ 支持 (Guard Villagers TACZ Support)
 31235	smart-workbench		智能工作台 (Smart Workbench)
 31236	variants-more		Variants & More
 31237	salt-powder		盐与火药 (Salt & Powder)
 31238	oritech-addons-one		Oritech：插件合一 (Oritech Addons One)
 31239	junjietrafficmod		俊杰的交通模组 (JunjieTraffic)
-31240	how-to-go		问道 (How To Go)
+31240	how-to-go	howtogo	问道 (How To Go)
 31242	epic-sanji-fork		Epic Fight - Epic Sanji Fork
+31243		anima-mitama	赋灵 (Anima)
 31244	bloodbathen	bloodbathen	Bloodbathen
 31246		p2p-logistics	P2P Logstics
 31247	bedrock-skins	bedrock-skins	基岩版皮肤 (Bedrock Skins)
@@ -26175,6 +26165,7 @@
 31251	maid-construction		女仆建筑 (Maid Construction)
 31254	touhoulittlemaidcombat		车万女仆：战斗增强 (Touhou Little Maid: Combat Plus)
 31255	promaid		更智能的车万女仆 (Promaid)
+31258		touhou-little-maidmaid-command-chat	车万女仆：女仆指令聊天 (Touhou Little Maid: Maid Command Chat)
 31259	touhou-little-maid-unofficial		车万女仆：非官方移植版 (Touhou Little Maid: Unofficial)
 31260	fenneclib		漠漠的前置库 (FennecLib / MomoLib)
 31261	amethyst-craft-time-and-space		紫水晶工艺 (Amethyst Craft)
@@ -26186,7 +26177,6 @@
 31269	nsukdelightcropaddons		NSUK：乐事作物附属 (NSUK Delight Crop Addons)
 31271	tacz-burst-pitch		压音订正 (TACZ Burst Pitch)
 31273		bye-bye-buttons	Bye Bye Buttons
-31274		tpa-tinmoli	Tpa Tinmoli
 31275	anvilcraft-tofusthinking		铁砧工艺：豆之思维 (AnvilCraft: Tofu's Thinking)
 31276	infinity-what		什么无限? (Infinity What)
 31278	hexcasting-legacy		咒法学：遗产 (Hex Casting: Legacy)
@@ -26255,6 +26245,7 @@
 31360	yakisugi	yakisugi	Yakisugi
 31362	disease		疾病 (Disease)
 31363	create-fly-farmers	create-fly-farmers	Create Fly: Farmer's Recipes
+31364		create-better-wrench	机械动力：更好的扳手 (Create Better Wrench)
 31365	create-aeronautics-easy-assembly	create-aeronautics-easy-assembly	机械动力航空学：简易组装 (Create Aeronautics : Easy Assembly)
 31366	emf-compat-parcool		实体模型特性兼容：跑酷！ (EMF Compat: Parcool!)
 31368	hp-end-expansion		末地生物拓展 (HP End Expansion)
@@ -26287,6 +26278,7 @@
 31399	concurrent-chunk-management-engine-forge		Concurrent Chunk Management Engine - Forge
 31400	echo-warrior	echo-warrior	英灵回响 (Echo Warrior)
 31401	echoes-core		Echoes Core
+31403		curios-slot	自定义生物饰品栏 (Curios Slot)
 31404	carry-cats	carry-cats!	Carry Cats!
 31405	immaterial-drawers		Immaterial Drawers
 31406	tainted-tools		污浊工具 (Tainted Tools)
@@ -26305,7 +26297,7 @@
 31424	book-of-sins		罪孽之书 (Book of Sins)
 31426	vaskars-remains		Vaskars Remains
 31429	the-long-travail		苦旅 (The Long Travail)
-31430	brnquest		BRNQuest
+31430	brnquest	brnquest	BRNQuest
 31431	chickens-neo		鸡 (Chickens)
 31434	bundle-stash	bundle-stash	探囊取物 (Bundle Stash)
 31435	projectexpansionneo		等价升华：Neo (ProjectExpansionNeo)
@@ -26313,9 +26305,10 @@
 31441	health-up		HEALTH UP
 31442	forge-client-reset-packet		Forge Client Reset Packet
 31443	gregtech-6-neoforge		格雷科技 6 NeoForge (GregTech 6 NeoForge)
-31444	no-starry-drunkenness		啊啊啊啊啊吃天体果实能不能不要有星辉酩酊 (No Starry Drunkenness)
+31444	no-starry-drunkenness	no-starry-drunkenness	啊啊啊啊啊吃天体果实能不能不要有星辉酩酊 (No Starry Drunkenness)
 31449	ok-integrated-dynamics	ok-integrated-dynamics	OK Integrated Dynamics
 31450	create-crafts-additions-adapted		Create Crafts & Additions: Adapted
+31451		stevens-mod-api	Steven's Mod API
 31452	plague-disease		鼠疫 (Plague Disease)
 31453	origins-legacy-neoforged	origins-legacy-neoforged	Origins Legacy: NeoForged
 31454	origins-legacy	origins-legacy	Origins: Legacy
@@ -26352,7 +26345,7 @@
 31497	sulfur-and-potassium-1-20-1-backport		Sulfur and Potassium Backport
 31499	spatial-gui	spatial-gui	Spatial GUI
 31500	everrose	everrose	蔷薇合金 (Everrose)
-31503	coreppr		避雷针爬行者 (Lightning Rod Creeper)
+31503	coreppr	lightning-rod-creeper	避雷针爬行者 (Lightning Rod Creeper)
 31505	random-equipment-attributes		装备随机属性 (Random Equipment Attributes)
 31506	omni-display		全周天驾驶舱 (Omni Display)
 31507	cthulhu-creatures		克苏鲁生物 (cthulhu creatures)
@@ -26373,13 +26366,15 @@
 31526	vaskars-opus		Vaskars Opus
 31530	ultra-enchanment		附魔进阶/究极附魔 (Ultra Enchantment)
 31531	splatter	splattermod	沉浸式血液飞溅 (Immersive Blood Splatters)
-31532	barebonesbrews		粗简制药 (BareBonesBrews)
+31532	barebonesbrews	barebonesbrews	粗简制药 (BareBonesBrews)
 31533	huaxia-delight		华夏乐事 (Huaxia Delight)
 31535	kanhe		勘合 (Kanhe)
 31537	simple-voice-chat-voice-hijacking		简单语音聊天语音劫持
 31540	akiyggdrasil		AkiYggdrasil
 31542	freetrading		Freetrading
 31547	local-capes	local-capes	本地披风 (Local Capes)
+31548		create-nowaterwheel	Create: NoWaterwheel
+31549		opengl-error-log-prevent	OpenGL Error log prevent
 31550	camera-monitoring-fully-customizable		Camera Monitoring
 31551	irons-nouveau		Iron与新生魔艺 (Iron & Nouveau)
 31552		infinisteak	InfiniSteak
@@ -26391,7 +26386,7 @@
 31559	crafttweaker-gui	crafttweaker-gui	CraftTweaker GUI
 31560	mangakacraft		Mangakacraft
 31562	blocksmith-voxel-weapons	blocksmith	Blocksmith - Voxel Weapons
-31564	hot-kekes-invisible-entity-glass		hot_keke的隐藏实体玻璃 (hot_keke's Invisible Entity Glass)
+31564	hot-kekes-invisible-entity-glass	hot_kekes-invisible-entity-glass	hot_keke的隐藏实体玻璃 (hot_keke's Invisible Entity Glass)
 31565	tickcontrol		Tick 控制 (Tick Control)
 31567	golden-cow		牛来 (Niu Lai)
 31569	transmutator-automator		嬗变台：大变 (Transmutator Automator)
@@ -26708,7 +26703,6 @@
 31979	net-music-splayer-bridge		网络音乐机：SPlayer桥 (Net Music: SPlayer Bridge)
 31980	togetherforever		TogetherForever
 31981	netherite-tweaks	netherite_tweaks	Netherite Tweaks
-31983	eschaton-dragon-addon		终焉之龙 (Eschaton Dragon Addon)
 31985	mysterious-spells		Mysterious Spells
 31986	mcg-core-api		MCG 核心 (MCG Core [API])
 31987	hybrid-api	hybrid-api	Hybrid API
@@ -26799,7 +26793,7 @@
 32095	createmomosadditions		机械动力：莫的新马达添加 (Create Momos Additions)
 32096	mo-functional-stick		莫的功能棒工具包 (Mo Functional Stick)
 32097	mo-mod-pack-of-millenaire-quick		Mo Mod Pack Of Millénaire Quick
-32098	swordrealm		剑界 (Sword Realm)
+32098	swordrealm	swordrealm	剑界 (Sword Realm)
 32099	thermal-shock-reforged		Thermal Shock Reforged
 32100	alterna		Alterna: Ancient Echoes Below
 32102	lets-do-legacy	lets-do-legacy	Legacy
@@ -27016,7 +27010,6 @@
 32394	slashblade-tinkers		拔刀剑：匠魂 (SlashBlade: Tinkers)
 32395	gendustry-ceu		Gendustry CEu
 32397	dragon-spider-queen-dragon-survival-addon		Dragon Spider Queen
-32398	lost-in-oldcraft-exe		Lost in Oldcraft.jar
 32399	sus-archaeology		可疑的考古 (Sus Archaeology)
 32400	stagecoach		Feelix's Stagecoach
 32401	loot-table-studio		战利品表工坊 (Loot Table Studio)
@@ -27064,7 +27057,7 @@
 32459	mob-cinema		Mob Cinema
 32460	fancy-items-	fancyitems	Fancy Items‎
 32461	mlp-lucky		神话幸运方块 (Mythic Lucky Block)
-32464	mentalmagic		精神魔法 (Mental Magic)
+32464	mentalmagic	mentalmagic	精神魔法 (Mental Magic)
 32465	sable-aerodynamic		Sable: AeroDynamic
 32466	workstation-grimoire		工作站魔典 (Workstation Grimoire)
 32467	lunalaces-potion-overhaul		LunaLace的炼金术 (LunaLace's Potion Overhaul)
@@ -27298,7 +27291,7 @@
 32788	selective-rendering		选择性渲染 (Selective Rendering)
 32789	shortcuts-panel		快捷面板 (Shortcuts Panel)
 32790	viewport-cam		建模视图 (ViewportCam)
-32791	sweeping-view		横扫视图 (Sweeping View)
+32791	sweeping-view	sweeping-view	横扫视图 (Sweeping View)
 32793	abs-tool		Ab's Tool
 32794	homestead-sell-veggie-fabric		多多卖菜-Fabric (Homestead Sell Veggie-Fabric)
 32796	lunalaces-gomoku		LunaLace的五子棋 (LunaLace's Gomoku)
@@ -27318,9 +27311,9 @@
 32821	sophisticated-core-unofficial-fabric-continuation		精妙核心（非官方 Fabric 移植续） (Sophisticated Backpacks (Unofficial Fabric Continuation))
 32822	isometric-projection		等轴投影 (Isometric Projection)
 32824	better-ball-ui		更好的精灵球界面 (Better Ball UI（for Pixelmon）)
-32825	gravityengine		重力引擎 (GravityEngine)
+32825	gravityengine	gravityengine	重力引擎 (GravityEngine)
 32828	crh-hexie		CRH和谐 (Hexie)
-32830	annoying-villagers		恼人的村民 (Annoying Villagers)
+32830	annoying-villagers	annoying-villagers	恼人的村民 (Annoying Villagers)
 32831	mercenary-horn		我的佣兵团 AI NPC (Mercenary Horn AI NPC)
 32832	wiki-window		Wiki Window
 32835	mesa-backport		Mesa Backport

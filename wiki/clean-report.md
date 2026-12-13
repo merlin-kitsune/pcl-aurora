@@ -1,6 +1,6 @@
-# wiki_clean 报告（2026-12-12）
+# wiki_clean 报告（2026-12-13）
 
-raw=33477 kept=28047 no_link=5430 links_dropped=1076 cf_unverified=5643 dup_lost=51 final=27996
+raw=33477 kept=28040 no_link=5437 links_dropped=1069 cf_unverified=5643 dup_lost=51 final=27989
 
 ## 被摘除的链接（最多 50 条：id, platform, slug, reason）
 55	cf	tale-of-kingdoms	name-mismatch
@@ -44,6 +44,7 @@ raw=33477 kept=28047 no_link=5430 links_dropped=1076 cf_unverified=5643 dup_lost
 1818	cf	galacticraft-legacy	name-mismatch
 1818	mr	galacticraft-legacy	name-mismatch
 1831	cf	cooked	name-mismatch
+1876	cf	lockyz-extra-dimensions-mod	name-mismatch
 1898	cf	mystical-adaptations	name-mismatch
 1960	cf	mob-kill-messages	name-mismatch
 1982	cf	resynth	name-mismatch
@@ -52,7 +53,6 @@ raw=33477 kept=28047 no_link=5430 links_dropped=1076 cf_unverified=5643 dup_lost
 2388	cf	transmutation-alchemy	name-mismatch
 2404	cf	old-combat-system	name-mismatch
 2466	cf	re-targetingapi	name-mismatch
-2517	cf	snowy-leaves	name-mismatch
 
 ## 同名 slug 冲突被摘除的链接（最多 50 条：id, platform, slug）
 322	cf	metallurgy
@@ -82,6 +82,7 @@ raw=33477 kept=28047 no_link=5430 links_dropped=1076 cf_unverified=5643 dup_lost
 1796	cf	touhou-little-maid
 1845	cf	galacticraft-legacy
 1845	mr	galacticraft-legacy
+1876	cf	lockyz-extra-dimensions-mod
 1898	cf	mystical-adaptations
 2104	mr	terrafirmacraft
 2404	cf	old-combat-system
@@ -104,7 +105,6 @@ raw=33477 kept=28047 no_link=5430 links_dropped=1076 cf_unverified=5643 dup_lost
 3737	cf	locatebiome
 3824	cf	thermal-foundation
 3837	mr	taterzens
-3890	mr	masterful-machinery
 
 ## 其余统计
-rows=33477 kept_rows=28047 no_link_rows=5430 dup_lost_rows=51 final_rows=27996
+rows=33477 kept_rows=28040 no_link_rows=5437 dup_lost_rows=51 final_rows=27989
