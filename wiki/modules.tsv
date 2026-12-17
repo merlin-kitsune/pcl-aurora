@@ -27672,6 +27672,7 @@
 33343	patchouli-packup		帕秋莉手册：整合 (patchouli packup)
 33344	applied-botanical-machinery		Applied Botanical Machinery
 33350	doltastic-enchantments	doltastic-enchantments	Doltastic Enchantments
+33351	farmers-delight-jei-slot-semantic-repair		农夫乐事JEI槽位语义修复 (Farmers Delight JEI Slot Semantic Repair)
 33353	alex-born-bans		Alex与Bron的部分行为禁止 (Alex Born Bans)
 33355	marsims-chaos-mod		Chaos Mod: Chaotic Technology
 33358		just-poker	扑克 (Just Poker)
@@ -27925,6 +27926,7 @@
 33745	tfc-atlas		TFC Atlas
 33747	fast-events		Fast Events
 33750	create-electrolysis-basin		机械动力：电解工作盆 (Create Electrolysis Basin)
+33752	cancle-super-glue-distance-limit		取消强力胶距离限制 (Cancel Super Glue Distance Limit)
 33760	asphodel-api	asphodel-api	Asphodel API
 33761	openui-mc		OpenUI MC
 33762	nstut-lib		NsTut Lib
@@ -28001,6 +28003,7 @@
 33869	make-avaritia-great-again		无尽擢升 (Make Avaritia Great Again)
 33870	universal-boss-respawner		通用Boss重生笼 (Universal Boss Respawner)
 33873	solarispatcher		Solaris Patcher
+33875	cykit		CYKit
 33876	openengineering		OpenEngineering
 33877	betterend-betternether-jei		更好的末地与下界 JEI (BetterEnd & BetterNether JEI)
 33878	jei-tofucraft		JEI 豆腐工艺 (JEI TofuCraft)
@@ -28038,3 +28041,23 @@
 33918	neurolink		脑机互联 (NeuroLink)
 33919	mo-creatures-revived		Mo' Creatures Revived
 33920	nei-guess		NEI Guess
+33922	homos-plight-gelotology		智人肇事 · 笑学 (HOMO's Plight-Gelotology)
+33923	reimagined-ysm		是，史蒂夫模型：重构想 (Reimagined YSM)
+33925	singleplayer-jitter-fix	singleplayer-jitter-fix	Singleplayer Jitter Fix
+33926	ultimate-storage		终极存储 (Ultimate Storage)
+33927	functional-storage-classic		Functional Storage Classic
+33928	porthole-quest		舷窗任务 (Porthole Quest)
+33929	resourceful-bees-vintage		缤纷蜜蜂：陈酿 (Resourceful Bees Vintage)
+33930	applied-energistics-2-gtnh		应用能源 2 GTNH 版 (Applied Energistics 2 GTNH)
+33933	oxycarbide		OxyCarbide
+33934	cb-in-survival		生存命令方块 (CB In Survival)
+33936	emergingtechnology		EmergingTechnology
+33937	dimension-separator	dimension-separator	Dimension Separator
+33938	neko-translator		Neko Translator
+33939	embers-restriction-lib		Ember's Restriction Lib
+33940	buildswarm		蜂群建造 (BuildSwarm)
+33942	per-aspera-ad-astra		循此苦旅 以达天际 (Per Aspera Ad Astra)
+33943	per-aspera-ad-astra-extras		循此苦旅 以达天际 • 附属 (Per Aspera Ad Astra · Extras)
+33947	create-linked-drains		机械动力: 可连接的分液池 (Create: Linked Drains)
+33948	aviation-warfare		Aviation Warfare
+33949	create-split-the-atom		Split the atom
