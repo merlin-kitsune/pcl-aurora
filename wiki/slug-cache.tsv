@@ -80,6 +80,7 @@ cf	abyssalcraft-heads	200	AbyssalCraft Heads	2026-12-13
 cf	abyssalcraft-integration	200	AbyssalCraft Integration	2026-12-13
 cf	abyssalcraft-remnant-tweaker	200	Abyssalcraft Remnant Tweaker	2026-12-13
 cf	abyssia	200	Abyssia	2026-12-13
+cf	abysslib	200	AbyssLib	2026-12-20
 cf	abyssmana	404		2026-12-13
 cf	ac-core	200	AC Core	2026-12-13
 cf	academy-monster	200	Academy Monster	2026-12-13
@@ -97,7 +98,7 @@ cf	accessories-cc-layer	200	[Deprecated] Curios Compat Layer for Accessories	202
 cf	accessories-compat-layer	200	Accessories Compatibility Layer	2026-12-13
 cf	accessories-compat-vanilla	200	Accessories Compat: Elytra \u0026 Totem	2026-12-13
 cf	accessories-tc-layer	200	[Deprecated] Trinkets Compat Layer for Accessories	2026-12-13
-cf	accessories-to-curios	200	Accessories to Curios	2026-11-20
+cf	accessories-to-curios	200	Accessories to Curios	2026-12-20
 cf	accessorify	200	Accessorify	2026-12-13
 cf	accesstransformerjs	200	AccessTransformerJS	2026-12-13
 cf	acclaimed-origins	200	Acclaimed Origins	2026-12-13
@@ -160,7 +161,7 @@ cf	adaptive-mobs-1	200	adaptive_mobs_1	2026-12-13
 cf	adaptive-optimization	200	Adaptive Optimization(reborn)	2026-12-13
 cf	adaptive-performance-tweaks	404		2026-12-13
 cf	adaptive-tooltips	200	Adaptive Tooltips	2026-12-13
-cf	adaptive-tooltips-reforged	err		2026-12-19
+cf	adaptive-tooltips-reforged	404		2026-12-20
 cf	add-on-the-abyss-beginning	404		2026-12-13
 cf	add-potion-into-your-food	404		2026-12-13
 cf	added-support-for-collapsible-creative-tabs	200	Added support for collapsible creative tabs	2026-12-13
@@ -486,7 +487,7 @@ cf	aether-charges	200	Aether Charges	2026-12-13
 cf	aether-delight	200	Aether Delight (A Farmer's Delight Add-on)	2026-12-13
 cf	aether-dragon	404		2026-12-15
 cf	aether-dragon-dragon-survival-addon	200	Aether Dragon - Dragon Survival addon	2026-12-13
-cf	aether-dungeon-plus-port	200	Aether Dungeon Plus-Port	2026-11-20
+cf	aether-dungeon-plus-port	200	Aether Dungeon Plus-Port	2026-12-20
 cf	aether-enhanced-extinguishing	200	Aether Addon: Enhanced Extinguishing	2026-12-13
 cf	aether-expansion	200	Aether Expansion	2026-12-13
 cf	aether-gear-expansion	200	Aether Gear Expansion	2026-12-13
@@ -686,7 +687,7 @@ cf	alien-apocalypse	404		2026-12-13
 cf	alien-cat	200	Alien Cat	2026-12-13
 cf	alienevo	200	Alien Evolution	2026-12-13
 cf	aliensvspredator	200	Aliens Vs Predator	2026-12-13
-cf	aliensvspredator-origin	404		2026-11-20
+cf	aliensvspredator-origin	404		2026-12-20
 cf	alivecombat	200	AliveCombat	2026-12-13
 cf	alkafirs-simple-machinery	404		2026-12-13
 cf	alkimicraft-part-i-project-oasis	404		2026-12-13
@@ -700,6 +701,7 @@ cf	all-dimension-height-increase	404		2026-12-13
 cf	all-enchantments-for-trade	200	All Enchantments for Trade	2026-12-13
 cf	all-in-one-thoroughbred-raising	200	All-In-One Thoroughbred Raising	2026-11-28
 cf	all-loot-drops	200	All Loot Drops	2026-12-13
+cf	all-mobs-are-boss	200	All mobs are boss	2026-12-20
 cf	all-mobs-attack-villagers	200	All Mobs Attack Villagers	2026-12-13
 cf	all-mobs-out-of-the-pool	404		2026-12-13
 cf	all-of-slashblades	200	All of SlashBlades	2026-12-13
@@ -1174,6 +1176,7 @@ cf	applied-integrations	200	Applied Integrations	2026-12-13
 cf	applied-mana	200	Applied Mana	2026-12-13
 cf	applied-mekanistics	200	Applied Mekanistics	2026-12-13
 cf	applied-mekanistics-supergiant	200	Applied Mekanistics Supergiant	2026-12-13
+cf	applied-more-machines	200	Applied_More_Machines	2026-12-20
 cf	applied-oritech	200	Applied Oritech	2026-12-13
 cf	applied-pneumatics	200	Applied Pneumatics	2026-12-13
 cf	applied-replicatics	200	Applied Replicatics	2026-12-13
@@ -1253,10 +1256,11 @@ cf	arcane-armaments	404		2026-12-13
 cf	arcane-arteries	200	Arcane Arteries	2026-12-13
 cf	arcane-arteries-kedition	200	Arcane Arteries Kedition	2026-12-13
 cf	arcane-convergence	200	Arcane Convergence	2026-12-13
+cf	arcane-core	200	Arcane Core	2026-12-20
 cf	arcane-crafting-terminal	200	Arcane Crafting Terminal	2026-12-13
 cf	arcane-engineering	200	Arcane Engineering	2026-12-13
 cf	arcane-essentials	200	Arcane Essentials (Electroblob's Wizardry)	2026-12-13
-cf	arcane-kinetics	200	Arcane Kinetics	2026-11-20
+cf	arcane-kinetics	200	Arcane Kinetics	2026-12-20
 cf	arcane-lanterns	200	Arcane Lanterns	2026-12-13
 cf	arcane-patternworks	404		2026-12-13
 cf	arcane-tablet	200	Arcane Tablet	2026-12-13
@@ -1294,7 +1298,7 @@ cf	archers-paradox	200	Archer's Paradox	2026-12-13
 cf	archers-plushies	200	Archer's Plushies	2026-12-13
 cf	archery-expansion	200	Archery Expansion	2026-12-13
 cf	archery-expansion-squared	200	Archery Expansion Squared	2026-12-13
-cf	archies-dinosaurs	200	Archie's Dinosaurs	2026-11-20
+cf	archies-dinosaurs	200	Archie's Dinosaurs	2026-12-20
 cf	archimedes-ships	200	Archimedes' Ships	2026-12-13
 cf	archisections	200	ArchiSections	2026-12-13
 cf	architect-tools-converter-1-7-10	404		2026-12-13
@@ -1473,6 +1477,7 @@ cf	arthropocolypse	200	[Deprecated] Arthropocolypse	2026-12-13
 cf	arthropod-reborn	404		2026-12-13
 cf	arthys-ebonite-ae-forge	200	Arthys' Ebonite (AE) - Forge	2026-12-13
 cf	arthys-elemental-engine-aee-forge	404		2026-12-13
+cf	artifact-catalog	200	Artifact Catalog	2026-12-20
 cf	artifacts	200	Artifacts	2026-12-13
 cf	artifacts-delight	200	Artifacts' Delight	2026-12-13
 cf	artifacts-fabric	200	Artifacts (Fabric)	2026-11-21
@@ -1480,7 +1485,7 @@ cf	artifacts-merging	200	Artifacts Merging	2026-12-13
 cf	artifality	200	Artifality	2026-12-13
 cf	artifex	200	Artifex: The Art of Combat	2026-12-13
 cf	artifice	200	Artifice	2026-12-13
-cf	artifice-gun-fu-maids	err		2026-12-19
+cf	artifice-gun-fu-maids	200	Artifice: Gun-Fu \u0026 Maids [Iron's Arms 'n Artifice Addon]	2026-12-20
 cf	artificers-armory	200	Artificer's Armory	2026-12-13
 cf	artificial-thunder	404		2026-12-13
 cf	artillery	404		2026-12-13
@@ -1604,7 +1609,7 @@ cf	astromine-fabric	200	Astromine - Machines n' Space!	2026-12-13
 cf	astromine-foundations	404		2026-12-13
 cf	astromine-technologies	404		2026-12-13
 cf	astromine-transportations	404		2026-12-13
-cf	asw-adaptive-skin-weathering	200	[ASW] Adaptive Skin Weathering	2026-11-20
+cf	asw-adaptive-skin-weathering	200	[ASW] Adaptive Skin Weathering	2026-12-20
 cf	async-locator	200	Async Locator	2026-12-13
 cf	async-locator-refined	200	Async Locator Refined	2026-12-13
 cf	asynchronous-reprojection	404		2026-12-13
@@ -1637,7 +1642,7 @@ cf	atomic-science	200	Atomic Science	2026-12-13
 cf	atomicstrykers-battle-towers	200	AtomicStryker's Battle Towers	2026-12-13
 cf	atomicstrykers-infernal-mobs	200	AtomicStryker's Infernal Mobs	2026-12-13
 cf	atomicstrykers-magic-yarn	200	AtomicStryker's Magic Yarn	2026-12-13
-cf	atomlib	200	AtomLib	2026-11-20
+cf	atomlib	200	AtomLib	2026-12-20
 cf	atoms-blueprint-lib	200	Atom’s BluePrint Lib	2026-12-13
 cf	atop	200	ATOP Armor for Biomes O' Plenty	2026-12-13
 cf	atsassistmod	404		2026-12-13
@@ -1670,7 +1675,7 @@ cf	attributelimiter	200	AttributeLimiter	2026-12-13
 cf	attributification	200	Attributification [Attribute Unification]	2026-12-13
 cf	attributizer	200	Attributizer	2026-12-13
 cf	atum	200	Atum 2: Return to the Sands	2026-12-13
-cf	atvideo	200	Atvideo	2026-11-20
+cf	atvideo	200	Atvideo	2026-12-20
 cf	au-naturel-da-fishing-mod	200	Au Naturel: Realistic Fishing	2026-12-13
 cf	audaki-cart-engine	404		2026-12-13
 cf	audino	404		2026-12-13
@@ -2018,7 +2023,7 @@ cf	bareback-horse-riding	200	Bareback Horse Riding	2026-12-13
 cf	barebonesbrews	404		2026-12-13
 cf	barely-enough-enchantments	200	Barely Enough Enchantments	2026-12-13
 cf	barely-simple-staffs	200	Barely Simple Staffs	2026-12-13
-cf	bargain	200	Bargain!	2026-11-20
+cf	bargain	200	Bargain!	2026-12-20
 cf	baritone-simply	200	Baritone Simply	2026-12-13
 cf	barley-porridge	404		2026-12-13
 cf	barnyard-buddies	200	Barnyard Buddies	2026-12-13
@@ -2189,7 +2194,7 @@ cf	beesourceful	200	BeeSourceful	2026-12-13
 cf	befixment	200	Bewitchment REI	2026-12-13
 cf	beginner-survival-house	200	Beginner Survival House	2026-12-13
 cf	behemoths	200	Behemoths	2026-12-13
-cf	behemoths-cataclysm	err		2026-12-19
+cf	behemoths-cataclysm	200	Behemoths Cataclysm	2026-12-20
 cf	behgameon	200	Behgameon RPG Additions	2026-12-13
 cf	bejs	200	beJS	2026-12-13
 cf	bell-tower-military-industry	200	Bell Tower Military Industry	2026-12-13
@@ -2200,7 +2205,7 @@ cf	beltborne-lanterns	200	Beltborne Lanterns	2026-12-13
 cf	beltborne-lanterns-accessories-layer	200	Beltborne Lanterns: Accessories Layer	2026-12-13
 cf	benched	200	Benched	2026-12-13
 cf	benchmark	200	Benchmark	2026-12-13
-cf	bendable-cuboids	200	Bendable Cuboids	2026-11-20
+cf	bendable-cuboids	200	Bendable Cuboids	2026-12-20
 cf	bendy-items	404		2026-12-13
 cf	bendy-lib	200	bendy-lib	2026-12-13
 cf	beneath	200	Beneath	2026-12-13
@@ -2430,7 +2435,7 @@ cf	better-ocelots	404		2026-12-13
 cf	better-one-block	200	Better One Block	2026-12-13
 cf	better-op	404		2026-12-13
 cf	better-paint	404		2026-12-13
-cf	better-paraglider	200	Better Paraglider	2026-11-20
+cf	better-paraglider	200	Better Paraglider	2026-12-20
 cf	better-paragliders	200	[ARCHIVED] Better Paragliders	2026-12-13
 cf	better-party	200	Better Party	2026-12-02
 cf	better-pet-teleporting	200	Better Pet Teleporting	2026-12-13
@@ -2618,7 +2623,7 @@ cf	bewitchment-legacy	404		2026-12-13
 cf	bexlas-enhanced-ores	404		2026-12-13
 cf	beyond-bosses	404		2026-12-13
 cf	beyond-bosses-2	200	Beyond Bosses 2	2026-12-13
-cf	beyond-crafting	200	Beyond Crafting	2026-11-20
+cf	beyond-crafting	200	Beyond Crafting	2026-12-20
 cf	beyond-craftlines	200	Beyond Craftlines	2026-12-13
 cf	beyond-deepest-dark-sculk-dimension	200	Beyond Deepest Dark - Sculk Dimension	2026-12-13
 cf	beyond-dimensions	200	Beyond Dimensions	2026-12-13
@@ -2687,6 +2692,7 @@ cf	bigger-and-better	404		2026-12-13
 cf	bigger-better-end-cities	200	Bigger Better End Cities	2026-12-13
 cf	bigger-better-statue	200	Bigger Better Statue	2026-12-13
 cf	bigger-crafting-tables	200	Bigger Crafting Tables	2026-12-13
+cf	bigger-end-cities	200	Bigger End Cities	2026-12-20
 cf	bigger-lightning-storms	404		2026-12-13
 cf	bigger-packets-please	200	Bigger Packets Please	2026-12-13
 cf	bigger-stacks	200	Bigger Stacks	2026-12-13
@@ -2852,6 +2858,7 @@ cf	block-display	200	Block Display	2026-12-13
 cf	block-drops-jei-addon	200	Block Drops (JEI Addon)	2026-12-13
 cf	block-drops-tweaker	200	Block Drops Tweaker	2026-12-13
 cf	block-duplicator-tree	404		2026-12-13
+cf	block-enchantment	404		2026-12-20
 cf	block-event-separator	200	Block Event Separator	2026-12-13
 cf	block-factory-biomes	200	Block Factory's Biomes - Add new vanilla+ biomes	2026-12-13
 cf	block-helper	200	Block Helper	2026-12-13
@@ -3092,7 +3099,7 @@ cf	boss-rifts	200	Boss Rifts	2026-12-13
 cf	boss-rush	404		2026-12-13
 cf	boss-spawner-block	200	Boss Spawner Block	2026-12-13
 cf	boss-statue	200	Boss statue	2026-12-17
-cf	bossbar-builder	err		2026-12-19
+cf	bossbar-builder	404		2026-12-20
 cf	bossbar-stack	200	Bossbar Stack [Fabric/Forge]	2026-12-13
 cf	bosscraft-2-remake	200	Bosscraft 2: Remake	2026-12-13
 cf	bosscraft-respawn-unofficial-port	404		2026-12-13
@@ -3280,7 +3287,7 @@ cf	brutal-bosses-dungeon	200	Brutal Bosses - Custom Bosses	2026-12-13
 cf	brutal-mobs	200	Brutal Mobs	2026-12-13
 cf	brutality-a-terramity-addon	200	Brutality - A Terramity Addon	2026-12-13
 cf	brute-force-rendering-culling	200	Brute force Rendering Culling	2026-12-13
-cf	brute-force-rendering-culling-revived	err		2026-12-19
+cf	brute-force-rendering-culling-revived	200	Brute Force Rendering Culling Revived	2026-12-20
 cf	brvsb	200	Better Rubidium Video Settings Button	2026-12-13
 cf	bryszirake	404		2026-12-13
 cf	bspkrscore	200	bspkrsCore	2026-12-13
@@ -3405,7 +3412,7 @@ cf	bytebuddies	200	ByteBuddies	2026-12-13
 cf	byzantine-styles-pack-for-minecolonies	200	Byzantine Styles Pack for Minecolonies	2026-12-13
 cf	c-bc-nukes-6-0-port	404		2026-12-13
 cf	c-o-m-b-a-t	200	Concept Of Magic Battle And Technology	2026-12-13
-cf	c2me	200	Concurrent Chunk Management Engine	2026-11-20
+cf	c2me	200	Concurrent Chunk Management Engine	2026-12-20
 cf	c2me-fabric	404		2026-11-13
 cf	c2me-ocl	200	C2ME OpenCL Acceleration Module	2026-12-13
 cf	c2mer	200	C2MER	2026-12-13
@@ -3528,6 +3535,7 @@ cf	canes-wonderful-spiders	200	Canes Wonderful Spiders	2026-12-13
 cf	canned	200	Canned	2026-12-13
 cf	canned-foods-and-drinks	200	Canned Foods and Drinks	2026-12-13
 cf	canned-goods	200	Canned Goods :|	2026-12-13
+cf	canned-monster	200	Canned Monster	2026-12-20
 cf	cannibalism	200	Cannibalism	2026-12-13
 cf	cannibalvillages	200	Cannibal Villages: Tropical Exploration	2026-12-13
 cf	cannot-build-over-lava-source-blocks	200	Cannot Build over Lava Source blocks	2026-12-13
@@ -3576,6 +3584,7 @@ cf	carpenters-blocks-reforged	404		2026-12-03
 cf	carpenters-blocks-revived	404		2026-12-13
 cf	carpentry-chisels	200	Carpentry \u0026 Chisels	2026-12-13
 cf	carpet	200	Carpet	2026-12-13
+cf	carpet-29-addition	200	Carpet 29 Addition	2026-12-20
 cf	carpet-ams-addition	200	Carpet AMS Addition	2026-12-13
 cf	carpet-as-addition	404		2026-12-13
 cf	carpet-dds-addition	200	Carpet DDS Addition	2026-12-13
@@ -3784,7 +3793,7 @@ cf	ceiling-torch	200	Ceiling Torch	2026-12-13
 cf	celeritas-dynamic-lights	200	Celeritas/Nothirium Dynamic Lights	2026-12-13
 cf	celeritas-extra	200	Celeritas/Nothirium Extra	2026-12-13
 cf	celeritasleafculling	200	Celeritas Leaf Culling	2026-12-13
-cf	celestech	404		2026-11-20
+cf	celestech	404		2026-12-20
 cf	celestial	200	Celestial	2026-12-13
 cf	celestial-artifacts	200	Celestial Artifacts	2026-12-13
 cf	celestial-core	200	Celestial Core	2026-12-13
@@ -3833,7 +3842,7 @@ cf	chain-mining-reforged	404		2026-12-13
 cf	chain-mod	404		2026-12-13
 cf	chain-suspension-forge	404		2026-12-13
 cf	chained-fate	404		2026-12-13
-cf	chainlined	err		2026-12-19
+cf	chainlined	200	Chainlined	2026-12-20
 cf	chainmail-bucket	200	Chainmail Bucket	2026-12-13
 cf	chainmailed	404		2026-12-13
 cf	chainmining	200	ChainMining	2026-12-13
@@ -3906,7 +3915,7 @@ cf	chat-calculator-boost	404		2026-12-13
 cf	chat-canvas	200	Chat Canvas	2026-12-13
 cf	chat-colours	200	Chat Colors	2026-12-13
 cf	chat-colours-modified	200	Chat Colours Modified	2026-12-13
-cf	chat-coords	err		2026-12-19
+cf	chat-coords	200	Chat Coords	2026-12-20
 cf	chat-heads	200	Chat Heads	2026-12-13
 cf	chat-heads-vintage	200	Chat Heads Legacy	2026-12-13
 cf	chat-highlight-sound	404		2026-12-13
@@ -4363,7 +4372,7 @@ cf	cobblehaters	200	CobbleHaters	2026-12-13
 cf	cobblemarket	200	CobbleMarket	2026-12-13
 cf	cobblemizer	200	Cobblemizer: Cobblemon Customizer	2026-12-13
 cf	cobblemon	200	Cobblemon	2026-12-13
-cf	cobblemon-badgebox	err		2026-12-19
+cf	cobblemon-badgebox	200	[Cobblemon] BadgeBox	2026-12-20
 cf	cobblemon-battle-extras	200	Cobblemon Battle Extras	2026-12-13
 cf	cobblemon-counter	200	Cobblemon Counter	2026-12-13
 cf	cobblemon-droploottables	200	Cobblemon Drop Loot Tables	2026-12-13
@@ -4544,6 +4553,7 @@ cf	command-block-studio	404		2026-12-13
 cf	command-block-ui-overhaul	404		2026-12-13
 cf	command-button	200	CommandButton	2026-12-13
 cf	command-creative-tab	404		2026-12-13
+cf	command-equipment	200	Wither Storm _ More Extensions	2026-12-20
 cf	command-keybindings	200	Command Keybindings	2026-12-13
 cf	command-macro-key	200	Command Macro Key	2026-12-13
 cf	command-macros	200	Command Macros	2026-12-13
@@ -4941,7 +4951,7 @@ cf	craft-time	404		2026-12-13
 cf	craft-to-exile-custom-uniques	404		2026-12-13
 cf	craft-vania	200	[ARCHIVE] Craft-Vania: A Castlevania Mod	2026-12-13
 cf	craft-vania-lite	200	Craft-Vania Lite	2026-12-13
-cf	craft-without-unpacking	200	Craft Without Unpacking	2026-11-20
+cf	craft-without-unpacking	200	Craft Without Unpacking	2026-12-20
 cf	craft-your-saddle	200	HorseCrafting	2026-12-13
 cf	craftable-animals	200	Craftable Animals	2026-12-13
 cf	craftable-capes-reforge	200	Craftable Capes ReForge	2026-12-13
@@ -5092,7 +5102,7 @@ cf	create-automotives	200	Create: Automotives	2026-12-13
 cf	create-avionics	404		2026-12-13
 cf	create-backpack-pixel	200	Create: Backpack Pixel	2026-12-13
 cf	create-backtank-is-jetpack	200	Create: Backtank is Jetpack	2026-12-13
-cf	create-balance-flight-fix-extensions	err		2026-12-19
+cf	create-balance-flight-fix-extensions	200	Create Balance Flight __ Fix \u0026 Extensions	2026-12-20
 cf	create-balanced-flight	200	Create: Balanced Flight (Angel Ring)	2026-12-13
 cf	create-balanced-flight-fork-neoforge	200	Create: Balanced Flight - (NeoForge)	2026-12-13
 cf	create-balanced-flight-forked	200	Create: Balanced Flight Forked	2026-12-13
@@ -5138,6 +5148,7 @@ cf	create-catalyst-frame	200	[机械动力：触媒框架] Create: Catalyst Fram
 cf	create-cats-dont-care	200	Create: Cats Don't Care (CCDC)	2026-12-13
 cf	create-central-kitchen	200	Create: Central Kitchen	2026-12-13
 cf	create-cheese	200	Create: Cheese Factory	2026-12-13
+cf	create-chicken-block	200	Create Chicken Block	2026-12-20
 cf	create-chocolate-fountain	200	Create: Chocolate Fountain	2026-12-13
 cf	create-chromatic-return	200	Create: Supercharged	2026-12-13
 cf	create-chromaticreturn	200	Create: Chromatic Return	2026-12-13
@@ -5359,6 +5370,7 @@ cf	create-mechanical-confection	200	Create:Mechanical Confection	2026-12-13
 cf	create-mechanical-cow	200	Create Mechanical Cow	2026-12-13
 cf	create-mechanical-extruder	200	Create Mechanical Extruder	2026-12-13
 cf	create-mechanical-spawner	200	Create Mechanical Spawner	2026-12-13
+cf	create-memoize	200	Create: Memoize	2026-12-20
 cf	create-meowchanics	200	Create: Meowchanics	2026-12-13
 cf	create-metallurgy	200	Create: Metallurgy	2026-12-13
 cf	create-metalwork-fabric	404		2026-12-13
@@ -5623,7 +5635,7 @@ cf	creator-overlays	200	Creator Overlays	2026-12-13
 cf	creator-sword	200	Create: Creator Sword	2026-12-13
 cf	creature-compendium	200	Creature Compendium: Beasts, Golems \u0026 Curses	2026-12-13
 cf	creature-corner	200	CreatureCorner	2026-12-13
-cf	creature-feature-forge-port	200	Creature Feature (Unnoficial Forge Port)	2026-11-20
+cf	creature-feature-forge-port	200	Creature Feature (Unoficial Forge Port)	2026-12-20
 cf	creature-whisperer	200	Creature Whisperer	2026-12-13
 cf	creaturechat	200	CreatureChat™	2026-12-13
 cf	creaturecraft-plus	404		2026-12-13
@@ -5657,6 +5669,7 @@ cf	creeper-overhaul-firework	200	Creeper Overhaul Firework	2026-12-13
 cf	creeper-spider-mod	200	Creeper-Spider Mod	2026-12-13
 cf	creeper-spores	200	Creeper Spores	2026-12-13
 cf	creeper-super	200	Creeper Super	2026-12-13
+cf	creeper-tactical-overhaul	200	苦力怕战术优化升级(Creeper Tactical Overhaul)	2026-12-20
 cf	creepercollateral	200	CreeperCollateral	2026-12-13
 cf	creepereasybuilding	200	CreeperEasyBuilding	2026-12-13
 cf	creeperfire	404		2026-12-13
@@ -5755,7 +5768,7 @@ cf	crystalline-ender-eye	200	Crystalline Ender Eye	2026-12-13
 cf	crystallineflowersearch	200	CrystallineFlowerSearch	2026-12-13
 cf	crystalwing	200	CrystalWing	2026-12-13
 cf	crystcursed-dragon	200	Crystcursed Dragon (Dragon Survival Add-On)	2026-12-13
-cf	cs-curse-spells-irons-spells-addon	200	[CS] Curse Spells  - Iron's Spells Addon	2026-11-20
+cf	cs-curse-spells-irons-spells-addon	200	[CS] Curse Spells  - Iron's Spells Addon	2026-12-20
 cf	cs-towers	200	CS - Complementary Structures: Towers	2026-12-13
 cf	cs2-box	200	CS2 Box	2026-12-13
 cf	csenchants	404		2026-12-13
@@ -6235,6 +6248,7 @@ cf	deadout-medical-supplies	200	Deadout Medical Supplies	2026-12-13
 cf	deatbutthreereload	404		2026-12-13
 cf	death-angels	200	Death Angels	2026-12-13
 cf	death-backup	200	Death Backup	2026-12-13
+cf	death-cam	200	Death Cam	2026-12-20
 cf	death-compass-fabric	200	Death Compass  [Legacy Fabric]	2026-11-21
 cf	death-compass-forge	404		2026-12-13
 cf	death-coords	200	Death Coords	2026-12-13
@@ -6463,7 +6477,7 @@ cf	detonation	404		2026-12-13
 cf	deuf-duplicate-entity-uuid-fix	200	DEUF - Duplicate Entity UUID Fix	2026-12-13
 cf	deuf-neoforge	200	DEUF - Duplicate Entity UUID Fix [NeoForge]	2026-12-13
 cf	deuf-refabricated	200	DEUF Refabricated	2026-12-13
-cf	deus-chrono-machina	err		2026-12-19
+cf	deus-chrono-machina	200	Deus Chrono-Machina (AlienEvo Addon)	2026-12-20
 cf	deus-ex-machina-reborn	200	Deus Ex Machina: Reborn	2026-12-13
 cf	dev-world-fabric	200	Dev World (Fabric)	2026-12-13
 cf	device-lock	404		2026-12-13
@@ -6598,7 +6612,7 @@ cf	dirtcraft-unoffical	404		2026-12-13
 cf	dirtnt	404		2026-12-13
 cf	dirty-bowls-delight	200	Dirty Bowls Delight	2026-12-13
 cf	dirty-lens	404		2026-12-13
-cf	dirtyshoe	err		2026-12-19
+cf	dirtyshoe	200	DirtyShoe	2026-12-20
 cf	dis-enchanting-table	200	Dis-Enchanting Table	2026-12-13
 cf	disable-accessibility-screen	200	Disable Accessibility Screen	2026-12-13
 cf	disable-enderman-picking-up-blocks	200	Disable enderman picking up blocks	2026-12-13
@@ -6646,6 +6660,7 @@ cf	distinct-damage-descriptions	200	Distinct Damage Descriptions	2026-12-13
 cf	distinct-potions	200	Distinct Potions	2026-12-13
 cf	distinctpaintings	200	Distinct Paintings	2026-12-13
 cf	distinguished-potions	404		2026-12-13
+cf	distraction-free-jade	200	Distraction Free Jade	2026-12-20
 cf	distraction-free-recipes	200	Distraction Free Recipes (EMI / REI / JEI)	2026-12-13
 cf	disturb-not-my-dream	404		2026-12-13
 cf	diversity	200	Diversity!	2026-12-13
@@ -6713,6 +6728,7 @@ cf	dojutsu-addon	200	Dojutsu Addon || AHZNB's Naruto ShinobiCraft ADDON	2026-12-
 cf	dojutsu-slot	200	Dojutsu Slot || AHZNB's Naruto ShinobiCraft ADDON	2026-12-13
 cf	dokimobs	200	dokimobs	2026-12-13
 cf	doles-mod	200	Dole's Mod	2026-12-13
+cf	doll	404		2026-12-20
 cf	dolt-compat	200	Dolt Compat	2026-12-13
 cf	dolt-mod-how	200	Dolt's Awesome Tweaks	2026-12-13
 cf	doltastic-enchantments	200	Doltastic Enchantments	2026-11-28
@@ -6963,15 +6979,15 @@ cf	dumplings-delight-reload	200	Dumplings Delight Reload	2026-12-13
 cf	dumplings-delight-rewrapped	200	Dumplings Delight Rewrapped	2026-12-13
 cf	dune	404		2026-12-13
 cf	dungeon-and-taverns	200	Dungeons and Taverns	2026-12-13
-cf	dungeon-claims	err		2026-12-19
+cf	dungeon-claims	200	Dungeon Claims	2026-12-20
 cf	dungeon-crawl	200	Dungeon Crawl	2026-12-13
 cf	dungeon-crawl-dimensional-patch	200	Dungeon Crawl - Dimensional Patch	2026-12-13
 cf	dungeon-difficulty	200	Dungeon Difficulty	2026-12-13
-cf	dungeon-map	err		2026-12-19
-cf	dungeon-minimap	err		2026-12-19
+cf	dungeon-map	200	Dungeon Map	2026-12-20
+cf	dungeon-minimap	200	Dungeon Minimap	2026-12-20
 cf	dungeon-mobs-reborn	200	Dungeon Mobs Reborn	2026-12-13
 cf	dungeon-now-loading	200	Dungeon Now Loading 2%	2026-12-13
-cf	dungeon-party	err		2026-12-19
+cf	dungeon-party	200	Dungeon Party	2026-12-20
 cf	dungeon-revival	200	Dungeon Revival [DISCONTINUED]	2026-12-13
 cf	dungeon-tactics	200	Dungeon Tactics	2026-12-13
 cf	dungeon-tools-2	200	Dungeon Tools 2	2026-12-13
@@ -7197,6 +7213,7 @@ cf	easy-auto-cycler	200	Easy Auto Cycler	2026-12-13
 cf	easy-block-editor	200	Easy Block Editor	2026-12-13
 cf	easy-breeding	200	Easy Breeding	2026-12-13
 cf	easy-breeding-tfc	404		2026-12-13
+cf	easy-building	404		2026-12-20
 cf	easy-cake	404		2026-12-13
 cf	easy-config-button	200	Easy Config Button	2026-12-13
 cf	easy-craft-tweaker	200	Easy CraftTweaker	2026-12-13
@@ -7276,7 +7293,7 @@ cf	echoes-of-the-end-structures	200	Echoes of The End ( Structures)	2026-12-13
 cf	echoes-of-time	200	Echoes of Time	2026-12-13
 cf	echoing-depths	404		2026-12-13
 cf	echoing-magic-esoteric-spells-of-the-fallen	200	Echoing Magic: Esoteric Spells of the Fallen	2026-12-13
-cf	echomirror	200	EchoMirror	2026-11-20
+cf	echomirror	200	EchoMirror	2026-12-20
 cf	echostruct	200	Echostruct	2026-12-13
 cf	eclipse-arcana-irons-spells-addon	200	Eclipse Arcana - Iron's Spells Addon	2026-12-02
 cf	eclipse-of-divinity	404		2026-12-13
@@ -7589,7 +7606,7 @@ cf	enchanted-crystal-arrow	200	Enchanted Crystal Arrow	2026-12-13
 cf	enchanted-effects	404		2026-12-13
 cf	enchanted-fishing-line	200	Enchanted Fishing Line	2026-12-13
 cf	enchanted-lib	200	Enchanted Lib	2026-12-13
-cf	enchanted-librarian	err		2026-12-19
+cf	enchanted-librarian	200	enchanted_librarian	2026-12-20
 cf	enchanted-outlines	200	[EO] Enchanted Outlines	2026-12-13
 cf	enchanted-potato	404		2026-12-13
 cf	enchanted-tooltips	200	Enchanted ToolTips	2026-12-13
@@ -7662,6 +7679,7 @@ cf	enchlevel-langpatch-config2	200	EnchLevel-LangPatch Config IV	2026-12-13
 cf	enclosure	200	Enclosure	2026-12-13
 cf	encounter-mob-ai-tweaker	200	Encounter: Mob AI Tweaker	2026-12-13
 cf	end-element-journey	200	End-Element Journey	2026-12-13
+cf	end-enchanting-table	200	End Enchanting Table	2026-12-20
 cf	end-expansion-the-lamented-islands	200	End Expansion - The Lamented Islands	2026-12-13
 cf	end-goblin-traders-fabric	200	End Goblin Traders (Fabric)	2026-12-13
 cf	end-metals	200	End Metals	2026-12-13
@@ -7881,7 +7899,7 @@ cf	enigmatic-arcana	200	Enigmatic Arcana 	2026-12-13
 cf	enigmatic-armor	200	Enigmatic Armor	2026-12-13
 cf	enigmatic-delicacy	404		2026-12-13
 cf	enigmatic-dice-continued-unofficial	200	Enigmatic Dice Continued (unofficial)	2026-12-15
-cf	enigmatic-enhance	200	神秘遗物增强 (Enigmatic Enhance)	2026-11-20
+cf	enigmatic-enhance	200	神秘遗物增强 (Enigmatic Enhance)	2026-12-20
 cf	enigmatic-extra	200	Enigmatic Extra	2026-12-13
 cf	enigmatic-graves	200	Enigmatic Graves	2026-12-13
 cf	enigmatic-legacy	200	Enigmatic Legacy	2026-12-13
@@ -8107,6 +8125,7 @@ cf	essential-permissions	200	Essential Permissions	2026-12-13
 cf	essential-thaumaturgy	200	Essential Thaumaturgy	2026-12-13
 cf	essential-thaumaturgy-unofficial	200	Essential Thaumaturgy Unofficial	2026-12-13
 cf	essentialcraft-3	200	EssentialCraft 3	2026-12-13
+cf	essentialcraft-3-patched	404		2026-12-20
 cf	essentialcraft-4-unofficial	200	EssentialCraft 4 Unofficial	2026-12-13
 cf	essentialcraft-5-unofficial	200	EssentialCraft 5 Unofficial	2026-12-13
 cf	essentialcraft-magic-reflux	200	EssentialCraft Magic Reflux	2026-12-13
@@ -8127,7 +8146,7 @@ cf	eternal-eats	200	Eternal Eats	2026-12-13
 cf	eternal-golden-apple	404		2026-12-13
 cf	eternal-limbo	404		2026-12-13
 cf	eternal-nether	200	Eternal Nether	2026-12-13
-cf	eternal-pools-a-poolrooms-mod	200	Eternal Pools (A Poolrooms Mod)	2026-11-20
+cf	eternal-pools-a-poolrooms-mod	200	Eternal Pools (A Poolrooms Mod)	2026-12-20
 cf	eternal-shield-bead	404		2026-12-13
 cf	eternal-singularity	200	Eternal Singularity	2026-12-13
 cf	eternal-starlight	200	Eternal Starlight	2026-12-13
@@ -8518,7 +8537,7 @@ cf	eyes-of-ice-and-fire	200	Eyes of Ice and Fire	2026-12-13
 cf	eypipes	200	Pipeweed reborn	2026-12-13
 cf	ez-actions	200	EZ Actions	2026-12-13
 cf	ez-mod-lib	200	Ez Mod Lib	2026-12-13
-cf	ezminer	err		2026-12-19
+cf	ezminer	404		2026-12-20
 cf	ezpas	200	EZ Pipes and Stuff (EZPaS)	2026-12-13
 cf	ezstorage	200	EZStorage	2026-12-13
 cf	ezstorage-2	200	EZStorage 2	2026-12-13
@@ -9202,6 +9221,7 @@ cf	fog-tweaker	200	Fog Tweaker	2026-12-13
 cf	fogbox	200	Fogbox	2026-12-13
 cf	foggy-world	404		2026-12-13
 cf	foggypalegarden	200	Foggy Pale Garden (FPG) [Archived]	2026-12-13
+cf	foldbackup	200	FoldBackup	2026-12-20
 cf	folks-favors	200	Folks \u0026 Favors	2026-12-13
 cf	follow-me	404		2026-12-13
 cf	followers-teleport-too	200	Followers Teleport Too	2026-12-13
@@ -9290,7 +9310,7 @@ cf	forge-tooltip-texts-scroller	404		2026-12-13
 cf	forge-zombie-plague-mod-2-wip	200	Zombie Plague 2 - Hardcore Zombie Apocalypse	2026-12-13
 cf	forgeattachment	200	ForgeAttachment	2026-12-13
 cf	forgeautoshutdown-1-12-2	200	Forge Auto Shutdown	2026-12-13
-cf	forgeborne-odyssey	404		2026-11-20
+cf	forgeborne-odyssey	404		2026-12-20
 cf	forgebrainlib	200	ForgeBrainLib (Deprecated)	2026-12-13
 cf	forged-in-fire	200	Forged In Fire	2026-12-13
 cf	forgedapi-fork	404		2026-12-13
@@ -9749,6 +9769,7 @@ cf	garden-trails	200	Garden Trails	2026-12-13
 cf	gardening-tools	200	Gardening Tools	2026-12-13
 cf	gardens-of-the-dead	200	Gardens of the Dead	2026-12-13
 cf	gardons-tnt-pack	404		2026-12-13
+cf	gargantua	200	Gargantua	2026-12-20
 cf	gargoyles-mod	200	Gargoyles Mod	2026-12-13
 cf	garnished	200	Create: Garnished	2026-12-13
 cf	gas-conduits	200	Gas Conduits	2026-12-13
@@ -9772,7 +9793,7 @@ cf	gazetteer	200	Gazetteer	2026-12-13
 cf	gca	200	GugleCarpetAddition	2026-12-13
 cf	gcm	404		2026-12-13
 cf	gcs-gchouston-command-remover	404		2026-12-13
-cf	gcsuitfix	200	gcsuitfix	2026-11-20
+cf	gcsuitfix	200	gcsuitfix	2026-12-20
 cf	gcyr	200	Gregicality Rocketry	2026-12-13
 cf	gd656killicon	200	GD656Killicon	2026-12-13
 cf	gear-core	200	Gear Core	2026-12-13
@@ -9782,7 +9803,7 @@ cf	gearreborn	404		2026-12-13
 cf	gears-n-kinetics	200	Create: Gears n' Kinetics	2026-12-13
 cf	gears-of-valor	200	Gears Of Valor	2026-12-13
 cf	gears-of-wear-a-quick-fix	200	Gears of Wear:A Quick Fix	2026-12-16
-cf	gearswap	err		2026-12-19
+cf	gearswap	404		2026-12-20
 cf	geckoanimfix	200	Iris/Oculus \u0026 GeckoLib Compat (Deprecated)	2026-12-13
 cf	geckojs	200	GeckoJS	2026-12-13
 cf	geckolib	200	GeckoLib	2026-12-13
@@ -9829,6 +9850,7 @@ cf	genetics-reborn	200	Genetics Reborn	2026-12-13
 cf	genetics-resequenced	200	Genetics: Resequenced	2026-12-13
 cf	genshin-12	404		2026-12-13
 cf	genshin-elementreactions	404		2026-12-13
+cf	genshin-hypostases	200	Genshin Hypostases	2026-12-20
 cf	genshin-instruments	200	Genshin Instruments	2026-12-13
 cf	genshin-moonoracle	200	genshin_moonoracle	2026-12-13
 cf	genshin-nature	200	Genshin Nature	2026-12-13
@@ -10026,7 +10048,7 @@ cf	gmod-title-screen	404		2026-12-13
 cf	gmt-upgrade-card	200	GMT-Upgrade-Card	2026-11-26
 cf	gnetum	200	Gnetum	2026-12-13
 cf	gnumus-settlement	200	Gnumus Settlement	2026-12-13
-cf	gnyfty-gnomes	200	Gnyfty Gnomes	2026-11-20
+cf	gnyfty-gnomes	200	Gnyfty Gnomes	2026-12-20
 cf	go-fish	404		2026-12-13
 cf	go-fish-updated	200	Go Fish (updated)	2026-12-13
 cf	goat	404		2026-12-13
@@ -10500,9 +10522,9 @@ cf	handcrafted	200	Handcrafted	2026-12-13
 cf	handful	200	Handful	2026-12-13
 cf	handgun-from-terraria	200	handgun from terraria	2026-12-13
 cf	handheld-moon	200	Handheld Moon - (with flashlight)	2026-12-13
-cf	handhold	200	handhold（牵手同行）	2026-11-20
+cf	handhold	200	handhold（牵手同行）	2026-12-20
 cf	handle-cane	200	Handle Cane	2026-12-13
-cf	handlepro	200	HandlePro	2026-11-20
+cf	handlepro	200	HandlePro	2026-12-20
 cf	handmadegunsmodex	200	HandMadeGuns\u0026VehicleModEX	2026-12-13
 cf	hands-on-delight	200	Hands-On Delight	2026-12-14
 cf	hands-on-fishing	200	Hands-On Fishing	2026-12-15
@@ -10723,6 +10745,7 @@ cf	held-item-info	200	Held Item Info	2026-12-13
 cf	held-item-tooltips	404		2026-12-13
 cf	helicopters-madness	404		2026-12-13
 cf	helikens-mechs	200	Helikens mechs	2026-12-09
+cf	heliolune	404		2026-12-20
 cf	helios-divinity	200	Helios Divinity	2026-12-13
 cf	hell-gunners	200	Hell Gunners	2026-12-13
 cf	hell-ntegrations	404		2026-12-13
@@ -10890,7 +10913,7 @@ cf	holoinventory	200	HoloInventory	2026-12-13
 cf	hololive-product	404		2026-12-13
 cf	holy-crusade	200	Holy Crusade	2026-12-13
 cf	holy-forging	404		2026-12-13
-cf	holy-staff	err		2026-12-19
+cf	holy-staff	404		2026-12-20
 cf	holycube-backport	200	Holycube Backport	2026-12-13
 cf	home-dust	404		2026-12-13
 cf	home-system-forge	404		2026-12-13
@@ -11344,7 +11367,7 @@ cf	immediatelyfast-reforged	200	ImmediatelyFast Reforged (Unofficial) - DISCONTI
 cf	immersion-in-traffic-context	200	immersion in traffic context	2026-12-13
 cf	immersive-aircraft	200	Immersive Aircraft	2026-12-13
 cf	immersive-aircraft-legacy	404		2026-12-13
-cf	immersive-aircraft-steampunked-create-styled	200	Immersive Aircraft -  Steampunked - Create styled steampunk plane	2026-11-20
+cf	immersive-aircraft-steampunked-create-styled	200	Immersive Aircraft -  Steampunked - Create styled steampunk plane	2026-12-20
 cf	immersive-aircraft-x-immersive-engineering	200	Immersive Aircraft x Immersive Engineering	2026-12-13
 cf	immersive-armor-hud	200	Immersive Armor HUD	2026-12-13
 cf	immersive-armors	404		2026-12-13
@@ -12024,11 +12047,12 @@ cf	itisme	200	It Is Me	2026-12-13
 cf	its-been-twelve-years	200	It's Been Twelve Years	2026-12-13
 cf	its-magispelling-time	200	It's Magispelling Time	2026-12-13
 cf	its-not-long-enough	200	It's Not Long Enough	2026-12-13
+cf	its-not-my-dog-rewritten-clean	200	It’s Not My Dog(Rewritten. Clean)	2026-12-20
 cf	its-not-real-legacy	404		2026-12-13
 cf	its-the-little-things	200	It's the little things	2026-12-13
 cf	its-thirst	404		2026-12-13
 cf	iu-additions	200	[IU] Additions	2026-12-13
-cf	iu-ic2-compatibility-patch	200	IU-IC2 Compatibility Patch	2026-11-20
+cf	iu-ic2-compatibility-patch	200	IU-IC2 Compatibility Patch	2026-12-20
 cf	iv-mts-q-m-p-qawsed-military-pack	200	[IV/MTS] Q.M.P [Qawsed Military pack]	2026-12-13
 cf	ivan-carpet-addition	404		2026-12-13
 cf	iventory-vertical-swap	404		2026-12-13
@@ -12195,6 +12219,7 @@ cf	jinghui2	200	jinghui2	2026-12-13
 cf	jingleui	200	JingleUI	2026-12-15
 cf	jinzai-street-props	200	JINZAI Street props	2026-12-13
 cf	jinzai-traffic-lights	200	JINZAI Traffic lights	2026-12-13
+cf	jinzai-traffic-lights-timely-advance	200	JINZAI Traffic lights: Timely Advance	2026-12-20
 cf	jj-weapon-config	200	JJ Weapon Config	2026-12-13
 cf	jjku	200	Jujutsu Kaisen Ultimate(Reworked)	2026-12-13
 cf	jjkutilities	200	JujutsuCraft Utilities	2026-12-13
@@ -12292,7 +12317,7 @@ cf	just-enough-beacons-reforged	200	Just Enough Beacons Reforged [Forge | Fabric
 cf	just-enough-botania	200	Just Enough Botania	2026-12-13
 cf	just-enough-buttons	200	Just Enough Buttons	2026-12-13
 cf	just-enough-calculation	200	Just Enough Calculation	2026-12-13
-cf	just-enough-categories	200	Just Enough Categories	2026-11-20
+cf	just-enough-categories	200	Just Enough Categories	2026-12-20
 cf	just-enough-characters	200	Just Enough Characters	2026-12-13
 cf	just-enough-crafting-tree-ject	200	Just Enough Crafting Tree (JECT)	2026-12-13
 cf	just-enough-dimensions	200	Just Enough Dimensions	2026-12-13
@@ -12411,7 +12436,7 @@ cf	kaleidoscope-nether	200	Kaleidoscope Nether	2026-12-13
 cf	kaleidoscope-nether-refabricated	404		2026-12-13
 cf	kaleidoscope-old-tavern	200	Kaleidoscope-Old-Tavern	2026-12-13
 cf	kaleidoscope-orchard	404		2026-12-10
-cf	kaleidoscope-prestige	err		2026-12-19
+cf	kaleidoscope-prestige	200	Kaleidoscope:Prestige	2026-12-20
 cf	kaleidoscope-sculk	200	Kaleidoscope Sculk	2026-12-13
 cf	kaleidoscope-tavern	200	Kaleidoscope Tavern	2026-12-13
 cf	kaleidoscope-tavern-refabricated	200	Kaleidoscope Tavern Refabricated	2026-12-13
@@ -12496,7 +12521,7 @@ cf	keymap-presets	404		2026-12-13
 cf	keymap-viewer	200	KeyMap Viewer	2026-12-13
 cf	keyplus	200	keyplus	2026-12-13
 cf	keypreset	200	KeyPreset	2026-12-13
-cf	keyswitch	200	KeySwitch	2026-11-20
+cf	keyswitch	200	KeySwitch	2026-12-20
 cf	kfc	200	The KFC Mod	2026-12-13
 cf	kibe	200	Kibe Utilities	2026-12-13
 cf	kick	200	Kick!	2026-11-28
@@ -12504,6 +12529,7 @@ cf	kick-shatter	200	Kick \u0026 Shatter	2026-12-14
 cf	kilagraph	200	KilaGraph	2026-12-13
 cf	kill-cam	200	Kill-Cam	2026-12-13
 cf	kill-counter-kill-streak-announcer-mob-death	404		2026-12-13
+cf	kill-replay	200	Kill Replay	2026-12-20
 cf	killbind	404		2026-12-13
 cf	killer-rabbit-transformation	200	Killer Bunny Tweaks	2026-12-13
 cf	killer-table	200	Killer table	2026-12-13
@@ -13114,8 +13140,8 @@ cf	limitless-decoration	200	Limitless Decoration:More Fumos and Plushies	2026-12
 cf	limitless-logistics	200	Limitless Logistics	2026-12-13
 cf	limitless-structure-blocks	200	Limitless Structure Blocks	2026-12-13
 cf	limitless-vehicle	200	Limitless Vehicle	2026-12-13
-cf	limitless-vehicle-rvp	200	[Limitless Vehicle] RealVehiclePack	2026-11-20
-cf	limitlessenchantments	200	Limitless Enchantments	2026-11-20
+cf	limitless-vehicle-rvp	200	[Limitless Vehicle] RealVehiclePack	2026-12-20
+cf	limitlessenchantments	200	Limitless Enchantments	2026-12-20
 cf	linear	200	Linear	2026-12-13
 cf	linear-experience	200	Linear Experience	2026-12-13
 cf	linear-xp	200	Linear XP	2026-12-13
@@ -13247,7 +13273,7 @@ cf	lockylocks	404		2026-12-13
 cf	lockyz-extra-dimensions-mod	200	project-283789	2026-12-13
 cf	lodestonelib	404		2026-12-13
 cf	lods-of-emone	200	Lods of Emone	2026-12-13
-cf	lofty-safe-protection	200	Lofty Safe Protection	2026-11-20
+cf	lofty-safe-protection	200	Lofty Safe Protection	2026-12-20
 cf	log-begone	200	Log Begone	2026-12-13
 cf	log-cleaner	200	Log Cleaner	2026-12-13
 cf	log-deduplicator	200	Log Deduplicator	2026-12-13
@@ -13590,7 +13616,7 @@ cf	made-in-abyss-shroombears	200	Made in Abyss: Shroombears	2026-12-13
 cf	madgique-tickrate-changer	200	Madgique's Tickrate Changer	2026-12-13
 cf	madness-combat-mod	404		2026-12-13
 cf	madness-mod	404		2026-12-13
-cf	mael-mastery-fabric	200	Mael Mastery Fabric	2026-11-20
+cf	mael-mastery-fabric	200	Mael Mastery Fabric	2026-12-20
 cf	maessentials	200	Ma Essentials	2026-12-13
 cf	maestro	200	Maestro	2026-12-13
 cf	mafglib	200	MaFgLib	2026-12-13
@@ -13783,6 +13809,7 @@ cf	mankini	200	Mankini	2026-12-13
 cf	mannequins	200	Mannequins	2026-12-13
 cf	mantle	200	Mantle	2026-12-13
 cf	mantlejs	404		2026-12-13
+cf	manual-labour	200	Manual Labour	2026-12-20
 cf	manure	200	Manure	2026-12-13
 cf	manure-fabric	200	Manure (Legacy Fabric)	2026-11-21
 cf	many-more-structures	404		2026-12-13
@@ -13946,6 +13973,7 @@ cf	mchce	200	McHeli: Community Edition	2026-12-13
 cf	mcheli-minecraft-helicopter-mod	200	MCHeli Minecraft Helicopter Mod	2026-12-13
 cf	mcheli-overdrive-ext	200	Mcheli-Overdrive-Ext	2026-12-13
 cf	mcheli-reforged-mch-r	404		2026-12-13
+cf	mchjong	200	MChjong	2026-12-20
 cf	mchorses-mclib	200	McHorse's McLib	2026-12-13
 cf	mcicraft	404		2026-12-13
 cf	mcinstance-loader	200	MCInstance Loader	2026-12-13
@@ -14044,6 +14072,7 @@ cf	medievalorder	200	MedievalOrder	2026-12-13
 cf	medievalweapons	200	MedievalWeapons	2026-12-13
 cf	medievial-entity-fabric	404		2026-11-21
 cf	medievial-entity-forge	200	Medieval Entity - Forge	2026-12-13
+cf	mediumcore-gamemode	200	Mediumcore Gamemode	2026-12-20
 cf	meds-and-herbs	200	Meds and Herbs	2026-12-13
 cf	meds-and-herbs-automated	200	Create: Meds and Herbs: Automated	2026-12-13
 cf	meds-and-herbs-reborn	200	Meds And Herbs Reborn	2026-12-13
@@ -14137,6 +14166,7 @@ cf	mekanismores	200	MekanismOres	2026-12-13
 cf	mekanismoverclockupgrades	200	MekanismOverclockUpgrades	2026-12-13
 cf	mekanisms-modern-industrialization	200	Mekanism‘s Modern Industrialization	2026-12-13
 cf	mekanistic-routers	200	Mekanistic Routers	2026-12-13
+cf	mekars	404		2026-12-20
 cf	mekatweaker	200	MekaTweaker	2026-12-13
 cf	meldexuns-crystalic-void	200	Meldexun's Crystalic Void	2026-12-13
 cf	melee-ex-machina-meexma	200	Melee Ex Machina (Weaponry \u0026 More)	2026-12-13
@@ -14446,7 +14476,7 @@ cf	minestruct-recrafted	200	Minestruct: Recrafted	2026-12-13
 cf	minestuck	200	Minestuck	2026-12-13
 cf	minesweeper-for-mcphone	404		2026-12-13
 cf	minesweeper-mod	200	Minesweeper Mod	2026-12-13
-cf	minesystem	err		2026-12-19
+cf	minesystem	200	MineSystem	2026-12-20
 cf	mineteam	404		2026-12-13
 cf	mineterrariabosses	200	MineTerraria	2026-12-13
 cf	minetraps	200	MineTraps	2026-12-13
@@ -14488,10 +14518,11 @@ cf	miniscaled	200	MiniScaled	2026-12-13
 cf	minium-stone	200	Minium Stone [Archived]	2026-12-13
 cf	miniutilities	404		2026-12-13
 cf	miniutilities-flight-fix	200	MiniUtilities Flight Fix	2026-12-13
+cf	mino-classic	200	Mino++ Classic	2026-12-20
 cf	minor-alchemy	200	Minor Alchemy	2026-12-13
 cf	mins-morph-extension	404		2026-12-03
 cf	mint-lib	200	MINT Lib	2026-12-13
-cf	minuit	err		2026-12-19
+cf	minuit	200	minuit	2026-12-20
 cf	minunrpg	200	MinunRPG	2026-12-13
 cf	mirabilis-vanilla-biome-overhaul	200	Mirabilis: Biome Overhaul	2026-12-13
 cf	miracle-berry	404		2026-12-13
@@ -14573,6 +14604,7 @@ cf	mo-bends	200	Mo' Bends	2026-12-13
 cf	mo-bends-reforged	200	Mo' Bends (Reforged)	2026-12-13
 cf	mo-bends-unofficial-modern-port	200	Mo' Bends [MODERN PORT]	2026-12-13
 cf	mo-cakes	404		2026-12-13
+cf	mo-chests	200	Mo’ Chests	2026-12-20
 cf	mo-colors	404		2026-12-13
 cf	mo-creatures	200	Mo' Creatures	2026-12-13
 cf	mo-creatures-extended	200	Mo' Creatures Extended	2026-12-13
@@ -14801,7 +14833,7 @@ cf	modern-life	200	Modern Life	2026-12-13
 cf	modern-life-patch	404		2026-12-13
 cf	modern-loading-screen	404		2026-12-13
 cf	modern-lucky-block	200	Modern Lucky Block	2026-12-13
-cf	modern-mekanism	err		2026-12-19
+cf	modern-mekanism	200	Modern Mekanism	2026-12-20
 cf	modern-metals	200	Modern Metals	2026-12-13
 cf	modern-mob-spawn	200	Modern Mob Spawn	2026-12-13
 cf	modern-morph	200	Modern Morph	2026-12-13
@@ -14852,6 +14884,7 @@ cf	modlistmemory	200	ModListMemory	2026-12-13
 cf	modmenu	200	Mod Menu	2026-12-13
 cf	modonomicon	200	Modonomicon	2026-12-13
 cf	modopedia	200	Modopedia	2026-12-13
+cf	modpack-changelogs	200	Modpack Changelogs	2026-12-20
 cf	modpack-director	404		2026-12-13
 cf	modpack-manager	200	Modpack Manager (Discontinued)	2026-12-13
 cf	modpack-update-checker	200	Modpack Update Checker	2026-12-13
@@ -14903,6 +14936,7 @@ cf	modularshoot	200	ModularShoot	2026-12-13
 cf	modularshoot-panel	404		2026-12-13
 cf	modularshootammo	404		2026-12-13
 cf	modularui	200	ModularUI	2026-12-13
+cf	modularui-uf	404		2026-12-20
 cf	modularvoicechat	200	ModularVoiceChat	2026-12-13
 cf	modularwarfare	200	ModularWarfare - Guns \u0026 more	2026-12-13
 cf	modupdater	200	ModUpdater	2026-12-13
@@ -15263,6 +15297,7 @@ cf	motiono	200	motioNO	2026-12-13
 cf	motley-fins	404		2026-12-13
 cf	motobox	200	Motobox Vehicle Mod	2026-12-13
 cf	motschens-puddles	404		2026-12-13
+cf	mount-ui-fix	200	Mount UI Fix	2026-12-20
 cf	mountain-sea-and-continent-three	200	Mountain Sea and Continent three(山海大陆)	2026-12-13
 cf	mountain-sea-and-continent-two	404		2026-12-13
 cf	mountains-poem	200	Mountain's Poem	2026-12-13
@@ -15432,6 +15467,7 @@ cf	musiccraft-mod	200	MusicCraft mod	2026-12-13
 cf	musicevents	200	MusicEvents	2026-12-13
 cf	musicjs	200	MusicJS	2026-12-13
 cf	musicpower	404		2026-12-13
+cf	musket-arsenal	200	Musket Arsenal	2026-12-20
 cf	musket-mod-reloaded	200	Musket Mod Reloaded	2026-12-13
 cf	musketeer-illager	200	Musketeer Illager	2026-12-13
 cf	musketeer-illager-port	404		2026-12-13
@@ -15747,6 +15783,7 @@ cf	neoi	200	NotEnoughObjectInfo	2026-12-13
 cf	neokuayue	200	NeoKuayue	2026-12-13
 cf	neoloading-vulkan-fix	200	NeoLoading-Vulkan-Fix	2026-12-13
 cf	neomopeds	200	NeoMopeds	2026-12-13
+cf	neon-chrome	200	Neon Chrome	2026-12-20
 cf	neon-craft-mod	200	Neon Craft Mod	2026-12-13
 cf	neon-craft-ultimate	200	Neon Craft Ultimate	2026-12-13
 cf	neon-glitch-exiled-divinity	404		2026-12-13
@@ -15764,6 +15801,7 @@ cf	neotech	200	NeoTech	2026-12-13
 cf	neoterraforged	200	NeoTerraForged	2026-12-13
 cf	neovitae	200	Neo Vitae	2026-12-13
 cf	neptune-lib	200	Neptune	2026-12-13
+cf	neroland-core	200	Neroland Core	2026-12-20
 cf	neruina	200	Neruina - Ticking Entity Fixer	2026-12-13
 cf	net-music	200	Net Music	2026-12-13
 cf	net-music-better-loginfa	200	Net Music:Better loginFA	2026-12-13
@@ -16136,6 +16174,7 @@ cf	nohurtcam-plus	200	NoHurtCam+	2026-12-13
 cf	nohurtflash	200	NoHurtFlash	2026-12-13
 cf	nohurtred	404		2026-12-13
 cf	nointernet	404		2026-12-13
+cf	noise-boost	200	Noise Boost	2026-12-20
 cf	noisethreader	200	NoiseThreader	2026-12-13
 cf	noisium	200	Noisium (archived)	2026-12-13
 cf	noisiumed	200	Noisiumed	2026-12-13
@@ -16159,6 +16198,7 @@ cf	nomorecraters	200	NoMoreCraters	2026-12-13
 cf	nomoref3-f4	404		2026-12-13
 cf	nomoreglowingpots	200	NoMoreGlowingPots	2026-12-13
 cf	nomowanderer	200	NoMoWanderer	2026-12-13
+cf	non-existent-creatures	200	Non-Existent Creatures	2026-12-20
 cf	non-update	200	Non Update	2026-12-13
 cf	nonausea	200	NoNausea	2026-12-13
 cf	nonconflictkeys	200	NonConflictKeys [Forge]	2026-12-13
@@ -16674,7 +16714,7 @@ cf	orderly	200	Orderly (Fabric)	2026-12-13
 cf	orderly-fabric-2-0	404		2026-12-13
 cf	ordinary-coins	200	Ordinary Coins	2026-12-13
 cf	ordinary-firearms	200	Ordinary Firearms	2026-12-13
-cf	ordinatio	200	Ordinatio	2026-11-20
+cf	ordinatio	200	Ordinatio	2026-12-20
 cf	ore-biome	200	Ore Biome	2026-12-13
 cf	ore-biome-reforged	200	Ore Biome Reforged	2026-12-13
 cf	ore-canes-mod	200	Ore Canes Mod	2026-12-13
@@ -16916,6 +16956,7 @@ cf	palehell	200	Palehell	2026-12-13
 cf	paleolithic-revolution	200	Paleolithic Revolution	2026-12-13
 cf	palestinian-delight	200	Palestinian Delight	2026-12-13
 cf	palette-lib	200	Palette Lib	2026-12-13
+cf	palette-party	200	Palette Party	2026-12-20
 cf	palmon	200	Palmon	2026-12-13
 cf	pama-mobs	404		2026-12-13
 cf	pamps-simple-edition	404		2026-12-13
@@ -17023,7 +17064,7 @@ cf	paster-candles	200	Paster Candles	2026-11-29
 cf	pasterdream	200	PasterDream	2026-12-13
 cf	pasterdream-reborn	200	PasterDream: Reborn	2026-12-13
 cf	pasterdream-recipe-repair-and-addition	404		2026-12-13
-cf	pasture-tales	200	Pasture Tales	2026-11-20
+cf	pasture-tales	200	Pasture Tales	2026-12-20
 cf	patboxs-banhammer	404		2026-12-13
 cf	patboxs-brewery	200	Patbox's Brewery	2026-12-13
 cf	patched	200	Patched	2026-12-13
@@ -17174,7 +17215,7 @@ cf	personal-worlds	200	Personal Worlds	2026-12-13
 cf	personaldimension	200	personaldimension	2026-12-13
 cf	personality	404		2026-12-13
 cf	personality-rp	404		2026-12-13
-cf	personalized-frame-rate-display	200	Personalized frame rate display	2026-11-20
+cf	personalized-frame-rate-display	200	Personalized frame rate display	2026-12-20
 cf	personalplane	200	PersonalPlane	2026-12-03
 cf	perspatium	200	Ad Astra: Per Spatium	2026-12-13
 cf	perspective-api	200	Perspective API	2026-12-13
@@ -17281,7 +17322,7 @@ cf	pig-pen-cipher	200	Pig Pen Cipher	2026-12-13
 cf	pig-poop	200	Pig Poop (Fabric)	2026-12-13
 cf	pig-villages-by-bogdan-tokarev	200	Pig villages	2026-12-13
 cf	pig2	200	Pig2	2026-11-28
-cf	pigarmy	200	Pig Army	2026-11-20
+cf	pigarmy	200	Pig Army	2026-12-20
 cf	pigeon-post	200	Pigeon Post [FABRIC]	2026-12-13
 cf	piggy-bank	200	Colds: Piggy Bank (FORGE)	2026-12-13
 cf	piggyback	200	Piggyback	2026-12-13
@@ -18049,6 +18090,7 @@ cf	qianmospeedmod	200	QianmoSpeedMod	2026-12-13
 cf	qianqiu-xaero-latitude-chinese-annotation	200	【维度中文标注】qianqiu·Xaero latitude Chinese annotation	2026-12-13
 cf	qianqiustrategy-guide	200	攻略书册 qianqiu·Strategy Guide	2026-12-13
 cf	qing_gong	404		2026-12-13
+cf	qio-packager	200	QIO Packager	2026-12-20
 cf	qkl	404		2026-12-13
 cf	qliphoth-armaments	200	Qliphoth Armaments	2026-12-13
 cf	qliphoth-awakening	200	Qliphoth Awakening	2026-12-13
@@ -18147,7 +18189,7 @@ cf	quick-shulker	200	Quick Shulker	2026-12-13
 cf	quick-skin	200	Quick Skin	2026-12-13
 cf	quick-stack	200	Quick Stack	2026-12-13
 cf	quick-stack-to-nearby-chests	200	Quick Stack To Nearby Chests	2026-12-13
-cf	quick-villagers-unofficial-port	err		2026-12-19
+cf	quick-villagers-unofficial-port	200	Quick Villagers Unofficial Port	2026-12-20
 cf	quick-zoom	404		2026-12-13
 cf	quickalias	404		2026-12-13
 cf	quickbackupmulti	200	QuickBackupMulti	2026-12-13
@@ -18185,6 +18227,7 @@ cf	quizcraft-pro	200	QuizCraft-pro	2026-12-13
 cf	qve	404		2026-12-13
 cf	qwertech	200	QwerTech	2026-12-13
 cf	rac-compat	200	Relics: Alex's Caves Compat	2026-12-13
+cf	racconcity-zombies	200	RacconCity:Zombies	2026-12-20
 cf	rack-it-up	200	Rack It Up	2026-12-13
 cf	rack-it-up-twilight-forest	200	Rack It Up: Twilight Forest	2026-12-13
 cf	rad-enchants	200	Rad Enchants	2026-12-13
@@ -18280,7 +18323,7 @@ cf	random-crits	200	Random Crits	2026-12-13
 cf	random-death-drop	404		2026-12-13
 cf	random-dungeon-spawners	200	Random Dungeon Spawners	2026-12-13
 cf	random-enchant-fix	200	Random Enchant Fix	2026-12-13
-cf	random-enchanted-book	200	Random Enchanted Book	2026-11-20
+cf	random-enchanted-book	200	Random Enchanted Book	2026-12-20
 cf	random-enchants	200	Random Enchants	2026-12-13
 cf	random-enchants-2	200	Random Enchants 2	2026-12-13
 cf	random-entity-textures	200	Random Entity Textures	2026-12-13
@@ -18473,6 +18516,7 @@ cf	realisticsleep	404		2026-12-13
 cf	realisticsleepfabric	404		2026-12-13
 cf	realisticsunburn	200	RealisticSunBurn	2026-12-13
 cf	reality-check-real-life-timer	200	Reality Check (Real life timer)	2026-12-13
+cf	reality-shifter	404		2026-12-20
 cf	really-fast-load	200	Really Fast Load	2026-12-13
 cf	realm-of-the-dragons-rotd	200	project-275685	2026-12-13
 cf	realm-rpg-creep-crop	200	Realm RPG: Creep \u0026 Crop	2026-12-13
@@ -18680,7 +18724,7 @@ cf	regenerating-loot-blocks	200	Regenerating Loot Blocks	2026-12-13
 cf	regeneration	200	Doctor Who:  Regeneration	2026-12-13
 cf	regex-filters	200	Regex Filters	2026-12-13
 cf	regex-search	200	Regex Search	2026-12-13
-cf	reggadium-embeddium-sodium-create	err		2026-12-19
+cf	reggadium-embeddium-sodium-create	200	Reggadium (Embeddium/Sodium for Create)	2026-12-20
 cf	reghostjump	200	ReGhostJump	2026-12-13
 cf	regional-chat	404		2026-12-13
 cf	regional-water	200	Regional Water	2026-12-13
@@ -18745,6 +18789,7 @@ cf	relog-health-fix	404		2026-12-13
 cf	remain-in-motion	200	Remain in Motion	2026-12-13
 cf	remastered-structure	200	Fantastic Remastered Structure	2026-12-13
 cf	remion	404		2026-12-13
+cf	remnantia	200	Remnantia	2026-12-20
 cf	remnants	200	Remnants	2026-12-13
 cf	remnants-eclipsed-realm	200	Remnants | The Eclipsed Realm	2026-12-13
 cf	remnants-of-a-cruel-world	200	Remnants Of A Cruel World	2026-12-13
@@ -19098,7 +19143,7 @@ cf	rolled-homongenous-forked	200	Rolled Homongenous: Forked	2026-12-13
 cf	rolling-down-in-the-deep	200	Rolling Down in the Deep	2026-12-13
 cf	rolling-gate	404		2026-12-13
 cf	rolling-giant-oldest-view	200	Rolling Giant: Oldest View	2026-12-13
-cf	rolling-seas	err		2026-12-19
+cf	rolling-seas	200	Rolling Seas	2026-12-20
 cf	rollingcats-transit-expansion	200	Rollingcats Transit Expansion	2026-12-13
 cf	rollthesky	200	RollTheSky	2026-12-13
 cf	roman-weaponary	404		2026-12-13
@@ -19209,7 +19254,7 @@ cf	rsoncreate	404		2026-12-13
 cf	rss-automessage	200	RS's AutoMessage	2026-12-13
 cf	rtmmetro	200	RTMMetro	2026-12-13
 cf	rts-building-build-from-above	200	RTS building: Build From Above	2026-12-13
-cf	ruarua	200	RuaRua	2026-11-20
+cf	ruarua	200	RuaRua	2026-12-20
 cf	rubber-duck	200	Rubber Duck	2026-12-13
 cf	rubber-tree-for-dynamic-trees	200	GregTech Rubber Tree for Dynamic Trees	2026-12-13
 cf	rubidium	200	Rubidium	2026-12-13
@@ -19285,6 +19330,7 @@ cf	sable-ragdolls	200	Sable: Ragdolls	2026-12-13
 cf	sable-schematic-tool	200	Sable Photomancy	2026-12-13
 cf	sable-shoulder-surfing-compat	404		2026-12-13
 cf	sable-stop-now	200	Aeronautics:Tweaks \u0026 Toolkit	2026-12-13
+cf	sable-sublevel-relocation-fix	404		2026-12-20
 cf	sable-true-impact	200	Sable: True Impact (For Create: Aeronautics)	2026-12-13
 cf	sable-x-little-tiles-create-aeronautics	200	Sable x Little Tiles (Create Aeronautics)	2026-12-13
 cf	sable-x-xaero-bridge	404		2026-12-13
@@ -19633,7 +19679,7 @@ cf	seed-delight	200	Seed Delight	2026-12-13
 cf	seed-drop	200	Seed Drop	2026-12-13
 cf	seed-finder-mod	200	Seed Finder	2026-12-13
 cf	seed-protect	200	Seed Protect	2026-12-13
-cf	seed-seasons	200	Seed Seasons	2026-11-20
+cf	seed-seasons	200	Seed Seasons	2026-12-20
 cf	seeds	200	Seeds	2026-12-13
 cf	seeker-compass	200	Seeker Compass	2026-12-13
 cf	seeking-immortals-nightmare	200	Moonstone : Nightmare	2026-12-13
@@ -19677,6 +19723,7 @@ cf	serious-player-animations-refoxed	200	Serious Player Animations Refoxed	2026-
 cf	servantry	404		2026-12-13
 cf	server-browser	200	Server Browser - In Game Server Listings	2026-12-13
 cf	server-chat-history	200	Server Chat History	2026-12-13
+cf	server-data-sync	200	Server Data Sync	2026-12-20
 cf	server-hats	200	Server Hats	2026-12-13
 cf	server-holograms	404		2026-12-13
 cf	server-i18n-api	404		2026-12-13
@@ -19750,7 +19797,7 @@ cf	shanghai-metro-line-one-mod	404		2026-12-13
 cf	shanhaixiantu	200	shanhaixiantu	2026-12-13
 cf	shanxi-skeleton	404		2026-12-13
 cf	shaolib	200	Shaolib	2026-12-13
-cf	shaolib-munitions	200	Shaolib Munitions	2026-11-20
+cf	shaolib-munitions	200	Shaolib Munitions	2026-12-20
 cf	shape-shifter-curse	200	Shape Shifter Curse	2026-12-13
 cf	shape-shifter-curse-addon	200	Shape Shifter Curse Addon	2026-12-13
 cf	shape-shifter-curse-forge	200	Shape Shifter Curse Forge	2026-12-13
@@ -20356,8 +20403,8 @@ cf	slashexpansion	200	SlashExpansion	2026-12-13
 cf	slashh	200	Slashh	2026-12-13
 cf	slashnouveau	200	SlashNouveau - Ars Nouveau \u0026 SlashBlade	2026-12-13
 cf	slate-config	200	Slate Config	2026-11-21
-cf	slate-core	err		2026-12-19
-cf	slate-crafting	200	Slate Crafting	2026-11-20
+cf	slate-core	404		2026-12-20
+cf	slate-crafting	200	Slate Crafting	2026-12-20
 cf	slate-hud	200	Slate HUD	2026-11-21
 cf	slate-profile	200	Slate Profile	2026-11-21
 cf	slate-quests	200	Slate Quests	2026-11-21
@@ -20486,7 +20533,7 @@ cf	smooth-scrolling-reforged	200	Smooth Scrolling Reforged	2026-12-13
 cf	smooth-scrolling-refurbished	200	Smooth Scrolling Refurbished	2026-12-13
 cf	smooth-swapping	200	Smooth Swapping	2026-12-13
 cf	smooth-swapping-forge	200	Smooth Swapping (Forge)	2026-11-21
-cf	smooth-swapping-legacy	err		2026-12-19
+cf	smooth-swapping-legacy	200	Smooth Swapping Legacy	2026-12-20
 cf	smoothcoasters	200	SmoothCoasters	2026-12-13
 cf	smoother-bedrock	200	Smoother Bedrock	2026-12-13
 cf	smoothfy	404		2026-12-13
@@ -20568,6 +20615,7 @@ cf	sodium	200	Sodium	2026-12-13
 cf	sodium-backport-patch	404		2026-12-13
 cf	sodium-chinese-localization-package1-16-x	200	Sodium Chinese Localization Mod	2026-12-13
 cf	sodium-core-shader-support	200	Sodium Core Shader Support	2026-12-13
+cf	sodium-density-culling	200	Sodium Density Culling	2026-12-20
 cf	sodium-embeddium-options-mod-compat	200	Sodium/Embeddium Options Mod Compat	2026-12-13
 cf	sodium-extra	404		2026-12-13
 cf	sodium-extra-information	200	Sodium Extra Information	2026-12-13
@@ -20638,7 +20686,7 @@ cf	sophisticated-backpack-storage-emerald-upgrade	200	Sophisticated Backpack/Sto
 cf	sophisticated-backpacks	200	Sophisticated Backpacks	2026-12-13
 cf	sophisticated-backpacks-create-integration	200	Sophisticated Backpacks Create Integration	2026-12-13
 cf	sophisticated-backpacks-legacy	200	Sophisticated Backpacks Legacy	2026-12-13
-cf	sophisticated-backpacks-unofficial-fabric	200	Sophisticated Backpacks (Unofficial Fabric Continuation)	2026-11-20
+cf	sophisticated-backpacks-unofficial-fabric	200	Sophisticated Backpacks (Unofficial Fabric Continuation)	2026-12-20
 cf	sophisticated-backpacks-unofficial-fabric-port	200	Sophisticated Backpacks (Unofficial Fabric port)	2026-12-13
 cf	sophisticated-chest-optimized	200	Sophisticated Chest Optimized	2026-12-13
 cf	sophisticated-core	404		2026-12-13
@@ -20900,7 +20948,7 @@ cf	spice-of-life-valheim-edition	200	Spice of Life: Valheim Edition	2026-12-13
 cf	spice-of-life-valheim-edition-refork	200	Spice of Life: Valheim Edition Refork	2026-12-13
 cf	spice-of-life-valheim-reforged	200	Spice of Life: Valheim Reforged	2026-12-13
 cf	spice-of-life-valheim-updated	404		2026-12-13
-cf	spice-of-life-warly-edition	err		2026-12-19
+cf	spice-of-life-warly-edition	404		2026-12-20
 cf	spice-of-overhaul	200	Spice of Overhaul	2026-12-13
 cf	spice-wood-content	200	Dungeons 2 Content (Abandoned)	2026-12-13
 cf	spicy-species	200	Spicy Species	2026-12-13
@@ -20922,7 +20970,7 @@ cf	spin-to-win	200	Spin To Win	2026-12-13
 cf	spindles-tfc	200	Spindles TFC	2026-12-13
 cf	spinning-items-displayer-mod	200	Spinning Items Displayer	2026-12-13
 cf	spinning-tomahawk	200	Spinning Tomahawk	2026-12-13
-cf	spiral-abyss	err		2026-12-19
+cf	spiral-abyss	200	Spiral Abyss [Fabric \u0026 Forge \u0026 NeoForge]	2026-12-20
 cf	spiral-tower-villages	200	Lios Spiral Tower Villages	2026-12-13
 cf	spirit	200	Spirit	2026-12-13
 cf	spirit-of-fight	200	Spirit of Fight	2026-12-13
@@ -22672,7 +22720,7 @@ cf	thirst-was-taken	200	Thirst Was Taken	2026-12-13
 cf	thirst-was-tweaked	404		2026-12-13
 cf	thirstcanteen	200	ThirstCanteen	2026-12-13
 cf	thirstwastaken-unofficialfabric	200	ThirstWasTaken-UnofficialFabric	2026-12-13
-cf	thirsty-bottles	200	Thirsty Bottles	2026-11-20
+cf	thirsty-bottles	200	Thirsty Bottles	2026-12-20
 cf	this-boat-is-mine	200	This boat is MINE!	2026-12-13
 cf	this-rocks	200	This Rocks!	2026-12-13
 cf	this-rocks-forge	200	This Rocks! (Forge)	2026-11-21
@@ -22858,6 +22906,7 @@ cf	tinkers-experience	200	Tinkers Experience	2026-12-13
 cf	tinkers-exporter	200	Tinkers' Exporter	2026-12-13
 cf	tinkers-extra-integrations	200	Tinker's Extra Integrations	2026-12-13
 cf	tinkers-forging	200	Tinker's Forging	2026-12-13
+cf	tinkers-fulfilled	200	Tinker's Fulfilled	2026-12-20
 cf	tinkers-gadgets	200	Tinkers' Gadgets	2026-12-13
 cf	tinkers-gears	404		2026-12-13
 cf	tinkers-golem	200	Tinkers' Golem	2026-12-13
@@ -22901,7 +22950,7 @@ cf	tinkers-simple	200	Tinkers Simple	2026-12-13
 cf	tinkers-skyblock	200	Tinkers' Skyblock	2026-12-13
 cf	tinkers-slashblade	200	Tinker's SlashBlade	2026-12-13
 cf	tinkers-sort	200	Tinker's Sort	2026-12-13
-cf	tinkers-spellbooks	200	Tinkers' Spellbooks	2026-11-20
+cf	tinkers-spellbooks	200	Tinkers' Spellbooks	2026-12-20
 cf	tinkers-steelworks	200	Tinkers' Steelworks	2026-12-13
 cf	tinkers-strainer	200	Tinker's Strainer	2026-12-13
 cf	tinkers-tactical-toughness	200	Tinkers Tactical Toughness	2026-12-13
@@ -23067,7 +23116,7 @@ cf	toms-storage-star-optimized	200	Toms Storage Star Optimized	2026-12-13
 cf	toms-trading-network	200	Tom's Trading Network	2026-12-13
 cf	tomtarus-cobblemon-farmers-delight-tweaks	200	Tomtaru's Cobblemon \u0026 Farmer's Delight Tweaks	2026-12-13
 cf	tomtarus-cobblemon-immersive-engineering-tweaks	200	Tomtaru's Cobblemon \u0026 Immersive Engineering Tweaks	2026-12-13
-cf	ton618	404		2026-11-20
+cf	ton618	404		2026-12-20
 cf	toneko	200	toNeko	2026-12-13
 cf	tongby-adventurer-guild	404		2026-12-13
 cf	tongda-railway	200	TongDa Railway	2026-12-13
@@ -23217,7 +23266,7 @@ cf	touhou-little-maid-vanilla-companion	200	Touhou Little Maid - Vanilla Compani
 cf	touhou-little-maid-wandering-maid-and-maid-trading	200	Touhou Little Maid: Wandering Maid and Maid Trading	2026-12-13
 cf	touhou-maid-affection	200	Touhou Maid: Affection	2026-12-13
 cf	touhou-maid-eat-properly	200	Touhou Maid: Eat properly	2026-12-13
-cf	touhou-maid-kitsunes-vintage	200	Touhou Maid: Kitsune's Vintage	2026-11-20
+cf	touhou-maid-kitsunes-vintage	200	Touhou Maid: Kitsune's Vintage	2026-12-20
 cf	touhou-maid-mine-together	200	Touhou Maid: Mine Together	2026-12-13
 cf	touhou-maid-omnimagic-releases	200	touhou-maid-omnimagic	2026-12-15
 cf	touhou-maid-sleep-well	200	Touhou Maid: Sleep well	2026-11-26
@@ -23282,6 +23331,7 @@ cf	trade-stages	404		2026-12-13
 cf	trade-tweaks	200	Trade Tweaks	2026-12-13
 cf	trade-uses	200	Trade Uses	2026-12-13
 cf	tradepreview	200	TradePreview	2026-12-13
+cf	trader-bell	200	Trader Bell	2026-12-20
 cf	tradernpcs	404		2026-12-13
 cf	traders-backport	200	Wandering Traders Backport	2026-12-13
 cf	traders-in-disguise-the-illager-assassin-project	200	Traders in Disguise - The Illager Assassin Project	2026-12-13
@@ -23363,6 +23413,7 @@ cf	travelers-backpack	200	Traveler's Backpack	2026-12-13
 cf	travelers-backpack-fabric	200	Traveler's Backpack [Fabric]	2026-11-21
 cf	travelers-backpack-integrations	200	Traveler's Backpack Integrations	2026-12-13
 cf	travelers-backpack-stack	404		2026-12-13
+cf	travelers-camera	200	Traveler's Camera	2026-12-20
 cf	travelers-compass	200	Traveler's Compass	2026-12-13
 cf	travelers-dream	200	Traveler's Dream	2026-12-13
 cf	travelers-index	200	Traveler's Index	2026-12-13
@@ -23478,6 +23529,7 @@ cf	trulios-compilation	200	Trulio's Compilation	2026-12-13
 cf	truly-best-friends-forever	200	Truly Best Friends Forever	2026-12-13
 cf	truly-bright	200	Truly Bright	2026-12-13
 cf	truly-custom-horse-tack	200	Truly Custom Horse Tack	2026-12-13
+cf	truly-dark	200	Truly Dark	2026-12-20
 cf	truly-treasures	200	Truly Treasures	2026-12-13
 cf	truss-mod	200	Truss Mod	2026-12-13
 cf	ts-modify	404		2026-12-13
@@ -23545,7 +23597,7 @@ cf	twilight-boss-respawn	200	Twilight Boss Respawn	2026-12-13
 cf	twilight-catalist	200	Twilight Catalist	2026-12-13
 cf	twilight-delight	200	Twilight Delight	2026-12-13
 cf	twilight-delight-legacy	200	Twilight Delight Legacy ( \u0026 Flavors! )	2026-12-13
-cf	twilight-difficulty-trinkets	200	Twilight Difficulty · Trinkets	2026-11-20
+cf	twilight-difficulty-trinkets	200	Twilight Difficulty · Trinkets	2026-12-20
 cf	twilight-dusk	200	Twilight：Dusk	2026-12-13
 cf	twilight-endgame	200	Twilight Endgame	2026-12-13
 cf	twilight-forest-cave-fix	200	Twilight Forest Cave Fix	2026-12-13
@@ -23580,7 +23632,7 @@ cf	twitch-chat-integration	200	Twitch Chat Integration	2026-12-13
 cf	two-players-one-horse	404		2026-12-13
 cf	twod-projectiles	200	Gaura's 2D Projectiles	2026-12-13
 cf	twograve	200	TwoGrave	2026-12-13
-cf	twostepcreateworld	err		2026-12-19
+cf	twostepcreateworld	200	TwoStepCreateWorld	2026-12-20
 cf	twotility	200	TwoTility	2026-12-13
 cf	tws-ore-dredging	404		2026-12-13
 cf	tx-loader	200	TX Loader	2026-12-13
@@ -23641,7 +23693,7 @@ cf	umu-backpack	404		2026-12-13
 cf	umu-little-maid	200	[Fabric] UMU Little Maid	2026-12-13
 cf	un-saddle	200	Un-saddle	2026-12-13
 cf	unbinilium	200	Unbinilium	2026-12-13
-cf	unbound	404		2026-11-20
+cf	unbound	404		2026-12-20
 cf	unbreakable-enchantment-forge	200	Unbreakable Enchantment (FORGE)	2026-12-13
 cf	unbreakable-leads	200	Unbreakable Leads	2026-12-13
 cf	unbreakabler	200	Unbreakabler	2026-12-13
@@ -23767,6 +23819,7 @@ cf	universal-tweaks	200	Universal Tweaks	2026-12-13
 cf	universal-wrench	200	Universal Wrench	2026-12-13
 cf	universalbestiary	200	Universal Bestiary	2026-12-13
 cf	universe-box	404		2026-12-13
+cf	universes-mobs	200	Universe's Mobs	2026-12-20
 cf	universutil	404		2026-12-13
 cf	unknown-continent	200	Unknown Continent	2026-12-13
 cf	unknown-echoes	200	Unknown Echoes	2026-12-13
@@ -23916,7 +23969,7 @@ cf	utiljs	404		2026-12-13
 cf	utopia-server-panel	200	Utopia Server Panel	2026-12-18
 cf	uuid-offline	200	UUID offline	2026-12-13
 cf	uusi-aurinko	404		2026-12-13
-cf	uwrad	200	Unsafe World Random Access Detector (Fabric)	2026-11-20
+cf	uwrad	200	Unsafe World Random Access Detector (Fabric)	2026-12-20
 cf	uwufied	404		2026-12-13
 cf	uwulan	200	UWULAN	2026-12-13
 cf	v-tweaks	200	V-Tweaks	2026-12-13
@@ -24350,7 +24403,7 @@ cf	void-lords	200	Void Lords	2026-12-13
 cf	void-miners	404		2026-12-13
 cf	void-monster	200	Void Monster	2026-12-13
 cf	void-power-for-fabric	200	Void Power (for Fabric)	2026-11-21
-cf	void-ring-jei-bridge	err		2026-12-19
+cf	void-ring-jei-bridge	200	Void Ring JEI Bridge	2026-12-20
 cf	void-titans-titanes-del-vacio	200	Void Titans (Titanes del Vacío)	2026-12-13
 cf	voidaic-arcania	200	Voidaic Arcania	2026-12-13
 cf	voidauth	404		2026-12-13
@@ -24381,7 +24434,7 @@ cf	voxelmap-patch	200	VoxelMap Patch	2026-12-13
 cf	voxels	200	Voxels	2026-12-13
 cf	voxkbd	200	VoxKbd	2026-12-13
 cf	voxlink	200	VoxLink	2026-12-13
-cf	voxy-map	200	Voxy Map	2026-11-20
+cf	voxy-map	200	Voxy Map	2026-12-20
 cf	voxy-seedgen	200	Voxy SeedGen	2026-11-21
 cf	voxy-server-side-forge-neoforge	200	Voxy Server Side Horizon	2026-12-13
 cf	voyage	200	Voyage	2026-12-13
@@ -24571,7 +24624,7 @@ cf	way-much-faster-oxidize-reborn	200	Way Much Faster Oxidize Reborn	2026-12-13
 cf	way-through-dimension	200	WTDimensions	2026-12-13
 cf	way-where-are-you	200	WAY: Where Are You?	2026-12-13
 cf	way2wayfabric	200	way2wayfabric	2026-12-13
-cf	waybound-quests-story	err		2026-12-19
+cf	waybound-quests-story	200	Waybound [Quests \u0026 Story]	2026-12-20
 cf	waymaker	200	Waystone Waypoint Maker	2026-12-13
 cf	waypoint-bridge	404		2026-12-13
 cf	waystone-currencys	200	Waystone: Currencys	2026-12-13
@@ -24826,6 +24879,7 @@ cf	witcheroo	200	Witcheroo	2026-12-13
 cf	witchery	200	Witchery	2026-12-13
 cf	witchery-companion	200	Witchery: Companion	2026-12-13
 cf	witchery-rewitched	200	Witchery: Rewitched	2026-12-13
+cf	witchery-unofficial-port	200	Witchery Unofficial Fork	2026-12-20
 cf	witchery-villages	200	Witchery (Villages)	2026-12-13
 cf	witcherypatch	200	WitcheryPatch	2026-12-13
 cf	witching-gadgets	200	Witching Gadgets	2026-12-13
@@ -25009,7 +25063,7 @@ cf	wrench-finder	404		2026-12-13
 cf	wrong-data-pack-killer	404		2026-12-13
 cf	ws-effect-lib	200	Ws Effect Lib	2026-12-13
 cf	wsbim-legacy-blocks-and-items	200	WSBIM: Blocks and Items (Colored Blocks, and more)	2026-12-13
-cf	wsee	err		2026-12-19
+cf	wsee	200	Without a sound: Expanded Enchantments	2026-12-20
 cf	wskinloader	200	wskinloader	2026-12-13
 cf	wsmc	200	wsmc	2026-12-13
 cf	wta	200	Wild Tool Access	2026-12-13
@@ -25207,6 +25261,7 @@ cf	ymw	200	Y Modern Warfare	2026-12-13
 cf	ynet	200	YNet	2026-12-13
 cf	ynet-an-xnet-fork	200	YNet [XNet Fork]	2026-12-13
 cf	ynot	200	YNot	2026-12-13
+cf	yomis-minecraft-transit-railway-render-patch	200	YMTR Render Patch	2026-12-20
 cf	yori3os-grappling-hooks	200	Yori3o's Grappling Hooks	2026-12-13
 cf	yorupo-mod	404		2026-12-13
 cf	yosbr	200	Your Options Shall Be Respected (YOSBR)	2026-12-13
@@ -25458,9 +25513,9 @@ cf	zycraft	200	ZYCraft	2026-12-13
 cf	zyins-hud	200	Zyin's HUD	2026-12-13
 cf	zzz-craft	404		2026-12-13
 cf	zzzzz-custom-configs	200	ZZZZZ Custom Configs	2026-12-13
-mr	(hordes)-zombie-virus-antidote	err		2026-12-19
-mr	(mortius)-the-deep-void	err		2026-12-19
-mr	(ssrdfv)-separate-sable-render-distance-for-voxy	err		2026-12-19
+mr	(hordes)-zombie-virus-antidote	err		2026-12-20
+mr	(mortius)-the-deep-void	err		2026-12-20
+mr	(ssrdfv)-separate-sable-render-distance-for-voxy	err		2026-12-20
 mr	-doublejump-	404		2026-12-13
 mr	-empty-hand-	404		2026-12-13
 mr	-fakeplayer-	404		2026-12-13
@@ -25595,13 +25650,13 @@ mr	ad-astra-pandoras-frontier	404		2026-12-13
 mr	ad-astra-planet-screen-expanded	200	Ad Astra: Planet Screen Expanded	2026-12-13
 mr	ad-astra-rocketed	200	Ad Astra: Rocketed	2026-12-13
 mr	ad-astra-star	200	Ad Astra: Star	2026-12-13
-mr	ad-tetra!	err		2026-12-19
+mr	ad-tetra!	err		2026-12-20
 mr	ad_extendra	200	Ad Extendra	2026-12-13
 mr	ad_extendra-continuation	200	Dandi2k8's Ad Extendra	2026-12-13
 mr	adapaxels	200	AdaPaxels	2026-12-13
 mr	adapted-mobs	200	Adapted Mobs	2026-12-13
 mr	adaptive-performance-tweaks	200	Adaptive Performance Tweaks	2026-12-13
-mr	adaptive-skin-weathering	200	[ASW] Adaptive Skin Weathering	2026-11-20
+mr	adaptive-skin-weathering	200	[ASW] Adaptive Skin Weathering	2026-12-20
 mr	adaptive-tooltips	200	Adaptive Tooltips	2026-12-13
 mr	addadd	200	Additional Additions: Vanilla+ QoL, Sniffers, Music, Food	2026-12-13
 mr	added-support-for-collapsible-creative-tabs	200	Added support for collapsible creative tabs	2026-11-27
@@ -25876,12 +25931,12 @@ mr	alekishipsbop	200	Nifty Ships + Biomes O'Plenty Compat	2026-12-13
 mr	alessandrv-enchantments	200	Alessandrv's Enchantments	2026-12-13
 mr	alexis-64-food	200	Alexis 64's Food	2026-11-27
 mr	alexs-caves	200	Alex's Caves	2026-12-13
-mr	alexs-caves-(unofficial-port)	err		2026-12-19
+mr	alexs-caves-(unofficial-port)	err		2026-12-20
 mr	alexs-caves-adventure	200	Alex's Caves: Adventure	2026-12-13
 mr	alexs-caves-better-combat	200	Alex's Caves Better Combat	2026-12-13
 mr	alexs-caves-continued	200	Alex's Caves Continued	2026-12-13
 mr	alexs-caves-delight	200	Alex's Caves Delight	2026-12-13
-mr	alexs-caves-delight-(-farmers-delight-alexs-caves-add-on)	err		2026-12-19
+mr	alexs-caves-delight-(-farmers-delight-alexs-caves-add-on)	err		2026-12-20
 mr	alexs-caves-enriched	200	Alex's Caves: Enriched	2026-12-13
 mr	alexs-caves-exemplified	200	Alexs Caves Exemplified	2026-12-13
 mr	alexs-caves-mobs-accurate-mob-spawn	200	Alex's Caves Accurate Mob Spawn	2026-12-13
@@ -25891,7 +25946,7 @@ mr	alexs-caves-renewed	200	Alex's Caves RENEWED	2026-11-27
 mr	alexs-cloud-storage	200	Cloud Storage	2026-12-13
 mr	alexs-mediumcore	200	Mediumcore	2026-12-13
 mr	alexs-mobs	200	Alex's Mobs	2026-12-13
-mr	alexs-mobs(1.21.1)	err		2026-12-19
+mr	alexs-mobs(1.21.1)	err		2026-12-20
 mr	alexs-mobs-continued	200	Alex's Mobs Continued	2026-12-13
 mr	alexs-mobs-extra-music	200	Alex's Mobs Extra Music	2026-12-13
 mr	alexs-mobs-interaction	200	Alex's Mobs Interaction	2026-12-13
@@ -25930,7 +25985,7 @@ mr	alloygery	200	Alloygery	2026-12-13
 mr	allthefood	200	AllTheFood	2026-12-13
 mr	allthemodium	200	AllTheModium	2026-11-27
 mr	allthetrims	200	All The Trims	2026-12-13
-mr	allurement!	err		2026-12-19
+mr	allurement!	err		2026-12-20
 mr	almanac	200	Almanac	2026-12-13
 mr	almightly-staff	200	Almightly Staff	2026-12-13
 mr	almost-bedtime	404		2026-12-13
@@ -25946,7 +26001,7 @@ mr	alterna	200	Alterna	2026-12-13
 mr	alternate-current	200	Alternate Current	2026-12-13
 mr	alternate-current-unofficial	200	Alternate Current Unofficial	2026-12-13
 mr	alternative-chunkloading	200	Alternative Chunkloading	2026-12-13
-mr	alternative-twilight(remastered)	err		2026-12-19
+mr	alternative-twilight(remastered)	err		2026-12-20
 mr	alternative-world-save-location	200	Alternative World Save Location	2026-12-13
 mr	alternative_twilight	200	alternative_twilight	2026-12-13
 mr	altorigingui	200	Alternate Origin GUI	2026-12-13
@@ -26146,6 +26201,7 @@ mr	anvilcraft-fe-grid	200	AnvilCraft FE Grid	2026-12-13
 mr	anvilcraft-geore-addition	404		2026-12-08
 mr	anvilcraft-guideme	200	AnvilCraft: GuideME	2026-12-13
 mr	anvilcraft-headtap	200	AnvilCraft: HeadTap	2026-12-13
+mr	anvilcraft-ice-plus	404		2026-12-20
 mr	anvilcraft-kaleidoscope	200	AnvilCraft: Kaleidoscope	2026-12-13
 mr	anvilcraft-lite	200	AnvilCraft: Lite	2026-12-13
 mr	anvilcraft-patchouli	200	AnvilCraft: Patchouli	2026-12-13
@@ -26158,7 +26214,7 @@ mr	anvilcraft-via	200	AnvilCraft: Void in Air	2026-12-13
 mr	anvilcraft_doge_plus	200	AnvilCraftDogePlus	2026-12-13
 mr	anvilcraftdingdongji	200	AnvilCraft: DingDongJi	2026-12-13
 mr	anvilcraftpigsplus	200	AnvilCraft: PigsPlus	2026-12-13
-mr	any-lanterns!	err		2026-12-19
+mr	any-lanterns!	err		2026-12-20
 mr	any-random-drops	200	Any Random drops	2026-12-13
 mr	anyblade	200	Anything SlashBlade	2026-12-13
 mr	anyfps	200	anyfps	2026-12-13
@@ -26227,7 +26283,7 @@ mr	april-fools	200	April Fools	2026-12-13
 mr	apron	200	Apron	2026-12-13
 mr	apugli	404		2026-12-13
 mr	aqa	200	AnvilCraft: Qualia Addon	2026-12-13
-mr	aqua-acrobatics-legacy-(ragecraft-version)	err		2026-12-19
+mr	aqua-acrobatics-legacy-(ragecraft-version)	err		2026-12-20
 mr	aqua-geode	200	Aqua Geode	2026-11-27
 mr	aquaculture	200	Aquaculture 2	2026-12-13
 mr	aquaculture-delight	200	Aquaculture Delight	2026-12-13
@@ -26245,7 +26301,7 @@ mr	arachnophobia-mode	200	Arachnophobia Mode For Minecraft	2026-12-13
 mr	araxers-bestiary	200	Araxer's Bestiary	2026-12-13
 mr	arbitrary-delight	200	Arbitrary Delight	2026-11-26
 mr	arboreal-nature	200	Arboreal Nature	2026-12-13
-mr	arborfirmacraft-(afc)	err		2026-12-19
+mr	arborfirmacraft-(afc)	err		2026-12-20
 mr	arc	200	Arc Lib	2026-12-13
 mr	arcadia-ah	200	Arcadia Auction House	2026-12-13
 mr	arcadia-lib	200	Arcadia Lib	2026-12-13
@@ -26280,7 +26336,7 @@ mr	archers-helicopter	200	[acheli] Archer's Helicopter	2026-12-13
 mr	archers-paradox	200	Archer's Paradox	2026-12-13
 mr	archers-plushies	200	Archer’s Plushies	2026-12-13
 mr	archery-expansion	200	Archery Expansion	2026-12-13
-mr	archies-dinosaurs	200	Archie's Dinosaurs	2026-11-20
+mr	archies-dinosaurs	200	Archie's Dinosaurs	2026-12-20
 mr	architects-palette	200	Architect's Palette	2026-12-13
 mr	architects-palette-fabric	200	Architect's Palette [Fabric]	2026-11-27
 mr	architecture-craft	200	Architecture Craft - TridentMC Version	2026-12-13
@@ -26378,7 +26434,7 @@ mr	arst-motion-blur	200	Arst Motion Blur	2026-12-13
 mr	art-of-forging-tetra	200	Art of Forging: A Tetra Addon	2026-12-13
 mr	artemis-thin-logs	200	Artemis' Thin Logs	2026-12-13
 mr	arthropocolypse	200	Arthropocolypse	2026-12-13
-mr	arthys-ebonite-(ae)	err		2026-12-19
+mr	arthys-ebonite-(ae)	err		2026-12-20
 mr	artifacts	200	Artifacts	2026-12-13
 mr	artifacts-delight	200	Artifacts Delight	2026-11-27
 mr	artifacts-merging	200	Artifacts Merging	2026-12-13
@@ -26851,7 +26907,7 @@ mr	beltborne-lanterns	200	Beltborne Lanterns	2026-12-13
 mr	beltborne-lanterns-accessories-layer	200	Beltborne Lanterns: Accessories Layer	2026-12-13
 mr	benchantments	200	BEnchantments	2026-12-13
 mr	benched	200	Benched	2026-12-13
-mr	bendable-cuboids	200	Bendable Cuboids	2026-11-20
+mr	bendable-cuboids	200	Bendable Cuboids	2026-12-20
 mr	bendy-lib	200	bendy-lib	2026-12-13
 mr	beneath	200	Beneath	2026-12-13
 mr	beneath-the-wetlands	200	Beneath the Wetlands	2026-12-13
@@ -27012,7 +27068,7 @@ mr	better-potion-visuals	200	Better Potion Visuals	2026-12-13
 mr	better-quest-pop-up	200	Better Quest Pop-up	2026-12-13
 mr	better-questing-gamestages-expansion	200	Better Questing - Gamestages Expansion	2026-12-13
 mr	better-questing-quest-book	200	Better Questing - Quest Book	2026-12-13
-mr	better-recipe-book-(extended)	err		2026-12-19
+mr	better-recipe-book-(extended)	err		2026-12-20
 mr	better-resource-pack-sorting	200	Better Resource Pack Sorting	2026-12-13
 mr	better-respawn	200	Better Respawn	2026-12-13
 mr	better-safe-bed	200	Better Safe Bed	2026-12-13
@@ -27180,6 +27236,7 @@ mr	bigfoot-into-the-woods	200	Bigfoot: Into the Woods	2026-12-13
 mr	bigger-ae2	200	Bigger AE2	2026-12-13
 mr	bigger-and-better	200	Bigger and Better?	2026-12-13
 mr	bigger-better-end-cities	200	Bigger Better End Cities	2026-12-13
+mr	bigger-end-cities	200	Bigger End Cities	2026-12-20
 mr	bigger-lightning-storms	200	Bigger Lightning Storms	2026-11-27
 mr	bigger-stacks-unofficial	200	Bigger Stacks(Unofficial)	2026-12-13
 mr	biggercraftingtables	200	Bigger Crafting Tables	2026-12-13
@@ -27647,7 +27704,7 @@ mr	byzantine-styles-pack-for-minecolonies	200	Byzantine Styles Pack for Minecolo
 mr	byzh-picgen	200	byzh-picgen	2026-12-13
 mr	c2h6s-tinker	200	C2H6S Tinker	2026-12-13
 mr	c2me-fabric	200	Concurrent Chunk Management Engine (Fabric)	2026-12-13
-mr	c2me-neoforge	200	Concurrent Chunk Management Engine (NeoForge)	2026-11-20
+mr	c2me-neoforge	200	Concurrent Chunk Management Engine (NeoForge)	2026-12-20
 mr	c2me-ocl	200	C2ME OpenCL Acceleration Module	2026-12-13
 mr	c2mef	200	Concurrent Chunk Management Engine for Forge	2026-12-13
 mr	c2mej	404		2026-12-13
@@ -27743,7 +27800,7 @@ mr	capejs	200	CapeJS	2026-12-13
 mr	capes	200	Capes	2026-12-13
 mr	capitals-a-monarchy-mod-for-mca-reborn	200	MCA Capitals | A Monarchy Mod for MCA Reborn	2026-12-13
 mr	caps	200	Caps | 连锁采集	2026-12-13
-mr	caps_awim%60s-tactical-equipment-1.20.1-1.16.5	err		2026-12-19
+mr	caps_awim%60s-tactical-equipment-1.20.1-1.16.5	err		2026-12-20
 mr	capsule	200	Capsule	2026-12-13
 mr	capture-nets	200	Capture Nets	2026-12-13
 mr	caracal_mob	200	Caracal mob	2026-12-13
@@ -27799,7 +27856,7 @@ mr	carpettngaddtion	200	CarpetTNGAddtion	2026-12-13
 mr	carrasconlib	200	#CarrasconLib	2026-12-13
 mr	carrier	200	Carrier	2026-11-27
 mr	carrot-rarity	200	Carrot Rarity	2026-12-13
-mr	carry-cats!	err		2026-12-19
+mr	carry-cats!	err		2026-12-20
 mr	carry-me	200	Carry Me	2026-12-13
 mr	carry-on	200	Carry On	2026-12-13
 mr	carry-on-extend	200	Carry On Extend	2026-12-13
@@ -27841,10 +27898,10 @@ mr	cataclysms	200	Cataclysms [By TheOman]	2026-12-13
 mr	catalyst	200	Catalyst	2026-12-13
 mr	catframe	200	CatFrame	2026-12-13
 mr	cats-expanded	200	Cats Expanded	2026-12-13
-mr	cattlestrophic!	err		2026-12-19
+mr	cattlestrophic!	err		2026-12-20
 mr	catvision	200	CatVision	2026-11-27
 mr	catwalks-llc	200	Catwalks LLC	2026-12-13
-mr	cauldron++	err		2026-12-19
+mr	cauldron++	err		2026-12-20
 mr	cauldron-cubes	200	Cauldron Cubes	2026-12-13
 mr	cauldron-fix	200	Cauldron Fix	2026-12-13
 mr	cauldronfix	200	CauldronFix	2026-12-13
@@ -27854,7 +27911,7 @@ mr	cave-delight	200	Cave Delight	2026-12-13
 mr	cave-dust	200	Cave Dust	2026-12-13
 mr	cave-dweller-evolved	200	Cave Dweller Evolved	2026-12-13
 mr	cave-dweller-overhaul	404		2026-12-13
-mr	cave-dweller-reimagined-(fabric)	err		2026-12-19
+mr	cave-dweller-reimagined-(fabric)	err		2026-12-20
 mr	cave-enhancements	200	Cave Enhancements	2026-12-13
 mr	cave-tweaks	200	Cave Tweaks	2026-12-13
 mr	cavebiomeapi	200	CaveBiomeAPI	2026-12-13
@@ -28107,7 +28164,7 @@ mr	choups-drakvyrn-mod	200	Choup's Drakvyrn Mod	2026-11-27
 mr	chovys-apocalypse	200	Chovy's Apocalypse	2026-12-13
 mr	chowder-express	200	Chowder Express	2026-12-13
 mr	christmas-culinary-desires-(-decorations)	404		2026-12-13
-mr	christmas-delight-(farmers-delight-addon)	err		2026-12-19
+mr	christmas-delight-(farmers-delight-addon)	err		2026-12-20
 mr	christmas-dweller	200	Christmas Dweller	2026-12-13
 mr	christmas-music-discs	200	Christmas Music Discs	2026-12-13
 mr	chroma-world-border	200	Chroma World Border	2026-12-13
@@ -28165,7 +28222,7 @@ mr	cit-resewn	200	CIT Resewn	2026-12-13
 mr	cit-resewn-jsonlagpatch	200	CIT Resewn JSONLagPatch	2026-12-13
 mr	cit-resewn-neopatcher	200	CITResewnNeoPatcher	2026-12-13
 mr	citadel	200	Citadel	2026-12-13
-mr	citadel-(1.21.1-port)	err		2026-12-19
+mr	citadel-(1.21.1-port)	err		2026-12-20
 mr	citreforged	200	CIT Reforged	2026-12-13
 mr	citrus	200	Citrus	2026-12-13
 mr	city-of-chambers	200	City of Chambers	2026-11-27
@@ -28222,7 +28279,7 @@ mr	clickmobs	200	Click Mobs	2026-11-27
 mr	clickopener	200	Click Opener Mod	2026-12-13
 mr	clicksigns	200	Click Signs	2026-12-13
 mr	clickthrough	200	ClickThrough	2026-12-13
-mr	clickthrough+	err		2026-12-19
+mr	clickthrough+	err		2026-12-20
 mr	clickthrough2.0	200	Clickthrough 2.0	2026-12-13
 mr	clickvillagers	200	Click Villagers	2026-11-27
 mr	client-commands	200	clientcommands	2026-12-13
@@ -28322,7 +28379,7 @@ mr	cobblemon-spawn-alerts	200	Cobblemon Spawn Alerts	2026-12-13
 mr	cobblemon-spawn-notification	200	Cobblemon Spawn Notification	2026-12-13
 mr	cobblemon-trainers-backpack	200	Cobblemon: Trainers Backpack	2026-12-13
 mr	cobblemon-trials-edition	200	Cobblemon Trials Edition	2026-12-13
-mr	cobblemon-utility+	err		2026-12-19
+mr	cobblemon-utility+	err		2026-12-20
 mr	cobblemonraiddens	200	Cobblemon Raid Dens	2026-12-13
 mr	cobblemonrider1.5	200	CobblemonRider	2026-12-13
 mr	cobblemontrainers	200	CobblemonTrainers (Discontinued)	2026-12-13
@@ -28337,7 +28394,7 @@ mr	codechicken-lib	200	CodeChicken Lib	2026-12-13
 mr	codechicken-lib-cre	200	CodeChicken Lib CRE	2026-12-13
 mr	codechickencore-unofficial	200	CodeChickenCore Unofficial 1.7.10	2026-12-13
 mr	codechickenlib-unofficial	200	CodeChickenLib Unofficial 1.7.10	2026-12-13
-mr	codes-mod-unified	200	Code's Mod Unified	2026-11-20
+mr	codes-mod-unified	200	Code's Mod Unified	2026-12-20
 mr	codxlib	200	CodxLib	2026-12-13
 mr	coffee-delight	200	Coffee Delight	2026-12-13
 mr	coffeecraft	200	CoffeeCraft	2026-12-13
@@ -28345,7 +28402,7 @@ mr	coffeegs-colorful-world	200	CoffeeG's Colorful World	2026-11-27
 mr	cofh-core	200	CoFH Core	2026-12-13
 mr	cognition	200	Cognition	2026-12-13
 mr	coin-to-shop	200	Coin to shop消费了！	2026-12-13
-mr	coins!	err		2026-12-19
+mr	coins!	err		2026-12-20
 mr	coins-je	200	Coins JE	2026-12-13
 mr	cold-light	200	Cold Light	2026-12-13
 mr	cold-snap-horde	200	Cold Snap Horde	2026-12-13
@@ -28431,6 +28488,7 @@ mr	command-gui-buttons	200	Command GUI Buttons	2026-12-13
 mr	command-macro-key	200	Command Macro Key	2026-12-13
 mr	command-macros	200	Command Macros	2026-12-13
 mr	command-relay	200	Command Relay	2026-12-13
+mr	command_equipment	404		2026-12-20
 mr	command_extractor	200	Command Extractor	2026-12-13
 mr	commandbot	200	CommandBot	2026-12-13
 mr	commandhistory	200	CommandHistory	2026-12-13
@@ -28487,7 +28545,7 @@ mr	compromise	200	Compromise	2026-12-13
 mr	computercraft	200	ComputerCraft	2026-12-13
 mr	concentration	200	Concentration	2026-12-13
 mr	concerto	200	Concerto	2026-12-13
-mr	concoction!	err		2026-12-19
+mr	concoction!	err		2026-12-20
 mr	condensed-creative	200	Condensed Creative	2026-12-13
 mr	confetti-lib	200	Confetti Lib	2026-12-13
 mr	confetti-stuff	200	Confetti Stuff	2026-12-13
@@ -28528,7 +28586,7 @@ mr	connectedness	200	Connectedness	2026-12-13
 mr	connectiblechains	200	Connectible Chains [Fabric]	2026-12-13
 mr	connector	200	Sinytra Connector	2026-12-13
 mr	connector-extras	200	Connector Extras	2026-12-13
-mr	connectored-c2me-(c2me-fork-for-connector)	err		2026-12-19
+mr	connectored-c2me-(c2me-fork-for-connector)	err		2026-12-20
 mr	connectorlib	200	Connectorlib	2026-12-13
 mr	conquest-reforged	200	Conquest Reforged	2026-12-13
 mr	conrad	200	Conrad	2026-12-13
@@ -28622,7 +28680,7 @@ mr	copperworks	200	Copperworks	2026-11-27
 mr	copy-item	200	Copy-Item	2026-12-13
 mr	copyblock	200	Copy block（复制方块）	2026-12-13
 mr	copycats	200	Create: Copycats+	2026-12-13
-mr	copycats+-aeronautics-weight	err		2026-12-19
+mr	copycats+-aeronautics-weight	err		2026-12-20
 mr	copyid	200	CopyID	2026-12-13
 mr	cor	200	Creatures of Runeterra a League of Legends mod	2026-12-13
 mr	coral-up	200	Coral Up	2026-12-13
@@ -28750,10 +28808,10 @@ mr	cravencrafts-bloody-bits	200	CravenCraft's Bloody Bits	2026-12-13
 mr	crawl	200	Crawl	2026-12-13
 mr	crawl-on-demand	200	Crawl on Demand	2026-12-13
 mr	crawling-chaos	200	Crawling Chaos	2026-12-13
-mr	craziness-awakened-(orespawn-remake)	err		2026-12-19
+mr	craziness-awakened-(orespawn-remake)	err		2026-12-20
 mr	crazy-ae2-addons	200	Crazy AE2 Addons	2026-12-13
 mr	crazy-alloy	200	Crazy Alloy	2026-11-27
-mr	crazy-chocobos!	err		2026-12-19
+mr	crazy-chocobos!	err		2026-12-20
 mr	crazy-hunters-manhunt-ai	200	Crazy Hunters: Manhunt AI	2026-12-13
 mr	crazyae	200	CrazyAE	2026-12-13
 mr	crazyvillagers	200	CrazyVillagers	2026-12-13
@@ -28836,6 +28894,7 @@ mr	create-cc-total-logistics	200	Create: CC Total Logistics	2026-12-13
 mr	create-ccbr	200	Create: CC Better Recipes	2026-12-13
 mr	create-central-kitchen	200	Create: Central Kitchen	2026-12-13
 mr	create-cheese	200	Create: Cheese Factory	2026-12-13
+mr	create-chicken-block	404		2026-12-20
 mr	create-chocolate-fountain	200	Create: Chocolate Fountain	2026-12-13
 mr	create-chromatic-return	200	Create Chromatic Return	2026-12-13
 mr	create-classic-blaze-enchanter	200	[DEPRECATED]Create: Classic Blaze Enchanter	2026-12-13
@@ -28893,7 +28952,7 @@ mr	create-design-n-decor	200	Create: Design n' Decor	2026-12-13
 mr	create-diamond-factory	200	Create: Diamond & Factory	2026-12-13
 mr	create-diesel-generators	200	Create: Diesel Generators	2026-12-13
 mr	create-diesel-generators-fabric-restitched	200	Create: Diesel Generators [Fabric Restitched]	2026-12-13
-mr	create-dimension,-steamworks-realm	err		2026-12-19
+mr	create-dimension,-steamworks-realm	err		2026-12-20
 mr	create-dragons-plus	200	Create: Dragons Plus	2026-12-13
 mr	create-dreams-and-desires	200	Create: Dreams & Desires	2026-12-13
 mr	create-dreams-n-desires-updated-to-create-6	200	Create: Dreams n' Desires Updated to Create 6	2026-12-13
@@ -29161,7 +29220,7 @@ mr	create-tipsy-n-high	200	Create: Tipsy n' Dizzy	2026-12-13
 mr	create-totem-factory	200	Create: Totem Factory	2026-12-13
 mr	create-towed	200	Create: Towed	2026-12-13
 mr	create-track-map	200	Create Track Map	2026-12-13
-mr	create-track-map-(unofficial-fork)	err		2026-12-19
+mr	create-track-map-(unofficial-fork)	err		2026-12-20
 mr	create-track-switch-radio	200	Create: Track Switch Radio	2026-12-13
 mr	create-tracks	200	Create: Tracks	2026-11-27
 mr	create-tracks-plus	200	Create: Tracks+	2026-12-13
@@ -29174,7 +29233,7 @@ mr	create-train-perspective-fix	200	Create: Train Perspective Fix	2026-12-13
 mr	create-trains-on-trains	200	Create: Trains On Trains	2026-12-13
 mr	create-trainutilities	200	Create Train Utilities (Create Train Doors)	2026-12-13
 mr	create-transit	200	Create: Transit	2026-12-13
-mr	create-transmission!	err		2026-12-19
+mr	create-transmission!	err		2026-12-20
 mr	create-trimmed	200	Create: Trimmed	2026-12-13
 mr	create-tweaked-controllers	200	Create: Tweaked Controllers	2026-12-13
 mr	create-twistermill	200	Create: Twistermill (VS / Sable & Aeronautics)	2026-12-13
@@ -29191,7 +29250,7 @@ mr	create-versatile-gearbox	200	Create Versatile Gearbox	2026-12-13
 mr	create-vertical-chain-conveyors	200	Create: Vertical Chain Conveyors	2026-12-13
 mr	create-vibrant-vaults	200	Create: Vibrant Vaults	2026-12-13
 mr	create-villager-labor	200	Create Villager Labor	2026-12-13
-mr	create-vintage-(unofficial-port)	err		2026-12-19
+mr	create-vintage-(unofficial-port)	err		2026-12-20
 mr	create-vintage-improvements	200	Create: Vintage Improvements	2026-12-13
 mr	create-vvvf-simulator	200	Create: VVVF-Simulator	2026-11-27
 mr	create-waterparked	200	Create: Waterparked	2026-12-13
@@ -29396,7 +29455,7 @@ mr	curious-chests	200	Curious Chests	2026-12-13
 mr	curious-lanterns	200	Curious Lanterns	2026-12-13
 mr	curiousmobs	200	curiousmobs	2026-12-13
 mr	current-game-music-track	200	Current Game Music Track	2026-12-13
-mr	curse%2B	err		2026-12-19
+mr	curse%2B	err		2026-12-20
 mr	curse-breaker	200	Curse Breaker	2026-12-13
 mr	curse-of-pandora	200	Curse of Pandora	2026-12-13
 mr	curse-of-the-warden	200	Curse Of The Warden	2026-12-13
@@ -29499,7 +29558,7 @@ mr	cut-and-colored	200	Cut And Colored	2026-12-13
 mr	cut-through	200	Cut Through	2026-12-13
 mr	cute-companions-ducks	200	Cute Companions: Ducks	2026-12-13
 mr	cute-mob-models	200	Cute Mob Models	2026-12-13
-mr	cute-n-sweet!	err		2026-12-19
+mr	cute-n-sweet!	err		2026-12-20
 mr	cutepuppymod	200	CutePuppyMod	2026-12-13
 mr	cutetrade	404		2026-12-13
 mr	cutt_promix	200	Pro Assistant Cutting Board	2026-12-13
@@ -29593,7 +29652,7 @@ mr	darksmelting	200	DarkSmelting	2026-12-13
 mr	darkspawn	200	DarkSpawn	2026-12-13
 mr	darktitlebar	200	DarkTitleBar	2026-12-13
 mr	darktitlebar-forge	200	DarkTitleBarForge	2026-12-13
-mr	darling-decorations!	err		2026-12-19
+mr	darling-decorations!	err		2026-12-20
 mr	darwin-sprinting-system	200	Darwin Sprinting System	2026-12-13
 mr	darwin-water-ambience	200	Darwin Water Ambience	2026-12-13
 mr	dash	200	Dash	2026-12-13
@@ -29693,7 +29752,7 @@ mr	decorative-wooden-lattices	200	Decorative Wooden Lattices	2026-12-13
 mr	decoween	200	Decoween	2026-12-13
 mr	deep-aether	200	Deep Aether	2026-12-13
 mr	deep-below	200	Deep Below	2026-12-13
-mr	deep-blue-a-bettas-aquatics-addon!	err		2026-12-19
+mr	deep-blue-a-bettas-aquatics-addon!	err		2026-12-20
 mr	deep-dark-trader	200	Deep Dark Trader	2026-12-13
 mr	deep-mob-learning-refabricated	200	Deep Mob Learning: Refabricated	2026-12-13
 mr	deep-resonance	200	Deep Resonance	2026-12-13
@@ -29755,6 +29814,7 @@ mr	demogorgon	200	Demogorgon Mod	2026-12-13
 mr	dense-flowers	200	Dense Flowers	2026-12-13
 mr	dense-mekanism	200	Dense Mekanism	2026-12-13
 mr	dense-ores	200	Dense Ores	2026-12-13
+mr	dense-ores-denser	404		2026-12-20
 mr	dental-handbook	200	Dental Handbook	2026-12-13
 mr	depillage	200	Depillage	2026-12-13
 mr	deployer	200	Create: Deployer API	2026-12-13
@@ -29767,7 +29827,7 @@ mr	depths-update	200	Depths Update	2026-12-13
 mr	deputy-placement-switch	200	Deputy placement switch	2026-12-13
 mr	derfl007s-road-mod-repaved	200	derfl007's Road Mod: Repaved	2026-12-13
 mr	descendants-weaponry	200	Descendant's Weaponry	2026-12-13
-mr	desert-behemoths-sandworms!	err		2026-12-19
+mr	desert-behemoths-sandworms!	err		2026-12-20
 mr	desert-behemoths-sandworms-fix	200	Desert Behemoths Sandworms - Fix	2026-12-13
 mr	desert-dungeon-dungeonz-addon	200	Desert Dungeon - DungeonZ addon	2026-12-13
 mr	desert-pillager-wall	200	Desert Pillager Wall	2026-12-13
@@ -29809,7 +29869,7 @@ mr	diagonal-windows	200	Diagonal Windows	2026-12-13
 mr	dialogautologin	200	dialog auto login (for authme reloaded servers)	2026-12-13
 mr	diamethyst-arrows	200	Diamethyst Arrows	2026-12-13
 mr	diamethyst-golem	200	Diamethyst Golem	2026-12-13
-mr	diamethysts!	err		2026-12-19
+mr	diamethysts!	err		2026-12-20
 mr	diamond-chest-shops	200	Diamond Chest Shops	2026-12-13
 mr	diamond-economy	200	Diamond Economy	2026-12-13
 mr	diamond-in-the-rough	200	Diamond In The Rough	2026-12-13
@@ -29827,7 +29887,7 @@ mr	differentiate	200	Differentiate	2026-11-27
 mr	difficult-raids	200	Difficult Raids	2026-12-13
 mr	difficult-raids-compatibility-edition	200	Difficult Raids - Compatibility Edition	2026-12-13
 mr	difficulty	200	SIHYWTCAMD	2026-12-13
-mr	difficulty+	err		2026-12-19
+mr	difficulty+	err		2026-12-20
 mr	difficulty-extensions	200	SIHYWTCAMD Extensions	2026-12-13
 mr	difficulty-lock	200	Difficulty Lock	2026-12-13
 mr	difficulty-tweak	200	Difficulty Tweak	2026-12-13
@@ -29935,6 +29995,7 @@ mr	distinct-damage-descriptions	200	Distinct Damage Descriptions	2026-12-13
 mr	distinct-potions	200	Distinct Potions	2026-12-13
 mr	distinctpaintings	200	Distinct Paintings	2026-12-13
 mr	distinguished-potions	404		2026-12-13
+mr	distraction-free-jade	200	Distraction Free Jade	2026-12-20
 mr	distraction-free-recipes	200	Distraction Free Recipes (EMI / REI / JEI)	2026-12-13
 mr	disturb-not-my-dream	200	Disturb Not My Dream	2026-12-13
 mr	divine-favor	200	Divine Favor	2026-11-27
@@ -29971,7 +30032,7 @@ mr	dolt-mod-how	200	Dolt Mod How	2026-12-13
 mr	doltastic-enchantments	200	Doltastic Enchantments	2026-11-28
 mr	domestication-innovation	200	Domestication Innovation	2026-12-13
 mr	dominatus	200	Dominatus : Refinement	2026-12-13
-mr	don%22t-die	err		2026-12-19
+mr	don%22t-die	err		2026-12-20
 mr	dong-dongs-random-creation	200	Dong Dong's random creation	2026-12-13
 mr	dont-cut-tripwire	200	Don't Cut Tripwire	2026-12-13
 mr	dont-dissapear	200	Don't dissapear on me	2026-12-13
@@ -30012,13 +30073,13 @@ mr	draftout	200	Draftout	2026-12-13
 mr	draggable-lists	200	Draggable Lists	2026-12-13
 mr	dragionns-stuff	200	Dragionn's Stuff	2026-12-13
 mr	dragns-bettas-aquatics	200	DragN’s Bettas & Aquatics!	2026-12-13
-mr	dragns-crop-overhaul!	err		2026-12-19
-mr	dragns-deadly-dinos!	err		2026-12-19
+mr	dragns-crop-overhaul!	err		2026-12-20
+mr	dragns-deadly-dinos!	err		2026-12-20
 mr	dragns-deadly-dinos-reconstructed	200	DragN's Deadly Dinos: Reconstructed	2026-12-13
 mr	dragns-livestock-overhaul	200	DragN's Livestock Overhaul!	2026-12-13
 mr	dragns-livestock-overhaul-permafrost	200	DragN's Livestock Overhaul: Permafrost	2026-12-13
-mr	dragns-livestock-overhaul-pets-addon!	err		2026-12-19
-mr	dragns-valiant-vehicles!	err		2026-12-19
+mr	dragns-livestock-overhaul-pets-addon!	err		2026-12-20
+mr	dragns-valiant-vehicles!	err		2026-12-20
 mr	dragns-wagons	200	DragN's Wagons!	2026-11-27
 mr	dragon-barrel-roll	200	Dragon Barrel Roll	2026-12-13
 mr	dragon-curse-chronicles	200	Dragon Curse Chronicles	2026-12-13
@@ -30043,7 +30104,7 @@ mr	dragonlib	200	DragonLib	2026-12-13
 mr	dragonloot	200	DragonLoot	2026-12-13
 mr	dragonmine-z-super	200	DragonMine Z: Super	2026-12-13
 mr	dragonminez	200	DragonMine Z - Dragon Ball in Minecraft!	2026-12-13
-mr	dragons-egg(s)	err		2026-12-19
+mr	dragons-egg(s)	err		2026-12-20
 mr	dragonsteel-more-magic-series	200	Dragonsteel & Star Alloy [Magical Metallurgy Series]	2026-12-13
 mr	dramatic-doors	200	Dramatic Doors	2026-12-13
 mr	dramatictrees-bop	200	Dramatic Trees - Biomes O' Plenty	2026-11-27
@@ -30097,7 +30158,7 @@ mr	dualhotbar-reworked	200	DualHotbar Reworked	2026-12-13
 mr	dualwielding	200	DualWielding	2026-12-13
 mr	duckies	200	Duckies	2026-11-27
 mr	duckling	200	Duckling	2026-12-13
-mr	ducky!	err		2026-12-19
+mr	ducky!	err		2026-12-20
 mr	ducky-periphs	200	Ducky Peripherals	2026-12-13
 mr	duclib	200	DucLib	2026-12-13
 mr	ductwork	200	Ductwork	2026-12-13
@@ -30115,8 +30176,8 @@ mr	dungeon-now-loading	200	Dungeon Now Loading	2026-12-13
 mr	dungeon-party	200	Dungeon Party	2026-12-19
 mr	dungeon-train	200	Dungeon Train: A Lore-Rich Roguelite RPG Adventure	2026-12-13
 mr	dungeoncrawl	200	Dungeon Crawl	2026-12-13
-mr	dungeons+-more-spawners	err		2026-12-19
-mr	dungeons+-towers	err		2026-12-19
+mr	dungeons+-more-spawners	err		2026-12-20
+mr	dungeons+-towers	err		2026-12-20
 mr	dungeons-and-combat	200	Dungeons and Combat	2026-11-27
 mr	dungeons-and-villages-deeper-and-darker	200	Dungeons And Villages: Deeper and Darker	2026-12-13
 mr	dungeons-artifacts	200	Dungeons Artifacts	2026-12-13
@@ -30176,6 +30237,7 @@ mr	dynamic-nutrition	200	Dynamic Nutrition	2026-12-13
 mr	dynamic-resource-bars	200	Dynamic RPG Resource Bars	2026-12-13
 mr	dynamic-sound-filters	200	Dynamic Sound Filters	2026-12-13
 mr	dynamic-surroundings-rebirth	404		2026-12-13
+mr	dynamic-surroundings-unofficial-1.7.10	200	Dynamic Surroundings Unofficial 1.7.10	2026-12-20
 mr	dynamic-tooltips	200	Dynamic Tooltips	2026-11-27
 mr	dynamic-trees-aether	200	Dynamic Trees - The Aether	2026-12-13
 mr	dynamic-trees-biomes-o-plenty	200	Dynamic Trees - Biomes O' Plenty	2026-12-13
@@ -30259,6 +30321,7 @@ mr	easy-tweak	200	Easy Tweak	2026-12-13
 mr	easy-villagers	200	Easy Villagers	2026-12-13
 mr	easy-way-to-get	404		2026-12-13
 mr	easyauth	200	EasyAuth	2026-12-13
+mr	easybuilding	200	Easy Building	2026-12-20
 mr	easycommand	200	[简单指令]EasyCommand	2026-12-13
 mr	easydoll	200	EasyDoll	2026-12-13
 mr	easyentitylib	404		2026-12-13
@@ -30289,7 +30352,7 @@ mr	echo-chest	200	Echo Chest	2026-12-13
 mr	echo-chest-experience-obliterator	200	Echo Chest Experience Obliterator	2026-12-13
 mr	echo-clones	200	Echo Clones	2026-12-13
 mr	echo-warrior	200	Echo Warrior	2026-11-27
-mr	echoes-of-the-end-(-structures)	err		2026-12-19
+mr	echoes-of-the-end-(-structures)	err		2026-12-20
 mr	echoes-of-the-past	200	Echoes of the Past	2026-12-13
 mr	echoes-of-time	200	Echoes Of Time	2026-12-13
 mr	echoes-of-utopia	200	The King and The Queen - Echoes of Utopia	2026-12-13
@@ -30306,7 +30369,7 @@ mr	ecologics	200	Ecologics	2026-12-13
 mr	econ	200	eCon	2026-12-13
 mr	economicmarket	200	EconomicMarket	2026-12-13
 mr	economy-api	404		2026-12-13
-mr	economy-coins%2C-bills-and-gems!	err		2026-12-19
+mr	economy-coins%2C-bills-and-gems!	err		2026-12-20
 mr	ecospherical-depths	200	Ecospherical Depths	2026-11-27
 mr	ecospherical-expansion	200	Ecospherical Expansion	2026-12-13
 mr	ecotones	200	Ecotones	2026-12-13
@@ -30411,7 +30474,7 @@ mr	elytra-rebalance	404		2026-12-13
 mr	elytra-recast	200	Elytra Recast	2026-12-13
 mr	elytra-skins	200	Elytra Skins	2026-12-13
 mr	elytra-slot	200	Elytra Slot	2026-12-13
-mr	elytra-slot!	err		2026-12-19
+mr	elytra-slot!	err		2026-12-20
 mr	elytra-toggle	200	Elytra Toggle	2026-12-13
 mr	elytra-trails	200	[ElyT]鞘翅尾迹 elytra-trails	2026-12-13
 mr	elytra-trims	200	Elytra Trims	2026-12-13
@@ -30425,7 +30488,7 @@ mr	elytrahud3	200	ElytraHud3	2026-12-13
 mr	elytrakey	200	ElytraKey	2026-12-13
 mr	elytraplus	200	ElytraPlus	2026-12-13
 mr	elytras-disabled	200	Elytras Disabled	2026-12-13
-mr	elytraswapper+	err		2026-12-19
+mr	elytraswapper+	err		2026-12-20
 mr	elytraswimfix	200	ElytraSwimFix	2026-12-13
 mr	elytratime	200	Elytra Time	2026-12-13
 mr	em4es	200	EM4ES: ExplorerMapForEveryStructure	2026-12-13
@@ -30452,7 +30515,7 @@ mr	emendatusenigmatica	200	Emendatus Enigmatica	2026-12-13
 mr	emerald-craft	200	Emerald Craft	2026-12-13
 mr	emerald-edition	200	Emerald Edition	2026-12-13
 mr	emerald-equipment	200	Emerald Equipment	2026-12-13
-mr	emerald-on-a-stick-(villager-follower)	err		2026-12-19
+mr	emerald-on-a-stick-(villager-follower)	err		2026-12-20
 mr	emeraldcraft	200	EmeraldCraft	2026-12-13
 mr	emerging-technology-hydroponics-community-edition	200	Emerging Technology: Community Edition	2026-11-27
 mr	emf-compat-carry-on	200	EMF Compat: Carry On	2026-12-13
@@ -30471,7 +30534,7 @@ mr	emi-enchanting	200	EMI Enchanting	2026-12-13
 mr	emi-loot	200	EMI Loot	2026-12-13
 mr	emi-ores	200	EMI Ores	2026-12-13
 mr	emi-patternizer	200	EMI Patternizer	2026-12-13
-mr	emi-professions-(emip)	err		2026-12-19
+mr	emi-professions-(emip)	err		2026-12-20
 mr	emi-recipe-pin	200	EMI Recipe Pin	2026-12-13
 mr	emi-structures	200	EMI Structures	2026-12-13
 mr	emi_farmersdelight	200	EMI Farmer's Delight	2026-12-13
@@ -30575,7 +30638,7 @@ mr	endefinder	200	末影探索者 Endefinder	2026-12-13
 mr	endemic	200	Endemic	2026-12-13
 mr	ender-chest-persistence	200	Ender Chest Persistence	2026-12-13
 mr	ender-chested	200	Ender Chested	2026-12-13
-mr	ender-christmas+	err		2026-12-19
+mr	ender-christmas+	err		2026-12-20
 mr	ender-compass	200	Ender Compass	2026-11-27
 mr	ender-crop	200	Ender Crop	2026-12-13
 mr	ender-dragon-loot	200	Ender Dragon Loot│末影龍戰利品	2026-11-27
@@ -30692,7 +30755,7 @@ mr	enigmatic-addons-fix	404		2026-12-13
 mr	enigmatic-armor	200	Enigmatic Armor	2026-12-13
 mr	enigmatic-legacy	200	Enigmatic Legacy	2026-12-13
 mr	enigmatic_extra	200	enigmatic_extra	2026-12-13
-mr	enigmaticlegacy+	err		2026-12-19
+mr	enigmaticlegacy+	err		2026-12-20
 mr	enlightend	200	Enlightend	2026-12-13
 mr	ennuis_bigger_inventories	200	Ennui's Bigger Inventories	2026-12-13
 mr	enriched	200	Enriched	2026-12-13
@@ -31179,7 +31242,7 @@ mr	fancy-delight	200	Fancy Delight	2026-12-13
 mr	fancy-dyes	200	Fancy Dyes	2026-12-13
 mr	fancy-enchantments	200	Fancy Enchantments	2026-12-13
 mr	fancy-entity-renderer	200	Fancy Entity Renderer	2026-12-13
-mr	fancy-ferrets!	err		2026-12-19
+mr	fancy-ferrets!	err		2026-12-20
 mr	fancy-frames	200	Fancy Frames	2026-12-13
 mr	fancy-health-bar	200	Fancy Health Bar	2026-12-13
 mr	fancy-notify	200	Fancy Notify | Better Toasts	2026-12-13
@@ -31400,7 +31463,7 @@ mr	fishermans-haven	200	[HUGE UPDATE] Fisherman's Haven	2026-12-13
 mr	fishermens-trap	200	Fishermen's Trap [Neo/Fabric]	2026-12-13
 mr	fishery	200	Robin's Fishery	2026-12-13
 mr	fishes-undead-rise-ye	200	Fishes! Undead, Rise Ye	2026-11-27
-mr	fishing+	err		2026-12-19
+mr	fishing+	err		2026-12-20
 mr	fishing-indicators	200	Fishing Indicators	2026-12-13
 mr	fishing-real	200	Fishing Real	2026-12-13
 mr	fishing-rod-fix	200	Fishing Rod Fix	2026-12-13
@@ -31594,7 +31657,7 @@ mr	forge-early-loading-screen-fabric	200	(Neo)Forge Early Loading Screen for Fab
 mr	forge-essentials	200	forge-essentials	2026-12-13
 mr	forge-essentials-client	200	forge-essentials-client	2026-12-13
 mr	forgeautoshutdown	200	ForgeAutoShutdown 1.12.2	2026-12-13
-mr	forgeborne-odyssey	200	Forgeborne Odyssey	2026-11-20
+mr	forgeborne-odyssey	200	Forgeborne Odyssey	2026-12-20
 mr	forgedapi	200	ForgedAPI	2026-12-13
 mr	forgedapi-fork	200	ForgedAPI Fork	2026-12-13
 mr	forgedcarpet	200	Forged Carpet	2026-12-13
@@ -31678,7 +31741,7 @@ mr	fragile-torches	200	Fragile Torches	2026-11-27
 mr	fragmentum	200	Fragmentum	2026-12-13
 mr	frame-api	200	🔨 Frame API	2026-12-13
 mr	frame-changer	200	Frame Changer	2026-12-13
-mr	frame-void-patch-(mc-59363)	err		2026-12-19
+mr	frame-void-patch-(mc-59363)	err		2026-12-20
 mr	framed	200	HELP! I'm being framed!	2026-11-27
 mr	framed-maps-fix	200	Framed Maps Fix	2026-12-13
 mr	framedblocks	200	FramedBlocks	2026-12-13
@@ -31985,7 +32048,7 @@ mr	giant-torii	200	Giant Torii	2026-12-13
 mr	giant-tree-stump	200	Giant Tree Stump	2026-12-13
 mr	giant-yellow-tree	200	Giant Yellow Tree	2026-12-13
 mr	giantess-toki	200	Giantess Toki & more	2026-12-13
-mr	giddy-guinea-pigs!	err		2026-12-19
+mr	giddy-guinea-pigs!	err		2026-12-20
 mr	gift-drop	200	Gift drop	2026-12-13
 mr	gigeresque	200	Gigeresque	2026-12-13
 mr	gilded-armor	200	Gilded Armor	2026-12-13
@@ -32075,7 +32138,7 @@ mr	goety-dargui	200	Goety DarGui	2026-12-13
 mr	goety-event-horizon	200	Goety Event Horizon	2026-12-13
 mr	goety-expansion	200	Goety:Expansion	2026-12-13
 mr	goety-fabric	200	Goety-Fabric	2026-12-13
-mr	goety-gotta-summon-em-all!	err		2026-12-19
+mr	goety-gotta-summon-em-all!	err		2026-12-20
 mr	goety-hostility	200	Goety Hostility	2026-12-13
 mr	goety-integration	200	Goety Integration	2026-12-13
 mr	goety-invasion	200	Goety & Invasion	2026-11-27
@@ -32171,7 +32234,7 @@ mr	great-big-world	200	Great Big World	2026-12-13
 mr	great-scrollable-tooltips	200	Great Scrollable Tooltips	2026-12-13
 mr	greate	200	Greate	2026-12-13
 mr	greedy-villagers	200	Greedy Villagers	2026-12-13
-mr	greek-fantasy-(unofficial-port)	err		2026-12-19
+mr	greek-fantasy-(unofficial-port)	err		2026-12-20
 mr	green-screen	200	Green Screen	2026-12-13
 mr	greenery	200	Greenery🌿	2026-12-13
 mr	greenthumb	200	Green Thumb	2026-11-27
@@ -32208,7 +32271,7 @@ mr	groundedorigins	200	Grounded Origins	2026-12-13
 mr	growableores	200	GrowableOres	2026-12-13
 mr	growableores-extension	200	GrowableOres Extension	2026-12-13
 mr	growmeal	200	Growmeal	2026-12-13
-mr	growmeal-(fabric)	err		2026-12-19
+mr	growmeal-(fabric)	err		2026-12-20
 mr	groxs-villagers	200	Grox's Villagers	2026-12-13
 mr	gt-community-additions	200	GT Community Additions	2026-12-13
 mr	gt-craft-ivmts	200	GT CRAFT [IV/MTS]	2026-12-13
@@ -32239,7 +32302,7 @@ mr	gtp	200	Grand Teleport (GTP)	2026-12-13
 mr	gtwp	200	GTWoodProcessing	2026-12-13
 mr	guard-horn	200	Guard Horn	2026-12-13
 mr	guard-villagers	200	Guard Villagers	2026-12-13
-mr	guard-villagers-(fabricquilt)	err		2026-12-19
+mr	guard-villagers-(fabricquilt)	err		2026-12-20
 mr	guard-villagers-1.21.1	200	Guard Villagers (Fabric/Quilt) [1.21.1]	2026-12-13
 mr	guard-villagers-automatic-guard-conversion	200	Guard Villagers - Autonomous Villager Defense	2026-12-13
 mr	guard-villagers-tacz-support	200	Guard Villagers TACZ Support	2026-12-13
@@ -32272,7 +32335,7 @@ mr	hadean-breathe	200	Hadean Breathe	2026-12-13
 mr	hadean-spells	404		2026-12-15
 mr	haema	200	Haema	2026-12-13
 mr	hagds_tpa	200	HAGD's_tpa	2026-12-13
-mr	hah!-ueuh	err		2026-12-19
+mr	hah!-ueuh	err		2026-12-20
 mr	hair-c	200	Hair C	2026-12-13
 mr	hairy-zombies	200	Hairy Zombies	2026-11-27
 mr	halfdoors	200	Halfdoors	2026-12-13
@@ -32294,7 +32357,7 @@ mr	hamstercore	200	HamsterCore	2026-12-13
 mr	hamstermod	200	Hamster Mod	2026-12-13
 mr	hamsters	200	Hamsters	2026-12-13
 mr	hamsters-delight	404		2026-12-13
-mr	hamtastic-hamsters!	err		2026-12-19
+mr	hamtastic-hamsters!	err		2026-12-20
 mr	hand-magic	200	Hand Magic	2026-12-13
 mr	hand-magic-renewed	200	Hand Magic: Renewed	2026-12-13
 mr	hand-over-your-items	200	Hand Over Your Items	2026-12-13
@@ -32380,7 +32443,7 @@ mr	headfix	200	Head Name Fix	2026-12-13
 mr	headindex	200	Head Index	2026-12-13
 mr	headpats	200	Headpats	2026-11-27
 mr	heads	200	Heads	2026-12-13
-mr	heads-hurt-too!	err		2026-12-19
+mr	heads-hurt-too!	err		2026-12-20
 mr	headshot-respawn	200	Headshot Respawn	2026-12-13
 mr	healer	200	Healer	2026-12-13
 mr	healight	200	Healight	2026-12-13
@@ -32431,7 +32494,7 @@ mr	helicopters-madness	200	Helicopters Madness	2026-12-13
 mr	helium_client	200	Helium Client	2026-12-13
 mr	hell-on-earth	200	Hell On Earth	2026-11-27
 mr	helldivers-2-spread-democracy	200	Helldivers 2 - Spread Democracy	2026-12-13
-mr	hellions-sniffer+	err		2026-12-19
+mr	hellions-sniffer+	err		2026-12-20
 mr	hellish-blahaj	200	Hellish Blåhaj	2026-12-13
 mr	hellish-trials	200	Hellish Trials	2026-12-13
 mr	hello-crosshair	200	Hello Crosshair	2026-12-13
@@ -32753,7 +32816,7 @@ mr	i-cant-believe-its-not-1215	200	I Can't Believe It's Not 1.21.5	2026-12-13
 mr	i-didnt-mean-it-that-way	200	I didn't mean it that way	2026-12-13
 mr	i-dont-see-you	200	I Don't See You	2026-12-13
 mr	i-feel-bad	200	I Feel Bad	2026-12-13
-mr	i-hate-flesh-reborn-(ihfr)	err		2026-12-19
+mr	i-hate-flesh-reborn-(ihfr)	err		2026-12-20
 mr	i-have-slept	200	I have slept	2026-12-13
 mr	i-just-want-to-ruin-nether-ceiling	200	I Just Want to Ruin nether Ceiling	2026-12-13
 mr	i-know-what-im-doing	200	I Know What I'm Doing	2026-12-13
@@ -32766,14 +32829,14 @@ mr	i-wanna-music	200	I Wanna Music	2026-12-13
 mr	i-wanna-show	200	I Wanna Show	2026-12-13
 mr	i-wanna-skate	200	I Wanna Skate	2026-12-13
 mr	i-wanna-travel	200	i Wanna Travel	2026-11-27
-mr	i-want-cute-plushies-!	err		2026-12-19
+mr	i-want-cute-plushies-!	err		2026-12-20
 mr	i-want-to-spin	200	I want to spin	2026-12-13
 mr	i..am-steve	200	I.. am steve	2026-12-13
 mr	i113ws-camera-lib	200	i113w's Camera Lib	2026-12-13
 mr	i18nautoupdatemod	200	I18nAutoUpdateMod	2026-12-13
 mr	i18nupdatemod	200	I18nUpdateMod	2026-12-13
 mr	i18nupdatemod-nlts	200	I18nUpdateMod Non-LTS	2026-12-13
-mr	ia-steampunked	200	Immersive Aircraft - Steampunked	2026-11-20
+mr	ia-steampunked	200	Immersive Aircraft - Steampunked	2026-12-20
 mr	ia_engines	200	Immersive Aircraft: Better Engines	2026-12-13
 mr	iaf-patcher	200	Ice And Fire Patcher	2026-12-13
 mr	iafdragonfix	200	iafdragonfix	2026-12-13
@@ -32859,7 +32922,7 @@ mr	illager-viking-longship	200	Illager Viking Longship	2026-11-27
 mr	illager-war-trireme	200	Illager War Trireme	2026-11-27
 mr	illager-warship	200	Illager Warship	2026-12-13
 mr	illagerblabber	200	IllagerBlabber	2026-12-13
-mr	illagers+	err		2026-12-19
+mr	illagers+	err		2026-12-20
 mr	illagers-wear-armor	200	Illagers Wear Armor	2026-12-13
 mr	illageruniverse	200	Illager Universe	2026-12-13
 mr	illuminated	200	Illuminated	2026-12-13
@@ -33043,7 +33106,7 @@ mr	infinitory	200	Infinitory	2026-12-13
 mr	infinitubes	200	InfiniTubes	2026-12-13
 mr	infinity-cave	200	Infinity Cave	2026-11-27
 mr	infinity-gauntlet-mod	200	Infinity Gauntlet Mod	2026-11-27
-mr	infinity-golem-boss-fight-(beta)	err		2026-12-19
+mr	infinity-golem-boss-fight-(beta)	err		2026-12-20
 mr	infinity-item-editor	200	Infinity Item Editor	2026-12-13
 mr	infinity-item-editor-re	200	Infinity Item Editor Re	2026-12-13
 mr	infinity-pattern-provider	200	无限样板供应器（Infinity Pattern Provider）	2026-12-13
@@ -33105,7 +33168,7 @@ mr	instantly-destroy-tree-clear-path-for-horse-riding	200	Instantly Destroy Tree
 mr	instantly-interact-internally	200	Instantly Interact Internally	2026-12-13
 mr	instantsleep	200	InstantSleep	2026-11-27
 mr	instinct-dltb	200	Instinct [DLTB]	2026-12-18
-mr	instrument%2B%2B	err		2026-12-19
+mr	instrument%2B%2B	err		2026-12-20
 mr	instrumental-mobs	200	Instrumental Mobs	2026-12-13
 mr	intact-ruined-nether-portal	200	Intact Ruined Nether Portal	2026-12-13
 mr	intangible-effect	200	Intangible Effect	2026-12-13
@@ -33207,7 +33270,7 @@ mr	invulnerable-wheat	404		2026-12-13
 mr	invutils	200	InvUtils	2026-12-13
 mr	invview	200	Inv View	2026-12-13
 mr	ioclias	200	Ioclias	2026-12-13
-mr	ionlyseethesurface	200	IOnlySeeTheSurface	2026-11-20
+mr	ionlyseethesurface	200	IOnlySeeTheSurface	2026-12-20
 mr	iotaworks	200	Iotaworks	2026-12-13
 mr	ioticblocks	200	IoticBlocks	2026-12-13
 mr	ipla	200	Ipla (item placer 2)	2026-12-13
@@ -33227,7 +33290,7 @@ mr	iron-bookshelves	200	Iron Bookshelves	2026-12-13
 mr	iron-chest-fix	200	Iron Chest Fix	2026-12-13
 mr	iron-chest-unofficial	200	Iron Chest Unofficial	2026-12-13
 mr	iron-chests	200	Iron Chests	2026-12-13
-mr	iron-chests-(with-netherite-chest)	err		2026-12-19
+mr	iron-chests-(with-netherite-chest)	err		2026-12-20
 mr	iron-chests-fabric	200	Iron Chests (Fabric)	2026-12-13
 mr	iron-door-key	200	Iron Door Key	2026-12-13
 mr	iron-ender-chests	200	Iron Ender Chests	2026-12-13
@@ -33278,7 +33341,7 @@ mr	isometric-renders-forked	200	Isometric Renders - Forked	2026-12-13
 mr	iss-affiliateddistant-shock-barrier	200	[ISS DSB]Distant Shock Barrier	2026-12-13
 mr	iss-food-spelling	200	ISS: Food Spelling	2026-12-13
 mr	isskjs	200	KubeJS Iron's Spells	2026-12-13
-mr	it-follows!	err		2026-12-19
+mr	it-follows!	err		2026-12-20
 mr	it-seems-loosely-connected-to-the-ceiling	200	It seems loosely connected to the ceiling	2026-12-13
 mr	it-takes-a-pillage	200	It Takes a Pillage	2026-12-13
 mr	it-takes-a-pillage-continuation	200	It Takes a Pillage Continuation	2026-12-13
@@ -33509,7 +33572,7 @@ mr	just-enough-botania	200	Just Enough Botania	2026-12-13
 mr	just-enough-dimensions	200	Just Enough Dimensions	2026-12-13
 mr	just-enough-effect-descriptions-jeed	200	Just Enough Effect Descriptions (JEED)	2026-12-13
 mr	just-enough-farmers-recipes	200	Just Enough Farmer's Recipes	2026-12-13
-mr	just-enough-fishing-(jef)	err		2026-12-19
+mr	just-enough-fishing-(jef)	err		2026-12-20
 mr	just-enough-guns	200	Just Enough Guns	2026-12-13
 mr	just-enough-lightmans-trades	200	Just Enough Lightman's Trades	2026-12-13
 mr	just-enough-mekanism-multiblocks	200	Just Enough Mekanism Multiblocks	2026-12-13
@@ -33531,7 +33594,7 @@ mr	just-outdoor-stuffs	200	Just Outdoor Stuffs	2026-12-13
 mr	just-parry	200	just parry	2026-12-13
 mr	just-player-heads	200	Just Player Heads	2026-12-13
 mr	just-poker	200	Just Poker	2026-11-28
-mr	just-sit!	err		2026-12-19
+mr	just-sit!	err		2026-12-20
 mr	just-sleep	200	Just Sleep	2026-11-27
 mr	just-zoom	200	Just Zoom	2026-12-13
 mr	justenoughbook	200	Just Enough Book	2026-12-13
@@ -33600,7 +33663,7 @@ mr	kamenriderex-aid	200	Kamen Rider EX-AID	2026-12-13
 mr	kamenriderweaponcraft	200	KamenRiderWeaponCraft	2026-12-13
 mr	kappa	200	Kappa	2026-12-13
 mr	karma-in-undertale	200	Karma in Undertale	2026-12-13
-mr	kashimo-(mythical-beast-amber)-cursed-fate-addon	err		2026-12-19
+mr	kashimo-(mythical-beast-amber)-cursed-fate-addon	err		2026-12-20
 mr	kasugalib	200	KasugaLib	2026-12-13
 mr	katana-mfn	404		2026-12-11
 mr	katton	200	Katton	2026-12-13
@@ -33623,7 +33686,7 @@ mr	kekkai	200	Kekkai	2026-12-13
 mr	kelp-fertilizer	200	Kelp Fertilizer	2026-12-13
 mr	kelpie	200	Kelpie	2026-12-13
 mr	kelui	200	KelUI	2026-12-13
-mr	kelvins-better-player-animations-(port)	err		2026-12-19
+mr	kelvins-better-player-animations-(port)	err		2026-12-20
 mr	kenergyengineering	200	kenergyengineering	2026-12-13
 mr	kenshicraft	200	KenshiCraft	2026-11-27
 mr	kerria-opt	200	Kerria	2026-12-13
@@ -33637,7 +33700,7 @@ mr	keybind-unconflict	200	Keybind Unconflict	2026-12-13
 mr	keybinding-hider	200	KeyBinding Hider	2026-12-13
 mr	keybindjs	200	keybindjs	2026-12-13
 mr	keybinds	200	Keybinds Galore	2026-12-13
-mr	keybindsgalore+(hvb007)	err		2026-12-19
+mr	keybindsgalore+(hvb007)	err		2026-12-20
 mr	keybindsgaloreplus	200	KeybindsGalore Plus	2026-12-13
 mr	keybindspurger	200	KeybindsPurger	2026-12-13
 mr	keyboard-detector	200	Keyboard Detector	2026-12-13
@@ -33728,7 +33791,7 @@ mr	ktfruaddon	200	ktfruaddon	2026-12-13
 mr	ktice	200	Ktice	2026-12-13
 mr	kube-utils	200	Kube Utils	2026-12-13
 mr	kubejs	200	KubeJS	2026-12-13
-mr	kubejs+cc-tweaked	err		2026-12-19
+mr	kubejs+cc-tweaked	err		2026-12-20
 mr	kubejs-actually-additions	200	KubeJS Actually Additions	2026-12-13
 mr	kubejs-additions	200	KubeJS Additions	2026-12-13
 mr	kubejs-ars-nouveau	200	KubeJS Ars Nouveau	2026-12-13
@@ -33939,7 +34002,7 @@ mr	legends-of-slugterra	200	Legends Of Slugterra	2026-12-13
 mr	legendstar	200	Legend Star	2026-12-13
 mr	legionary	200	Legionary	2026-11-27
 mr	lemon-birds	200	Lemon Birds	2026-11-30
-mr	lemoned-(farmers-delight)	err		2026-12-19
+mr	lemoned-(farmers-delight)	err		2026-12-20
 mr	lemonlib	200	LemonLib	2026-12-13
 mr	lemonskin	200	LemonSkin	2026-12-13
 mr	lenient-creepers	200	Lenient Creepers	2026-12-13
@@ -33956,10 +34019,10 @@ mr	let-me-click-and-send	200	Let Me Click And Send	2026-12-13
 mr	let-me-click-and-send-for-server	200	Let Me Click And Send for Server	2026-12-13
 mr	let-me-feed-you	200	Let Me Feed You!	2026-11-27
 mr	let-me-play-iris	200	Let me play Iris!	2026-12-13
-mr	let-me-see-see-(your-code)	err		2026-12-19
+mr	let-me-see-see-(your-code)	err		2026-12-20
 mr	let-me-sleep-fuzs	200	Let Me Sleep	2026-12-13
 mr	let-sleeping-dogs-lie	200	Let Sleeping Dogs Lie	2026-12-13
-mr	let-your-friend-eating!	err		2026-12-19
+mr	let-your-friend-eating!	err		2026-12-20
 mr	letemburn	200	LET!EM!BURN!	2026-12-13
 mr	lethality-a-terramity-addon	200	Lethality - A Terramity Addon	2026-12-13
 mr	letitsnow	404		2026-12-13
@@ -34076,7 +34139,7 @@ mr	limitless	200	Limitless	2026-11-27
 mr	limitless-anvil	200	Limitless Anvil	2026-12-13
 mr	limitless-vehicle	200	Limitless Vehicle	2026-11-27
 mr	limitless_concert	200	Limitless Concert	2026-12-13
-mr	limitlessenchantments	200	Limitless Enchantments	2026-11-20
+mr	limitlessenchantments	200	Limitless Enchantments	2026-12-20
 mr	lineaer-experience	200	Lineaer Experience	2026-12-13
 mr	linear	200	Linear	2026-11-27
 mr	linearxp-legacy	200	LinearXP	2026-12-13
@@ -34115,7 +34178,7 @@ mr	litematlist	200	LitematList	2026-12-13
 mr	liteminer	200	Liteminer	2026-12-13
 mr	litemoretica	200	Litemoretica	2026-12-13
 mr	literal-sky-block-fabric	200	Literal Sky Block Fabric	2026-12-13
-mr	litewers-ai-girlfriend-(gf)	err		2026-12-19
+mr	litewers-ai-girlfriend-(gf)	err		2026-12-20
 mr	litewolfcore	200	LiteWolfCore	2026-11-27
 mr	lithereal	200	Lithereal	2026-12-13
 mr	lithic-coins	200	Lithic Coins	2026-11-27
@@ -34199,13 +34262,13 @@ mr	longer-chat-history	200	Longer Chat History	2026-12-13
 mr	longerdays	200	LongerDays	2026-11-27
 mr	longwings	200	Longwings	2026-12-13
 mr	look	200	Look	2026-12-13
-mr	lookatit	200	LookAtIt!	2026-11-20
+mr	lookatit	200	LookAtIt!	2026-12-20
 mr	lookatplayer	200	LookAtPlayer	2026-12-13
 mr	lookin-sharp	200	Lookin' sharp	2026-12-13
 mr	loom-gui-remastered	200	Loom GUI Remastered	2026-12-13
 mr	looot	200	Looot	2026-12-13
 mr	loosen-litematica	200	Loosen Litematica	2026-12-13
-mr	loot+	err		2026-12-19
+mr	loot+	err		2026-12-20
 mr	loot-all	200	Loot All	2026-12-13
 mr	loot-bag	200	Loot Bag	2026-12-13
 mr	loot-beams	200	Loot Beams: Relooted!	2026-12-13
@@ -34227,7 +34290,7 @@ mr	lootbeams	200	lootbeams	2026-12-13
 mr	lootbeams-fabric	200	LootBeamsFabric	2026-12-13
 mr	lootbeamsfabricupdated	200	LootBeams Fabric Updated	2026-12-13
 mr	looters-compass	200	Looter's Compass	2026-12-13
-mr	lootify-(structures)	err		2026-12-19
+mr	lootify-(structures)	err		2026-12-20
 mr	lootjs	200	LootJS: KubeJS Addon	2026-12-13
 mr	lootr	200	Lootr	2026-12-13
 mr	lootrbiggerchest	200	Lootr Bigger Chest	2026-12-13
@@ -34288,7 +34351,7 @@ mr	luckier-clover	200	Luckier Clover	2026-12-13
 mr	luckperms	200	LuckPerms	2026-12-13
 mr	lucky-block	200	Lucky Block	2026-11-27
 mr	lucky-cases	200	Lucky Cases	2026-11-27
-mr	lucky-clover!	err		2026-12-19
+mr	lucky-clover!	err		2026-12-20
 mr	lucky-fishing-rod	200	幸运钓竿 - Lucky Fishing Rod	2026-12-13
 mr	lucky-tnt-lib	200	Lucky TNT Lib	2026-12-13
 mr	lucky-tnt-mod	200	Lucky TNT Mod	2026-12-13
@@ -34477,6 +34540,7 @@ mr	manhunt-wildcard	200	Manhunt Wildcard	2026-12-13
 mr	mannequins	200	Mannequins	2026-11-27
 mr	mantle	200	Mantle	2026-12-13
 mr	mantlejs	200	MantleJS	2026-12-13
+mr	manual-labour	200	Manual Labour	2026-12-20
 mr	manure	200	Manure	2026-12-13
 mr	many-more-structures	200	Many More Structures	2026-12-13
 mr	manyideas-christmas	200	ManyIdeas Christmas	2026-12-13
@@ -34573,6 +34637,7 @@ mr	mca-quests	200	MCA: Quests	2026-12-13
 mr	mca-romantic-expansion	200	MCA: Romantic Expansion	2026-12-13
 mr	mca-social-expansion	200	MCA Social Expansion	2026-11-27
 mr	mca-tacz-compatibility	200	MCA × TaCZ Compatibility	2026-12-13
+mr	mca-x-immersive-melodies	200	MCA x Immersive Melodies	2026-12-20
 mr	mcaic	200	mcaic-forge	2026-12-13
 mr	mcapibridge	200	MCAPIBridge	2026-12-13
 mr	mcbot	200	Bot Connect	2026-12-13
@@ -34598,6 +34663,7 @@ mr	mcgs-questborne	200	MCG's Questborne	2026-12-13
 mr	mchalo	200	MCHalo	2026-12-13
 mr	mcheli-o	200	Mcheli-O	2026-12-13
 mr	mcheli-o-ext	200	Mcheli-O-Ext	2026-12-13
+mr	mchjong	200	MChjong	2026-12-20
 mr	mcinspects	200	MCInspects	2026-12-13
 mr	mcinstance-loader	200	MCInstance Loader	2026-12-13
 mr	mcjtylib	200	McJtyLib	2026-12-13
@@ -34660,8 +34726,8 @@ mr	medieval-buildings	200	Medieval Buildings	2026-12-13
 mr	medieval-buildings-end-edition	200	Medieval Buildings [End Edition]	2026-12-13
 mr	medieval-buildings-nether-edition	200	Medieval Buildings [Nether Edition]	2026-12-13
 mr	medieval-core-mod	200	Medieval	2026-11-27
-mr	medieval-craft-(structures)	err		2026-12-19
-mr	medieval-craft-(weapons)	err		2026-12-19
+mr	medieval-craft-(structures)	err		2026-12-20
+mr	medieval-craft-(weapons)	err		2026-12-20
 mr	medieval-deco	200	Medieval Deco	2026-12-13
 mr	medieval-embroidery	200	Medieval Embroidery	2026-12-13
 mr	medieval-entity-forge	404		2026-12-13
@@ -34671,6 +34737,7 @@ mr	medieval-paintings	200	Medieval Paintings	2026-12-13
 mr	medieval-siege-machines	200	Medieval Siege Machines	2026-12-13
 mr	medieval-weapons-pack	200	Medieval Weapons Pack	2026-12-13
 mr	medievalweapons	200	MedievalWeapons	2026-12-13
+mr	mediumcore-gamemode	200	Mediumcore Gamemode	2026-12-20
 mr	meds-and-herbs	200	Meds and Herbs	2026-12-13
 mr	meds-and-herbs-automated	200	Meds and Herbs: Automated	2026-12-13
 mr	meds-and-herbs-reborn	200	Meds And Herbs Reborn	2026-12-13
@@ -34784,7 +34851,7 @@ mr	mezzconfiggui	200	MezzConfigGUI	2026-12-13
 mr	mf3f	200	Mining Fatigue 3 Fix	2026-12-13
 mr	mgrr	200	Mine Gear Rising: Revengeance	2026-12-13
 mr	mhcraftlands	200	Monster Hunter Craftlands	2026-12-13
-mr	mi-hand-crank-power!	err		2026-12-19
+mr	mi-hand-crank-power!	err		2026-12-20
 mr	mi-item-fluid-combined-hatch	200	Modern Industrialization Item-Fluid Combined Hatch	2026-12-13
 mr	mi-item-hatch-stack-upgrade	200	Modern Industrialization Item Hatch Stack Upgrade	2026-12-13
 mr	mi-parallel-hatch	200	Modern Industrialization Parallel Control Hatch	2026-12-13
@@ -34897,7 +34964,7 @@ mr	mineral-backpacks	200	mineral backpacks	2026-12-13
 mr	mineral-chance	200	Mineral Chance	2026-12-13
 mr	mineralas	200	Mineralas	2026-12-13
 mr	minerally	200	Minerally	2026-12-13
-mr	minerally-me!	err		2026-12-19
+mr	minerally-me!	err		2026-12-20
 mr	mineralogy-continuation	200	Mineralogy Continuation	2026-12-13
 mr	miners-delight	200	Miner's Delight	2026-12-13
 mr	miners-dreams	200	Miner's Dreams	2026-12-13
@@ -34939,6 +35006,7 @@ mr	minitweaks	200	Minitweaks	2026-12-13
 mr	minium-stone	200	Minium Stone	2026-12-13
 mr	miniutilities-flight-fix	200	MiniUtilities Flight Fix	2026-12-13
 mr	minopp	200	Mino++	2026-12-13
+mr	minopp-classic	404		2026-12-20
 mr	mint-lib	200	MINT Lib	2026-12-13
 mr	mintyblends	200	Minty Blends	2026-12-13
 mr	mireoles-gtceu-additions	200	Mireole's GTCEu Additions	2026-12-13
@@ -34974,7 +35042,7 @@ mr	mixinbooter	200	MixinBooter	2026-12-13
 mr	mixinbooter2fermiumbooter	200	MixinBooter2FermiumBooter	2026-12-13
 mr	mixinbootstrap	200	MixinBootstrap	2026-12-13
 mr	mixincompat	200	Mixin 0.7-0.8 Compatibility	2026-12-13
-mr	mixing_and_cutting!	err		2026-12-19
+mr	mixing_and_cutting!	err		2026-12-20
 mr	mixinruntime	200	MixinRuntime	2026-12-13
 mr	mixintrace	200	MixinTrace	2026-12-13
 mr	mixintrace-reborn	200	MixinTrace Reborn	2026-11-27
@@ -34993,6 +35061,7 @@ mr	mnaoverpowered	200	MNAOverpowered	2026-12-13
 mr	mns-moogs-nether-structures	200	MNS - Moog's Nether Structures	2026-12-13
 mr	mo-bees	200	Mo' Bees	2026-12-13
 mr	mo-bends-unofficial-modern-port	200	Mo' Bends [MODERN PORT]	2026-12-13
+mr	mo-chests	200	Mo’ Chests	2026-12-20
 mr	mo-colors	200	Mo' Colors	2026-12-13
 mr	mo-creatures-legacy	200	Mo' Creatures Legacy	2026-12-13
 mr	mo-creatures-nostalgia-edition	200	Mo’ Creatures: Nostalgia Edition	2026-12-13
@@ -35075,7 +35144,7 @@ mr	mod-browser	200	Mod Browser	2026-11-27
 mr	mod-erate-loading-screen-forge	200	Mod-erate Loading Screen-Forge	2026-12-13
 mr	mod-info-cmd	200	Mod Info Command	2026-12-13
 mr	mod-loading-screen	200	Mod Loading Screen	2026-12-13
-mr	mod-menu-(neoforge-edition)	err		2026-12-19
+mr	mod-menu-(neoforge-edition)	err		2026-12-20
 mr	mod-menu-1.1x	200	Mod Menu 1.1x	2026-12-13
 mr	mod-menu-bta	200	Mod Menu (BTA Port)	2026-12-13
 mr	mod-menu-no-more	200	Mod Menu No More	2026-12-13
@@ -35111,7 +35180,7 @@ mr	modern-delight	200	Modern Delight	2026-12-13
 mr	modern-dynamics	200	Modern Dynamics	2026-12-13
 mr	modern-elevators-and-escalators	200	Modern Elevators and Escalators	2026-12-13
 mr	modern-glass-doors	200	Modern Glass Doors	2026-11-27
-mr	modern-glass-doors(forge)	err		2026-12-19
+mr	modern-glass-doors(forge)	err		2026-12-20
 mr	modern-industrialization	200	Modern Industrialization	2026-12-13
 mr	modern-industrialization-emc-machine-condition	200	Modern Industrialization EMC Machine Condition	2026-12-13
 mr	modern-industrialization-sound-addon	200	Modern Industrialization Sound Addon	2026-12-13
@@ -35164,6 +35233,7 @@ mr	modmenu-btw	200	ModMenu [BTW Port]	2026-12-13
 mr	modmenu-ornithe	200	Mod Menu Ornithe	2026-12-13
 mr	modonomicon	200	Modonomicon	2026-12-13
 mr	modopedia	200	Modopedia	2026-12-13
+mr	modpack-changelogs	200	Modpack Changelogs	2026-12-20
 mr	modpack-checker	200	Modpack Checker	2026-12-13
 mr	modpack-configuration-checker	200	Modpack Configuration Checker	2026-12-13
 mr	modpack-manager	200	Modpack Manager	2026-12-13
@@ -35227,7 +35297,7 @@ mr	monster-of-the-night-skies	200	Monster of the Night Skies	2026-12-13
 mr	monsterplus	200	MonsterPlus	2026-12-13
 mr	monsters-girls	200	Monsters & Girls	2026-12-13
 mr	monsters-in-the-closet	200	Monsters in the Closet	2026-12-13
-mr	monstie-hunter-baby-monster-collector!	err		2026-12-19
+mr	monstie-hunter-baby-monster-collector!	err		2026-12-20
 mr	monument-data-fix	200	Monument Data Fix	2026-12-13
 mr	mooblooms	200	Mooblooms	2026-12-13
 mr	moogs-glow-up	200	Moog's Glow Up	2026-12-13
@@ -35240,7 +35310,7 @@ mr	moonbetween	200	Moonbetween	2026-12-13
 mr	mooncake-delight	200	Mooncake Delight	2026-12-13
 mr	moonfabric	200	moonfabric	2026-11-21
 mr	moonlight	200	Moonlight Lib	2026-12-13
-mr	moonphaseinfo%2B	err		2026-12-19
+mr	moonphaseinfo%2B	err		2026-12-20
 mr	moonrise-opt	200	Moonrise	2026-12-13
 mr	moonstone	200	moonstone	2026-12-13
 mr	moonstone-gene-recombination	200	Moonstone: Gene Recombination	2026-12-13
@@ -35354,14 +35424,14 @@ mr	more-sponge	200	More Sponge	2026-12-13
 mr	more-statistics	200	More Statistics	2026-12-13
 mr	more-stats	200	More Stats	2026-12-13
 mr	more-structure-processors	200	More Structure Processors	2026-12-13
-mr	more-swords+	err		2026-12-19
+mr	more-swords+	err		2026-12-20
 mr	more-swords-legacy	200	More Swords Legacy	2026-12-13
 mr	more-swords-mod	200	More Swords Mod	2026-12-13
 mr	more-tetra-materials	200	More Tetra Materials	2026-12-13
 mr	more-things	200	更多物品	2026-12-13
 mr	more-tide-fish	200	More Tide Fish	2026-12-13
 mr	more-tools	200	More Tools (Polymer)	2026-12-13
-mr	more-tools-1.21.1+	err		2026-12-19
+mr	more-tools-1.21.1+	err		2026-12-20
 mr	more-totem-effects	200	More Totem Effects	2026-11-27
 mr	more-totems-of-undying	200	More Totems of Undying	2026-12-13
 mr	more-traders	200	More Traders	2026-12-13
@@ -35409,7 +35479,7 @@ mr	moremobility	200	MoreMobility	2026-12-13
 mr	moremousetweaks	200	More Mouse Tweaks	2026-12-13
 mr	moremusic	200	More Music	2026-12-13
 mr	morepaths	200	More Paths	2026-11-27
-mr	moreplayermodels+	err		2026-12-19
+mr	moreplayermodels+	err		2026-12-20
 mr	morerefinedstorage	200	MoreRefinedStorage	2026-12-13
 mr	mores	200	More Ore Stones [Fabric]	2026-12-13
 mr	moreskilltree	200	MoreSkillTree	2026-12-13
@@ -35443,6 +35513,7 @@ mr	motionblur	200	Motion Blur	2026-12-13
 mr	motley-fins	200	Motley Fins	2026-12-13
 mr	motleys-music-discs	200	Motley's Music Discs	2026-12-13
 mr	motobox	200	Motobox Vehicle Mod	2026-12-13
+mr	mount-ui-fix	200	Mount UI Fix	2026-12-20
 mr	mountains-poem	200	Mountain's Poem	2026-12-13
 mr	mouse-tweaks	200	Mouse Tweaks	2026-12-13
 mr	mouse-wheelie	200	Mouse Wheelie	2026-12-13
@@ -35475,12 +35546,12 @@ mr	mrcrayfishs-furniture-mod-tools-refurbished	200	MrCrayfish's Furniture Mod To
 mr	mrcrayfishs-vehicle-unofficial	200	MrCrayfish's Vehicle Unofficial	2026-12-13
 mr	mrfegs-image-frame	200	MrFeg's Image Frame	2026-12-13
 mr	mrmc	200	mrmc	2026-12-13
-mr	mrqx%60s-slashblade-core	err		2026-12-19
+mr	mrqx%60s-slashblade-core	err		2026-12-20
 mr	mru	200	MRU	2026-12-13
 mr	mss-moogs-soaring-structures	200	MSS - Moog's Soaring Structures	2026-12-13
 mr	mte-patches	200	MTE Patches	2026-11-27
 mr	mtlib	200	MTLib	2026-11-27
-mr	mtr-34-minecraft-transit-railway-3+4	err		2026-12-19
+mr	mtr-34-minecraft-transit-railway-3+4	err		2026-12-20
 mr	mtr-ante	200	Aphrodite's Nemo's Transit Expansion	2026-12-13
 mr	mtr-east-japan-railway-addon	200	MTR : East Japan Railway Addon	2026-11-27
 mr	mtr-fare-pro	200	MTR Fare Pro	2026-12-13
@@ -35744,6 +35815,7 @@ mr	neoi	200	NotEnoughObjectInfo	2026-12-13
 mr	neokuayue	200	NeoKuayue	2026-12-13
 mr	neoloading-vulkan-fix	200	NeoLoading-Vulkan-Fix	2026-12-13
 mr	neomtr	200	NeoMTR	2026-12-13
+mr	neon-chrome	404		2026-12-20
 mr	neonium	404		2026-12-13
 mr	neopasterdream	200	NeoPasterDream	2026-12-13
 mr	neopasterdreammeltdream	200	NeoPasterDreamMeltDream	2026-11-27
@@ -35829,7 +35901,7 @@ mr	neurolib	200	NeuroLib	2026-12-13
 mr	neutral-animals	200	Neutral Animals	2026-12-13
 mr	neutrality	200	Neutrality	2026-11-27
 mr	neutron	200	Neutron	2026-11-27
-mr	never-enough-currency-2-(forge)	err		2026-12-19
+mr	never-enough-currency-2-(forge)	err		2026-12-20
 mr	neverenoughanimation	200	NeverEnoughAnimation	2026-12-13
 mr	new-ambient-music	200	New Ambient Music	2026-12-13
 mr	new-armor-system	200	New Armor System	2026-12-13
@@ -35854,7 +35926,7 @@ mr	new-woods	200	New Woods	2026-11-27
 mr	new-world-mod	200	New World	2026-12-13
 mr	new-xenchant	200	New XEnchant	2026-12-13
 mr	new-year-red	200	New Year Red	2026-12-13
-mr	new-years-delight-(a-farmers-delight-add-on)	err		2026-12-19
+mr	new-years-delight-(a-farmers-delight-add-on)	err		2026-12-20
 mr	new_world	200	NewWorld	2026-12-13
 mr	newflatworld	200	NewFlatWorld	2026-12-13
 mr	next-boundary-cornerstone	200	next-boundary-cornerstone	2026-12-13
@@ -35983,7 +36055,7 @@ mr	no-see-through-text-displays	200	No See Through Text Displays	2026-12-13
 mr	no-shade	200	No Shade	2026-12-13
 mr	no-shield-delay	200	No Shield Delay	2026-12-13
 mr	no-singleplayer	200	No Singleplayer	2026-12-13
-mr	no-sleep-chat-overlay-(nsco)	err		2026-12-19
+mr	no-sleep-chat-overlay-(nsco)	err		2026-12-20
 mr	no-slime-in-flat-world	404		2026-12-13
 mr	no-slow-motion	200	No Slow motion	2026-12-13
 mr	no-smithing-template	200	No Smithing Template	2026-12-13
@@ -36034,7 +36106,7 @@ mr	nogravity	200	NoGravity	2026-12-13
 mr	nohealthbar	200	No Health Bar	2026-12-13
 mr	nohotbarlooping	200	No Hotbar Looping	2026-12-13
 mr	nohurtcam	200	NoHurtCam	2026-12-13
-mr	nohurtcam+	err		2026-12-19
+mr	nohurtcam+	err		2026-12-20
 mr	nohurtflash	200	NoHurtFlash	2026-12-13
 mr	nointernet	200	NoInternet	2026-11-27
 mr	noisethreader	200	NoiseThreader	2026-12-13
@@ -36050,7 +36122,7 @@ mr	noloadingterrain	200	NoLoadingTerrain	2026-12-13
 mr	nomads-delight	200	Nomad's Delight	2026-12-13
 mr	nomen-dubium	200	Nomen Dubium	2026-11-27
 mr	nomenublur	200	NoMenuBlur	2026-12-13
-mr	nomoref3+f4	err		2026-12-19
+mr	nomoref3+f4	err		2026-12-20
 mr	nomoreglowingpots	200	No More Glowing Potions	2026-12-13
 mr	nomove	200	Nomove	2026-12-13
 mr	nomowanderer	200	NoMoWanderer	2026-12-13
@@ -36075,7 +36147,7 @@ mr	nostalgic-tweaks	200	Nostalgic Tweaks	2026-12-13
 mr	not-enough-animations	200	Not Enough Animations	2026-12-13
 mr	not-enough-animations-emf-compat	200	EMF Compat: Not Enough Animations	2026-12-13
 mr	not-enough-bandwidth	200	Not Enough Bandwidth	2026-12-13
-mr	not-enough-bandwidth-legacy(nebl)	err		2026-12-19
+mr	not-enough-bandwidth-legacy(nebl)	err		2026-12-20
 mr	not-enough-enchantments	200	Not Enough Enchantments	2026-11-27
 mr	not-enough-furniture	404		2026-12-13
 mr	not-enough-game-designs	200	Not Enough Game Designs	2026-11-27
@@ -36091,7 +36163,7 @@ mr	not-interested	200	Not interested!	2026-12-13
 mr	not-just-biomes	200	Not Just Biomes	2026-12-13
 mr	not-mutually-exclusive	404		2026-12-13
 mr	not-responding	200	Not Responding	2026-12-13
-mr	not-so-shrimple-(reshrimpled)	err		2026-12-19
+mr	not-so-shrimple-(reshrimpled)	err		2026-12-20
 mr	not-so-shrimple-remolted	200	Not So Shrimple - Remolted	2026-11-27
 mr	nota	200	Nota	2026-12-13
 mr	notafreaks-plushies	200	NotAFreak's Plushies	2026-12-13
@@ -36279,7 +36351,7 @@ mr	omnibed	200	Omnibed	2026-12-13
 mr	omniconfig	200	Omniconfig	2026-12-13
 mr	omnicore	200	OmniCore	2026-12-13
 mr	omnicrossbow	200	OmniCrossbow	2026-12-13
-mr	omnidirectional-sound-(ods)	err		2026-12-19
+mr	omnidirectional-sound-(ods)	err		2026-12-20
 mr	omnihopper	200	Omni-Hopper	2026-12-13
 mr	omnilib	200	Omnilib	2026-12-13
 mr	omnilook	200	Omnilook	2026-12-13
@@ -36393,7 +36465,7 @@ mr	orca-mine-piece	200	Mine Piece	2026-12-13
 mr	order-to-cook	200	Order to cook下单了！	2026-12-13
 mr	ordinary-coins	200	Ordinary Coins	2026-11-27
 mr	ordinarytweaks	200	SomeOrdinaryTweaks	2026-12-13
-mr	ore-and-more-(oam)	err		2026-12-19
+mr	ore-and-more-(oam)	err		2026-12-20
 mr	ore-control	200	Ore Control	2026-11-27
 mr	ore-core	200	Ore Core	2026-12-13
 mr	ore-creeper	200	Ore Creeper	2026-12-13
@@ -36448,7 +36520,7 @@ mr	oritech-things	200	Oritech Things	2026-12-13
 mr	ornamental	200	Ornamental	2026-11-27
 mr	orpheus	200	Orpheus | Forge & Fabric	2026-12-13
 mr	orthocamera	200	OrthoCamera	2026-12-13
-mr	orthocamera-(unofficial-neoforge-port)	err		2026-12-19
+mr	orthocamera-(unofficial-neoforge-port)	err		2026-12-20
 mr	os-flyingcarpet	200	O's FlyingCarpet	2026-12-13
 mr	osl	200	Ornithe Standard Libraries	2026-12-13
 mr	osmium	200	Osmium	2026-12-13
@@ -36525,7 +36597,7 @@ mr	padoru	200	Padoru	2026-12-13
 mr	paginatedadvancements	200	Paginated Advancements & Custom Frames	2026-12-13
 mr	paimonfoodreborn	200	Paimon Food:Reborn	2026-12-13
 mr	paintable	200	Paintable	2026-12-13
-mr	paintings++	err		2026-12-19
+mr	paintings++	err		2026-12-20
 mr	paisleys-summoning	200	Terramity: Paisley's Summoning	2026-12-13
 mr	pakko	200	Pakko	2026-12-13
 mr	pal	200	PlayerAbilityLib	2026-12-13
@@ -36578,7 +36650,7 @@ mr	parcoolskill	200	ParCoolSkill	2026-12-13
 mr	parentalcontrols	200	Parental Controls	2026-12-13
 mr	parrots-o-plenty	200	Parrots O' Plenty - Parrot expansion	2026-11-21
 mr	parry	200	Parry!	2026-12-13
-mr	parry!	err		2026-12-19
+mr	parry!	err		2026-12-20
 mr	parry-enchant	200	Sword Parry	2026-12-13
 mr	partialhearts	200	PartialHearts	2026-12-13
 mr	particle-core	200	Particle Core	2026-12-13
@@ -36588,7 +36660,7 @@ mr	particle-effects-reforged	200	Particle Effects Reforged	2026-12-13
 mr	particle-interactions	200	Particle Interactions	2026-12-13
 mr	particle-interactions-forgified	200	Particle Interactions Forgified	2026-12-13
 mr	particle-rain	200	Particle Rain	2026-12-13
-mr	particle-rain-(backport)	err		2026-12-19
+mr	particle-rain-(backport)	err		2026-12-20
 mr	particle-tweaks	200	Particle Tweaks	2026-12-13
 mr	particle-unlimit	200	Particle Unlimit	2026-12-13
 mr	particleculling-1.8.9-port	200	ParticleCulling 1.8.9 port	2026-12-13
@@ -36713,7 +36785,7 @@ mr	personal-space	200	Personal Space	2026-11-27
 mr	personal-worlds	200	Personal Worlds	2026-12-13
 mr	personaldimension	200	personaldimension	2026-11-27
 mr	personality	200	Personality	2026-12-13
-mr	personality!	err		2026-12-19
+mr	personality!	err		2026-12-20
 mr	perspective-api	200	Perspective API	2026-12-13
 mr	perspective-lock	200	Perspective Lock	2026-12-13
 mr	perspective-mod-redux	200	Perspective Mod Redux	2026-12-13
@@ -36728,7 +36800,7 @@ mr	pet-collecting	200	Pet Collecting	2026-12-13
 mr	pet-essence	200	Pet Essence	2026-12-13
 mr	pet-names	200	Pet Names	2026-12-13
 mr	pet-necropolis	200	Pet Necropolis	2026-12-13
-mr	pet-pass-trade-your-pets!	err		2026-12-19
+mr	pet-pass-trade-your-pets!	err		2026-12-20
 mr	pet-shop	200	Pet Shop	2026-12-13
 mr	pet-tracker	200	Pet tracker	2026-11-27
 mr	pet_home	200	Pet Home	2026-12-13
@@ -36759,7 +36831,7 @@ mr	phosphor-legacy	200	Phosphor-Legacy	2026-12-13
 mr	phosphorlegacyforge	200	Phosphor Legacy Forge	2026-12-13
 mr	photon-editor	200	Photon Editor	2026-12-13
 mr	photonics	200	Photonics: A raytracing engine	2026-12-13
-mr	photoparticles	404		2026-11-20
+mr	photoparticles	404		2026-12-20
 mr	photosynthesis	200	Photosynthesis	2026-12-13
 mr	physical_structures	200	Physical_structures API	2026-12-13
 mr	physics-drop	404		2026-12-13
@@ -36811,7 +36883,7 @@ mr	pikafishing	200	Pikafishing	2026-11-27
 mr	pillager-caravans	200	Pillager Caravans	2026-12-13
 mr	pillager-queen	200	Pillager Queen	2026-12-13
 mr	pillagers	200	Pillagers	2026-11-27
-mr	pillagers-gun-(unofficial-port)	err		2026-12-19
+mr	pillagers-gun-(unofficial-port)	err		2026-12-20
 mr	pillagers-plus	200	Pillagers+	2026-11-27
 mr	pillar	200	Pillar	2026-11-27
 mr	pillarger	200	Pillarger	2026-12-13
@@ -36895,7 +36967,7 @@ mr	player-ladder	200	Player Ladder	2026-12-13
 mr	player-locator-plus-reforged	200	Player Locator Reforged	2026-12-13
 mr	player-mobs	200	Player Mobs	2026-12-13
 mr	player-move-detector	200	Player Move Detector	2026-12-13
-mr	player-plates-(obsidian-plates)	err		2026-12-19
+mr	player-plates-(obsidian-plates)	err		2026-12-20
 mr	player-radar	200	Player Radar	2026-12-13
 mr	player-shells	200	Player Shells	2026-12-13
 mr	player-swap	200	Player Swap	2026-11-27
@@ -36910,7 +36982,7 @@ mr	playeranimator	200	playerAnimator	2026-12-13
 mr	playeranimatorapi	200	Zigy's Player Animator API	2026-12-13
 mr	playerautoma	200	Playerautoma	2026-12-13
 mr	playerbatch	200	PlayerBatch	2026-12-13
-mr	playercommands-(old-mc)	err		2026-12-19
+mr	playercommands-(old-mc)	err		2026-12-20
 mr	playerdieautomessage	200	PlayerDieAutoMessage	2026-12-13
 mr	playereactions	200	Reactions	2026-12-13
 mr	playerengine	200	PlayerEngine	2026-12-13
@@ -37224,7 +37296,7 @@ mr	puddles-floods	200	Puddles & Floods	2026-12-13
 mr	pufferfishs-unofficial-additions	200	Pufferfish's Unofficial Additions	2026-12-13
 mr	pull-me-up	200	Pull Me Up	2026-12-13
 mr	pullup	200	Pullup	2026-12-13
-mr	pullup+	err		2026-12-19
+mr	pullup+	err		2026-12-20
 mr	pulsar-lighting-engine	200	Pulsar Lighting Engine	2026-12-13
 mr	pulse-trims	200	Pulse Trims	2026-12-13
 mr	pulsetech	200	Pulsetech	2026-12-13
@@ -37250,7 +37322,7 @@ mr	purpeille	200	Purpeille	2026-12-13
 mr	purpurclient	200	PurpurClient	2026-12-13
 mr	push-everything-away	200	Push Everything Away	2026-12-13
 mr	push-forward	200	Push Forward	2026-12-13
-mr	put-a-plug-in-it!	err		2026-12-19
+mr	put-a-plug-in-it!	err		2026-12-20
 mr	putbuildings	200	putbuildings	2026-12-13
 mr	puyu	200	puyu	2026-12-13
 mr	puzzle	200	Puzzle	2026-12-13
@@ -37280,6 +37352,7 @@ mr	qdresloader	200	QDResLoader	2026-12-13
 mr	qed	200	QED	2026-12-13
 mr	qg_geocraft	404		2026-12-13
 mr	qianmospeedmod	200	QianmoSpeedMod	2026-12-13
+mr	qio-packager	404		2026-12-20
 mr	qismorecommands	200	QisMoreCommands	2026-12-13
 mr	qiusoptimization	200	Qiu's Optimization	2026-12-13
 mr	qiuymmod	200	QiuymMod	2026-12-13
@@ -37418,7 +37491,7 @@ mr	rainbowify	200	rainbowify	2026-12-13
 mr	raing_row	200	raing_row	2026-12-13
 mr	rainglow	200	rainglow	2026-12-13
 mr	rainimatormod	404		2026-12-13
-mr	raise-sound-limit-simplified-(unofficial-forge-port)	err		2026-12-19
+mr	raise-sound-limit-simplified-(unofficial-forge-port)	err		2026-12-20
 mr	raised	200	Raised	2026-12-13
 mr	raised-clouds	200	Raised Clouds	2026-12-13
 mr	raisy	200	Raisy	2026-12-13
@@ -37730,6 +37803,7 @@ mr	reinforced-chests	200	Reinforced Chests	2026-12-13
 mr	reinforced-deepslate-crafting	200	Reinforced Deepslate Crafting	2026-11-27
 mr	reinforced-shulker-boxes	200	Reinforced Shulker Boxes	2026-12-13
 mr	reinhardt-protocol-core	200	Reinhardt Protocol Core	2026-12-13
+mr	reis-minimap-ornithe-port	200	Rei's Minimap b1.7.3 Fabric	2026-12-20
 mr	rekusaeater	200	ReKusaEater	2026-12-13
 mr	reliable-backpacks	200	Reliable Backpacks	2026-12-13
 mr	reliable-emi	200	Reliable EMI (REMI)	2026-12-13
@@ -37792,7 +37866,7 @@ mr	repairables-anvil	200	Repairables Anvil	2026-12-13
 mr	repairtool	404		2026-12-13
 mr	repeatable-trial-vaults	200	Repeatable Trial Vaults	2026-12-13
 mr	repeater-sound	200	Repeater Sound	2026-12-13
-mr	replant-it!	err		2026-12-19
+mr	replant-it!	err		2026-12-20
 mr	replant-swamp-trees	200	Replant Swamp Trees	2026-12-13
 mr	replanter	200	Replanter	2026-12-13
 mr	replanter-plus	200	Replanter Plus	2026-12-13
@@ -37969,7 +38043,7 @@ mr	river-fishing	200	River Fishing	2026-12-13
 mr	river-redux	200	River Redux	2026-12-13
 mr	rlbubbles	200	RLBubbles	2026-12-13
 mr	rlcombat	200	RLCombat	2026-12-13
-mr	rlcraft-structures-%28not-official%29	err		2026-12-19
+mr	rlcraft-structures-%28not-official%29	err		2026-12-20
 mr	rlfoliage	200	RLFoliage	2026-12-13
 mr	rlmixins	200	RLMixins	2026-12-13
 mr	rmscore	200	NoMoreScore	2026-12-13
@@ -38197,15 +38271,15 @@ mr	savemykeybinds	200	SaveMyKeybinds	2026-12-13
 mr	saverestorer	200	SaveRestorer	2026-12-13
 mr	sawmill-house	200	Sawmill House	2026-12-13
 mr	sax	200	Simple Anti X-Ray	2026-12-13
-mr	say-sorry!	err		2026-12-19
+mr	say-sorry!	err		2026-12-20
 mr	sb-enchantment-effects	200	Enchantment Effects	2026-12-13
 mr	sbet	404		2026-12-13
 mr	sbl	200	SLB	2026-12-13
 mr	sbm-magic-mirror	200	[SBM] Magic Mirror	2026-11-27
-mr	sbw-colorized!	err		2026-12-19
+mr	sbw-colorized!	err		2026-12-20
 mr	sbw-combined-perk	200	[SBW] Combined Perk	2026-12-13
-mr	sbw-drill,-baby,-drill!	err		2026-12-19
-mr	sbw-wrecked!	err		2026-12-19
+mr	sbw-drill,-baby,-drill!	err		2026-12-20
+mr	sbw-wrecked!	err		2026-12-20
 mr	scaffolding-drops-nearby	200	Scaffolding Drops Nearby	2026-12-13
 mr	scala3std	200	Scala3Std	2026-12-13
 mr	scalable-cats-force	200	Scalable Cat's Force	2026-12-13
@@ -38264,13 +38338,13 @@ mr	scorge	200	Scorge	2026-11-27
 mr	scout	200	Scout	2026-12-13
 mr	scout-recrafted	200	Scout Recrafted	2026-11-27
 mr	scoutreforked	200	Scout Reforked	2026-12-13
-mr	scp-001,-when-day-breaks	err		2026-12-19
-mr	scp-096,-the-shy-guy	err		2026-12-19
-mr	scp-173,-the-sculpture	err		2026-12-19
-mr	scp-280,-eyes-in-the-dark	err		2026-12-19
-mr	scp-4975,-the-cuckoo-clock	err		2026-12-19
-mr	scp-610,-flesh-that-hates	err		2026-12-19
-mr	scp-662,-butlers-hand-bell	err		2026-12-19
+mr	scp-001,-when-day-breaks	err		2026-12-20
+mr	scp-096,-the-shy-guy	err		2026-12-20
+mr	scp-173,-the-sculpture	err		2026-12-20
+mr	scp-280,-eyes-in-the-dark	err		2026-12-20
+mr	scp-4975,-the-cuckoo-clock	err		2026-12-20
+mr	scp-610,-flesh-that-hates	err		2026-12-20
+mr	scp-662,-butlers-hand-bell	err		2026-12-20
 mr	scp-facility	200	SCP: Facility	2026-12-13
 mr	scp-fallen-foundation	200	SCP Fallen Foundation	2026-12-13
 mr	scp-foundation-requisites	200	SCP: Foundation Requisites	2026-12-13
@@ -38327,7 +38401,7 @@ mr	searchable-containers-retraversal	200	Searchable Containers: Retraversal	2026
 mr	searchables	200	Searchables	2026-12-13
 mr	searchcarefully	200	Search Carefully	2026-12-13
 mr	searchworldenhance	200	SearchWorldEnhance	2026-12-13
-mr	seared-ladder-(backport)	err		2026-12-19
+mr	seared-ladder-(backport)	err		2026-12-20
 mr	seasonal-cherries	200	Seasonal Cherries	2026-12-13
 mr	seasonal-decorations	200	[🎄] Seasonal Decorations	2026-12-13
 mr	seasonals	200	Seasonals	2026-12-13
@@ -38442,7 +38516,7 @@ mr	shadows-formidable-foes-the-headhunter	200	Shadow's Formidable Foes: The Head
 mr	shanghai-metro-line-one-mod	404		2026-12-13
 mr	shanxiskeleton	200	Shanxi Skeleton	2026-12-13
 mr	shaolib	200	Shaolib	2026-12-13
-mr	shaolib-munitions	200	Shaolib Munitions	2026-11-20
+mr	shaolib-munitions	200	Shaolib Munitions	2026-12-20
 mr	shape-shifter-curse	200	Shape Shifter Curse	2026-12-13
 mr	shape-shifter-curse-addon	200	Shape Shifter Curse Addon	2026-12-13
 mr	shape-shifter-curse-unofficial-port	200	Shape Shifter Curse-Unofficial Port	2026-12-13
@@ -38489,7 +38563,7 @@ mr	shields-plus	200	Shields+	2026-11-27
 mr	shift-scroll-fix	200	Shift-Scroll Fix for macOS	2026-12-13
 mr	shifting-wares	200	Shifting Wares	2026-12-13
 mr	shiftingwares-villagerconfig-addon	200	Shifting-Wares: VillagerConfig Addon	2026-12-13
-mr	shimmer!	err		2026-12-19
+mr	shimmer!	err		2026-12-20
 mr	shincolle-reforge	200	ShinColle-reforge	2026-11-27
 mr	shine	200	Shine	2026-12-13
 mr	shinobiorigins-utils	200	ShinobiOrigin's Utils	2026-11-27
@@ -38516,7 +38590,7 @@ mr	shortratio-mod	200	ShortRatio Mod	2026-12-13
 mr	shoulder-surfing-iron-spells-integration	200	Shoulder Surfing: Iron's Spells Integration	2026-12-13
 mr	shoulder-surfing-reloaded	200	Shoulder Surfing Reloaded	2026-12-13
 mr	shoulder-surfing-ultimine	200	Shoulder Surfing Ultimine	2026-12-13
-mr	shove!	err		2026-12-19
+mr	shove!	err		2026-12-20
 mr	shovel_somethingoffhand	404		2026-12-13
 mr	shoving-shovels	200	Shoving Shovels	2026-12-13
 mr	show-all-advancements	200	Show All Advancements	2026-12-13
@@ -38539,12 +38613,12 @@ mr	shrek	200	Shrek	2026-12-13
 mr	shreks-revenge	200	Shrek's Revenge	2026-12-13
 mr	shrines	200	Shrines Structures	2026-12-13
 mr	shrink	200	Shrink	2026-12-13
-mr	shroom-dealers!	err		2026-12-19
+mr	shroom-dealers!	err		2026-12-20
 mr	shroomcraft	200	Shroomcraft	2026-12-13
 mr	shrug-it-off	200	Shrug It Off	2026-12-13
 mr	shrug-it-off-stb-edition	200	Shrug it Off - STB edition	2026-12-13
 mr	shuffle	200	Shuffle	2026-12-13
-mr	shulker+	err		2026-12-19
+mr	shulker+	err		2026-12-20
 mr	shulker-box-labels	200	Shulker Box Labels	2026-12-13
 mr	shulker-box-slot	200	Shulker Box Slot	2026-12-13
 mr	shulker-charm	200	Shulker Charm	2026-12-13
@@ -38668,7 +38742,7 @@ mr	simple-sculk-blocks	200	Simple Sculk Blocks	2026-12-13
 mr	simple-shulker-preview	200	Simple Shulker Preview	2026-12-13
 mr	simple-sleep-vote	200	Simple Sleep Vote	2026-12-13
 mr	simple-smithing-overhaul	200	Simple Smithing Overhaul	2026-12-13
-mr	simple-snowy-fix-(forge-fabric)	err		2026-12-19
+mr	simple-snowy-fix-(forge-fabric)	err		2026-12-20
 mr	simple-splash-screen	200	Simple Splash Screen	2026-12-13
 mr	simple-storage-network	200	Simple Storage Network	2026-12-13
 mr	simple-teleporters	200	Simple teleporters	2026-11-27
@@ -38758,9 +38832,9 @@ mr	sinkhole-restorer	200	Sinkhole Restorer	2026-12-13
 mr	sinocate	200	SinoCate	2026-12-13
 mr	sinocore	200	SinoCore	2026-11-27
 mr	sirenhead-reborn	200	Siren Head: Reborn	2026-12-13
-mr	sit!	err		2026-12-19
+mr	sit!	err		2026-12-20
 mr	sitoneverything	200	SitOnEverything	2026-12-13
-mr	sitting+	err		2026-12-19
+mr	sitting+	err		2026-12-20
 mr	sixsevenstack	200	SixSeven	2026-12-13
 mr	sizeable-foliage	200	Sizeable Foliage	2026-12-13
 mr	sjap	200	SlashBladeJapaneseAddonPack	2026-12-13
@@ -38823,7 +38897,7 @@ mr	skylib	200	Skylib	2026-12-13
 mr	skyresources3	200	SkyResources3	2026-12-13
 mr	slab-machines	200	Slab Machines	2026-12-13
 mr	slabbed	200	Slabbed	2026-12-13
-mr	slabs-layers+	err		2026-12-19
+mr	slabs-layers+	err		2026-12-20
 mr	slag-n-embers	200	Slag n' Embers	2026-12-13
 mr	slash-illager	200	Slash Illager	2026-12-13
 mr	slashblade-fabric-addons	200	SlashBlade Fabric Addons	2026-12-13
@@ -38954,7 +39028,7 @@ mr	snack-sticks	200	Snack Sticks	2026-12-13
 mr	snackcraft	200	SnackCraft	2026-12-13
 mr	snad	200	Snad	2026-12-13
 mr	snad-redstone-edition	200	Snad: Redstone Edition	2026-12-13
-mr	snakewheel-attack!	err		2026-12-19
+mr	snakewheel-attack!	err		2026-12-20
 mr	sneak-fertilizing	200	Sneak Fertilizing	2026-12-13
 mr	sneak-push	200	Sneak Push	2026-12-13
 mr	sneak-through-berries	200	Sneak Through Berries	2026-12-13
@@ -39006,6 +39080,7 @@ mr	sodium	200	Sodium	2026-12-13
 mr	sodium-blendingregistry	200	Sodium Blending Registry	2026-12-13
 mr	sodium-core-shader-support	200	Sodium Core Shader Support	2026-12-13
 mr	sodium-crash-fix	200	Sodium Crash Fix	2026-12-13
+mr	sodium-density-culling	200	Sodium Density Culling	2026-12-20
 mr	sodium-dynamic-lights	200	Sodium Dynamic Lights	2026-12-13
 mr	sodium-extra	200	Sodium Extra	2026-12-13
 mr	sodium-extra-information	200	Sodium Extra Information	2026-12-13
@@ -39047,17 +39122,17 @@ mr	sooty-chimneys	200	Sooty Chimneys	2026-12-13
 mr	sooty-chimneys-fabric	200	Sooty Chimneys for Fabric	2026-12-13
 mr	soph-upgrade-addons	200	Soph Upgrade Addons	2026-12-13
 mr	sophisticated-backpacks	200	Sophisticated Backpacks	2026-12-13
-mr	sophisticated-backpacks-(unoffical-fabric-port)	err		2026-12-19
+mr	sophisticated-backpacks-(unoffical-fabric-port)	err		2026-12-20
 mr	sophisticated-backpacks-create-integration	200	Sophisticated Backpacks Create Integration	2026-12-13
 mr	sophisticated-backpackstorage-emerald-upgrade	200	Sophisticated Backpack/Storage Emerald Upgrade	2026-12-13
 mr	sophisticated-core	200	Sophisticated Core	2026-12-13
-mr	sophisticated-core-(unofficial-fabric-port)	err		2026-12-19
+mr	sophisticated-core-(unofficial-fabric-port)	err		2026-12-20
 mr	sophisticated-inventory-interactions	200	Sophisticated Inventory Interactions	2026-12-13
 mr	sophisticated-item-actions	200	Sophisticated Item Actions	2026-12-13
 mr	sophisticated-jei-index	200	Sophisticated JEI Index	2026-11-27
 mr	sophisticated-sorter	200	Sophisticated Sorter	2026-12-13
 mr	sophisticated-storage	200	Sophisticated Storage	2026-12-13
-mr	sophisticated-storage-(unofficial-fabric-port)	err		2026-12-19
+mr	sophisticated-storage-(unofficial-fabric-port)	err		2026-12-20
 mr	sophisticated-storage-create-integration	200	Sophisticated Storage Create Integration	2026-12-13
 mr	sophisticated-storage-in-motion	200	Sophisticated Storage in Motion	2026-12-13
 mr	sophisticated-wolves	200	Sophisticated wolves	2026-11-27
@@ -39253,7 +39328,7 @@ mr	spoorn-weapon-attributes	200	Spoorn Weapon Attributes	2026-12-13
 mr	spore-inquisition	200	Spore inquisition	2026-11-27
 mr	spore_jei	404		2026-12-13
 mr	sporeadds	200	Sporeadds	2026-12-13
-mr	sporesrp!	err		2026-12-19
+mr	sporesrp!	err		2026-12-20
 mr	sporeunderground-bunker-spawner-compat	200	Spore&Underground Bunker Spawner Compat	2026-12-13
 mr	spotlights-or-something	200	Spotlights or Something	2026-12-13
 mr	spreadspawnpoints	200	Spread Spawnpoints	2026-12-13
@@ -39500,12 +39575,12 @@ mr	structure-crafter	200	Structure Crafter	2026-12-13
 mr	structure-credits	200	Structure Credits	2026-12-13
 mr	structure-expansion	200	Structure Expansion	2026-12-13
 mr	structure-gel-api	200	Structure Gel API	2026-12-13
-mr	structure-generation-improver-(sgi-foundations!)	err		2026-12-19
+mr	structure-generation-improver-(sgi-foundations!)	err		2026-12-20
 mr	structure-layout-optimizer	200	Structure Layout Optimizer	2026-12-13
 mr	structure-pool-api	200	Structure Pool API	2026-12-13
 mr	structure-spawn-area-fix	200	Structure Spawn Area Fix	2026-12-13
 mr	structure-tools	200	st'ructure tools	2026-12-13
-mr	structure-tools-continued-(building-gadget)	err		2026-12-19
+mr	structure-tools-continued-(building-gadget)	err		2026-12-20
 mr	structure-void-toggle	200	Structure Void Toggle	2026-12-13
 mr	structure-world	200	Structure World	2026-11-27
 mr	structurecraft	200	[SC]StructureCraft	2026-12-13
@@ -39826,7 +39901,7 @@ mr	tech-decorators	200	Tech Decorators	2026-12-13
 mr	tech-dimension	200	Tech Dimension	2026-12-13
 mr	techascension	200	Tech Ascension	2026-12-13
 mr	techguns	200	Techguns-CE	2026-12-13
-mr	technical-enchant%2B	err		2026-12-19
+mr	technical-enchant%2B	err		2026-12-20
 mr	technical-engineering-4	200	Technical Engineering 4	2026-12-13
 mr	technomod	200	TechnoMod	2026-12-13
 mr	technomodel	200	Technopig	2026-12-13
@@ -40083,7 +40158,7 @@ mr	the-ducks	200	The Ducks	2026-12-13
 mr	the-dulling	200	The Dulling	2026-11-27
 mr	the-ender-scrolls-skyrimcraft	200	The Ender Scrolls - Skyrimcraft	2026-12-13
 mr	the-enderwoman-mod	200	The Enderwoman	2026-12-13
-mr	the-error-(horror)	err		2026-12-19
+mr	the-error-(horror)	err		2026-12-20
 mr	the-farlanders	200	The Farlanders	2026-12-13
 mr	the-filler-update	404		2026-12-13
 mr	the-final-boss	200	The Final Boss	2026-12-13
@@ -40101,7 +40176,7 @@ mr	the-gingerbread-house	404		2026-12-13
 mr	the-goatman-dwller	200	The Goatman	2026-12-13
 mr	the-god	200	The God	2026-12-13
 mr	the-gold-rush	200	The Gold Rush	2026-11-27
-mr	the-graveyard-(unofficial-port)	err		2026-12-19
+mr	the-graveyard-(unofficial-port)	err		2026-12-20
 mr	the-graveyard-fabric	200	The Graveyard (Fabric/Neoforge)	2026-11-27
 mr	the-graveyard-forge	200	The Graveyard (Forge)	2026-12-13
 mr	the-great-alchemical-compendium	200	The Great Alchemical Compendium [More Magic Series]	2026-12-13
@@ -40134,10 +40209,10 @@ mr	the-magic-doorknob	200	The Magic Doorknob	2026-12-13
 mr	the-magic-mirror	200	The Magic Mirror	2026-12-13
 mr	the-man-from-the-fog	200	The Man From The Fog	2026-12-13
 mr	the-man-from-the-fog-fabric	200	The Man From The Fog - Fabric	2026-11-27
-mr	the-man-from-the-shadow-(horror)	err		2026-12-19
+mr	the-man-from-the-shadow-(horror)	err		2026-12-20
 mr	the-mandela-catalogue-alternates	200	The Mandela Catalogue: Alternates	2026-12-13
 mr	the-many-faces-of-enderman	200	The Many Faces of Enderman	2026-11-27
-mr	the-masquerade-(illager-boss)	err		2026-12-19
+mr	the-masquerade-(illager-boss)	err		2026-12-20
 mr	the-midnight	200	The Midnight	2026-12-13
 mr	the-midnight-lurker	200	The Midnight Lurker	2026-12-13
 mr	the-mighty-architectury	200	The Mighty Architectury	2026-12-13
@@ -40315,7 +40390,7 @@ mr	tilefinder	200	TileFinder	2026-12-13
 mr	till-it-breaks	404		2026-12-13
 mr	till-it-breaks-updated	200	Till It Breaks Updated	2026-12-13
 mr	tilt-break	200	Tilt Break (Old Damage Tilting)	2026-12-13
-mr	timber!	err		2026-12-19
+mr	timber!	err		2026-12-20
 mr	timber-enchantment	200	Timber Enchantment	2026-11-27
 mr	timber-frames	200	Timber Frames	2026-12-13
 mr	timber-mod-by-mycf	200	UPDATEd Timber Mod (Client Side)	2026-12-13
@@ -40534,7 +40609,7 @@ mr	torch-hit	200	Torch hit!	2026-12-13
 mr	torch-key-forge	200	Torch Key [Forge]	2026-12-13
 mr	torchbowmod	200	TorchBowMod	2026-12-13
 mr	torcherino	200	Torcherino	2026-12-13
-mr	torcherino(unofficial)	err		2026-12-19
+mr	torcherino(unofficial)	err		2026-12-20
 mr	torcherino-ce	200	Torcherino Community Edition	2026-12-13
 mr	torches-in-water	200	Torches in Water	2026-11-27
 mr	torchflower-relit	200	Torchflower: Relit	2026-12-13
@@ -40582,7 +40657,7 @@ mr	touhou-little-maidmaid-command-chat	200	Touhou Little Maid:Maid Command Chat	
 mr	touhou-maid-affection	200	Touhou Maid: Affection	2026-12-13
 mr	touhou-origins	200	Touhou Origins	2026-12-13
 mr	touhou-origins-blessings	200	Touhou Origins: Blessings	2026-12-13
-mr	touhou-origins-forge-port-(unofficial)	err		2026-12-19
+mr	touhou-origins-forge-port-(unofficial)	err		2026-12-20
 mr	touhou-shrine-maiden	200	Touhou Shrine Maiden	2026-12-13
 mr	touhou-tweaks	200	Touhou Tweaks	2026-12-13
 mr	touhou_little_maid_vampirism	200	touhou_little_maid_vampirism	2026-12-13
@@ -40601,7 +40676,7 @@ mr	townstead	200	Townstead	2026-11-27
 mr	toxony	200	Toxony	2026-12-13
 mr	tp-chat-cmd	200	TP Chat Command	2026-12-13
 mr	tp-players	200	TP Players	2026-12-13
-mr	tpa++	err		2026-12-19
+mr	tpa++	err		2026-12-20
 mr	tpa-command	200	Tpa Command	2026-12-13
 mr	tpa-minus-minus	200	TPA Minus Minus	2026-12-13
 mr	tpa-tinmoli	404		2026-12-13
@@ -40628,11 +40703,12 @@ mr	trade-tweaks	200	Trade Tweaks	2026-12-13
 mr	trade-uses	200	Trade Uses	2026-12-13
 mr	trade_refresh_legacy	200	Trade Refresh Legacy	2026-12-13
 mr	tradepreview	200	TradePreview	2026-12-13
+mr	trader-bell	200	Trader Bell	2026-12-20
 mr	tradernpcs	200	TraderNPCs	2026-11-27
 mr	traders-in-disguise-the-illager-assassin-project	200	Traders in Disguise - The Illager Assassin Project	2026-12-13
 mr	tradestages-legacy	200	TradeStages Legacy	2026-11-27
 mr	tradeworks	200	Create: Tradeworks	2026-12-13
-mr	trading+	err		2026-12-19
+mr	trading+	err		2026-12-20
 mr	trading-post	200	Trading Post	2026-12-13
 mr	trading-stalls	200	Trading Stalls	2026-12-13
 mr	traditional-asphalt	200	Traditional Asphalt	2026-12-13
@@ -40720,7 +40796,7 @@ mr	trim-upgrade-core	200	Trim Upgrade : Core	2026-12-13
 mr	trimica	200	Trimica	2026-12-13
 mr	trimmable-tools	200	Trimmable Tools	2026-11-27
 mr	trimmed	200	Trimmed	2026-12-13
-mr	trims-begone!	err		2026-12-19
+mr	trims-begone!	err		2026-12-20
 mr	trims-expanded	200	Trims Expanded	2026-12-13
 mr	trims-on-tools	200	Trims on Tools	2026-12-13
 mr	trimseffects	200	TrimsEffects	2026-12-13
@@ -40782,7 +40858,7 @@ mr	turf	200	Turf	2026-12-13
 mr	turtle-charging-station	200	Turtle Charging Station	2026-12-13
 mr	turtlemancy	200	Turtlemancy	2026-12-13
 mr	turtlematic	200	Turtlematic	2026-12-13
-mr	tusk-act-4-(jcraft-addon)	err		2026-12-19
+mr	tusk-act-4-(jcraft-addon)	err		2026-12-20
 mr	tutes-cn-sweetinks-items	200	Tutes-cn & Sweetink's Items	2026-12-13
 mr	tuttas-doors	404		2026-12-13
 mr	tvcraft-legend-of-tenna	200	TVCraft: Legend of Tenna	2026-12-13
@@ -40885,7 +40961,7 @@ mr	underground-biomes	200	Underground Biomes	2026-11-27
 mr	underground-bunkers	200	Underground Bunkers	2026-12-13
 mr	underground-city-engineering	200	Underground City Engineering	2026-12-13
 mr	underground-rivers	200	Underground Rivers	2026-12-13
-mr	underground-village,-stoneholm	err		2026-12-19
+mr	underground-village,-stoneholm	err		2026-12-20
 mr	underground-villages	200	Underground Villages	2026-12-13
 mr	underground-worlds	200	Underground Worlds	2026-12-13
 mr	underlay	200	Underlay	2026-12-13
@@ -40896,7 +40972,7 @@ mr	undertale-delight	200	Undertale Delight	2026-12-13
 mr	undertale-healthbars	200	Undertale HealthBars	2026-12-13
 mr	undertale-mod	200	Undertale mod	2026-11-27
 mr	undertale-world	200	UNDERTALE WORLD	2026-12-13
-mr	underwater-swim-fix-(mc-220390)	err		2026-12-19
+mr	underwater-swim-fix-(mc-220390)	err		2026-12-20
 mr	underwater-village	200	Underwater Village	2026-12-13
 mr	underworld-magic-craftsmanship	200	UMC 幽法工艺 Underworld Magic Craftsmanship	2026-12-13
 mr	undo	200	Undo	2026-12-13
@@ -40984,8 +41060,8 @@ mr	unseen-world	200	Unseen World	2026-12-13
 mr	unstable-tools	200	Unstable Tools	2026-12-13
 mr	unsuspicious-block	200	Unsuspicious Block	2026-12-13
 mr	unsuspicious-stew	200	 Unsuspicious Stew	2026-12-13
-mr	unsuspicious-stew%22	err		2026-12-19
-mr	untamed-wilds-(unofficial-port)	err		2026-12-19
+mr	unsuspicious-stew%22	err		2026-12-20
+mr	untamed-wilds-(unofficial-port)	err		2026-12-20
 mr	untitled-duck-mod	200	Untitled Duck Mod	2026-12-13
 mr	untitledlog	200	untitled.log	2026-12-13
 mr	untoggle-sprint	200	Untoggle sprint	2026-12-13
@@ -41314,7 +41390,7 @@ mr	visible-shield-cooldown	200	Visible Shield Cooldown	2026-12-13
 mr	visible-toggle-sprint	200	Visible Toggle Sprint	2026-12-13
 mr	visible-traders	200	Visible Traders	2026-12-13
 mr	visiblebarriers	200	Visible Barriers	2026-12-13
-mr	visiontoggle+	err		2026-12-19
+mr	visiontoggle+	err		2026-12-20
 mr	visiting-villagers	200	Visiting Villagers	2026-12-13
 mr	visor	200	Visor	2026-12-13
 mr	vista-aeronautics-fix	200	Vista Aeronautics Fix	2026-12-13
@@ -41391,7 +41467,7 @@ mr	voxkbd	404		2026-12-13
 mr	voxlink	200	VoxLink	2026-12-13
 mr	voxy	200	voxy	2026-12-13
 mr	voxy-fog-addon	200	Voxy Fog Addon	2026-12-13
-mr	voxy-map	404		2026-11-20
+mr	voxy-map	404		2026-12-20
 mr	voxy-seedgen	200	Voxy SeedGen	2026-11-21
 mr	voxy-worldgen	200	Voxygen	2026-12-13
 mr	voxyworldgenxaero-bridge	200	Xaero WorldGen	2026-12-13
@@ -41533,7 +41609,7 @@ mr	wdl	200	Archive World Downloader	2026-12-13
 mr	wdmgslt	200	Why Does My Glass Sound Like That	2026-12-13
 mr	wds-selling-bin	200	wd's Selling Bin	2026-12-13
 mr	we-do-copyright	200	We Do Copyright	2026-12-13
-mr	we-got-runners!	err		2026-12-19
+mr	we-got-runners!	err		2026-12-20
 mr	weaker-spiderwebs	200	Weaker Spiderwebs	2026-12-13
 mr	wealizh	200	Wealizh	2026-12-13
 mr	wealthyandgrowth	200	WealthyAndGrowth	2026-12-13
@@ -41582,7 +41658,7 @@ mr	what-are-you-voting-for	200	What Did You Vote For? 2021 Mob Vote	2026-12-13
 mr	what-are-you-voting-for-2022	200	What Did You Vote For? 2022: Sniffer, Rascal and Tuff Golem	2026-12-13
 mr	what-are-you-voting-for-2023	200	What Are You Voting For? 2023	2026-12-13
 mr	what-did-i-just-kill	200	What Did I Just Kill?	2026-12-13
-mr	what-is-stone-(colorful-caves)	err		2026-12-19
+mr	what-is-stone-(colorful-caves)	err		2026-12-20
 mr	what-meme	200	What Mod	2026-12-13
 mr	what-the-bucket	200	What The Bucket	2026-12-13
 mr	what-the-gecko	200	WHAT THE GECK'O!?	2026-12-13
@@ -41662,7 +41738,7 @@ mr	windy	200	Windy	2026-12-13
 mr	winefoxs_spellbooks	200	Winefox's Spellbooks	2026-12-13
 mr	wing-kirin-dragon-survival-addon	404		2026-12-13
 mr	winged	200	Winged	2026-12-13
-mr	wings-of-fire!	err		2026-12-19
+mr	wings-of-fire!	err		2026-12-20
 mr	wingsoffreedom	200	Wings of Freedom	2026-12-13
 mr	winter-overhaul	200	Winter Overhaul	2026-12-13
 mr	winter_essentials	200	Winter Essentials	2026-12-13
@@ -41762,7 +41838,7 @@ mr	world-of-wonder	200	World of Wonder	2026-12-13
 mr	world-of-wonders-reforged	200	World of Wonders Reforged	2026-12-13
 mr	world-play-time	200	World Play Time	2026-12-13
 mr	world-preview	200	World Preview	2026-12-13
-mr	world-preview-neoforged-(unofficial)	err		2026-12-19
+mr	world-preview-neoforged-(unofficial)	err		2026-12-20
 mr	world-preview-prime	200	World Preview Prime	2026-12-13
 mr	world-preview-terrafirmacraft	200	World Preview TFC	2026-12-13
 mr	world-primer	200	World Primer	2026-11-27
@@ -41816,7 +41892,7 @@ mr	wwta	200	When Was That Again	2026-12-13
 mr	wyr	200	Would you Rather	2026-12-13
 mr	wyrmroost	200	Wyrmroost	2026-12-13
 mr	wyrms	200	Wyrms of Nyrus	2026-12-13
-mr	x+-autofish	err		2026-12-19
+mr	x+-autofish	err		2026-12-20
 mr	x-backup	200	X Backup	2026-12-13
 mr	x-enchantment	200	X-Enchantment	2026-12-13
 mr	x-hp	200	X-HP	2026-12-13
@@ -41856,6 +41932,7 @@ mr	xiaozhitpa	200	xiaozhitpa	2026-12-13
 mr	xibao-fly	200	Xibao Fly	2026-11-30
 mr	xibao-plus-plus	200	Xibao Plus Plus / 喜报++	2026-12-13
 mr	xibaoxx	200	XiBao ×× / 喜报 ××	2026-12-13
+mr	xiulianzhe	200	XiuLianZhe	2026-12-20
 mr	xiyus-enchanted-book	200	xiyu's Exchanted book	2026-12-13
 mr	xkballs-auto-translate	200	xkball's Auto Translate	2026-12-13
 mr	xks-decoration	200	XK's Decoration	2026-12-13
@@ -41942,7 +42019,7 @@ mr	yosbr	200	Your Options Shall Be Respected (YOSBR)	2026-12-13
 mr	yosbr-neo	200	Your Options Shall Be Neoforged (YOSBR)	2026-12-13
 mr	yosbs	200	Your Options Shall Be Saved (YOSBS)	2026-12-13
 mr	you-are-seeing-dungeons	200	You are seeing dungeons (YASD)	2026-12-13
-mr	you-bandit!	err		2026-12-19
+mr	you-bandit!	err		2026-12-20
 mr	you-cheated-first	200	You cheated first	2026-11-27
 mr	you-die-you-lose-a-heart	200	You Die You Lose a Heart (Discontinued)	2026-12-13
 mr	you-died	200	You Died	2026-12-13
@@ -41972,7 +42049,7 @@ mr	yttr	200	Yttr	2026-12-13
 mr	yttrjei	200	YttrJEI	2026-12-13
 mr	yukamis-sophisticated-backpack-tab	200	Yukami's Sophisticated Backpack Tab	2026-12-13
 mr	yukkuri	200	Touhou Yukkuri	2026-12-13
-mr	yum!-delicious!	err		2026-12-19
+mr	yum!-delicious!	err		2026-12-20
 mr	yumemigusa	200	Yumemigusa	2026-12-13
 mr	yummy_glass	200	Yummy Glass	2026-12-13
 mr	yumo-compactmachines-por	200	yumo compactmachines por	2026-12-13
@@ -42045,7 +42122,7 @@ mr	zombie-lag-fix	200	Zombie Lag Fix	2026-12-13
 mr	zombie-onslaught	200	Zombie Onslaught	2026-12-13
 mr	zombie-plague-2-hardcore-zombie-apocalypse	200	Zombie Plague 2 - Hardcore Zombie Apocalypse	2026-12-13
 mr	zombie-players	200	Zombie Players	2026-11-27
-mr	zombie-rush+	err		2026-12-19
+mr	zombie-rush+	err		2026-12-20
 mr	zombie-variants	200	Zombie Variants Overhaul	2026-12-13
 mr	zombie-villager-control	200	Zombie Villager Control	2026-11-27
 mr	zombie-villagers-from-spawner	200	Zombie Villagers From Spawner	2026-12-13
