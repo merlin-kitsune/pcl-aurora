@@ -143,16 +143,8 @@ Public Class PageSelectRight
         If Instance.State <> McInstance.McInstanceState.Error Then
             Dim BtnCont As New MyIconButton With {.LogoScale = 1.1, .Logo = Logo.IconButtonSetup}
             BtnCont.ToolTip = "设置"
-            AddHandler BtnCont.Click,
-            Sub()
-                PageInstanceLeft.Instance = Instance
-                FrmMain.PageChange(FormMain.PageType.InstanceSetup, 0)
-            End Sub
-            AddHandler sender.MouseRightButtonUp,
-            Sub()
-                PageInstanceLeft.Instance = Instance
-                FrmMain.PageChange(FormMain.PageType.InstanceSetup, 0)
-            End Sub
+            AddHandler BtnCont.Click, Sub() PageInstanceLeft.OpenInstance(Instance, Manage:=True)
+            AddHandler sender.MouseRightButtonUp, Sub() PageInstanceLeft.OpenInstance(Instance, Manage:=True)
             sender.Buttons = {BtnStar, BtnDel, BtnCont}
         Else
             Dim BtnCont As New MyIconButton With {.LogoScale = 1.15, .Logo = Logo.IconButtonOpen}
@@ -169,19 +161,7 @@ Public Class PageSelectRight
 
     '点击选项
     Public Shared Sub Item_Click(sender As MyListItem, e As EventArgs)
-        Dim Instance As McInstance = sender.Tag
-        If McInstanceLock.IsLocked(Instance) Then
-            Hint("该版本正在被修改，请稍后再选择！", HintType.Red)
-            Return
-        End If
-        If New McInstance(Instance.PathVersion).Check Then
-            '正常版本
-            McInstanceSelected = Instance
-            FrmMain.PageBack()
-        Else
-            '错误版本
-            PageInstanceOverall.OpenInstanceFolder(Instance)
-        End If
+        PageInstanceLeft.OpenInstance(sender.Tag, Manage:=False)
     End Sub
 
     Private Sub BtnDownload_Click(sender As Object, e As EventArgs) Handles BtnEmptyDownload.Click
@@ -190,8 +170,9 @@ Public Class PageSelectRight
 
     '修改此代码时，同时修改 PageInstanceOverall 中的代码
     Public Shared Sub DeleteInstance(Item As MyListItem, Instance As McInstance)
+        PageInstanceLeft.CancelPendingOpen()
         Try
-            If McInstanceLock.IsLocked(Instance) Then
+            If McInstanceLock.IsLocked(Instance) OrElse ModpackManager.BlocksWrite(Instance.PathVersion) OrElse PackInstaller.IsUpdatingInstance(Instance.PathVersion) Then
                 Hint("该版本正在被修改，请稍后再删除！", HintType.Red)
                 Return
             End If

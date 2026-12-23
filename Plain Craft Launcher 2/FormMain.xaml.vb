@@ -11,8 +11,22 @@ Public Class FormMain
         Dim FeatureList As New List(Of KeyValuePair(Of Integer, String))
         '统计更新日志条目
         If BuildType = BuildTypes.Release Then
+            If LastVersion < 425 Then 'Release 2.100.0.0
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(24, "项目更名为 PCL Aurora，继续沿用原有设置与账号，恢复原本 CurseForge 连接方式"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(23, "新增常驻「整合包」管理页：支持自建版本转整合包、第三方更新源（支持分发继承）、差异更新与回滚，并对齐 Mod 中文名显示"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(22, "新增「MCP 服务（预览）」（设置 → 其他，默认关闭），支持本机 Agent 查询与经确认的资源、实例与整合包管理"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(21, "新增独立「资源包」「光影包」管理标签与「Mod 关系」依赖/冲突检查"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(20, "优化：Mod 更新自动按设置补齐中文名前缀规则，跨平台（Modrinth / CurseForge）版本语义比较防止误报降级"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(19, "修复：启动前内存优化实际生效（#3），以及非隔离 1.12.2 Forge + OptiFine 检测丢失问题（#4）"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(18, "优化：右下角新版提示卡片支持点击与拖动关闭，屏蔽网络图片失败弹窗并修复进度条消失回弹"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(17, "优化：大量 Mod 更新与重载改为虚拟列表，更新前检查文件占用，保留筛选与滚动位置"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(16, "修复：跨版本整合包更新 YOSBR 模板冲突、取消下载卡住与 MCP 服务复制/启动异常"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(15, "清理：移除新功能投票、匿名数据收集与概览页重复「关联整合包」按钮"))
+                FeatureCount += 8
+                BugCount += 10
+            End If
             If LastVersion < 423 Then 'Release 2.99.6.0
-                FeatureList.Add(New KeyValuePair(Of Integer, String)(13, "修复：PCL-Reborn配置存储方式与原版PCL不一致，导致信息无法共享。现已修复。"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(13, "修复：旧版启动器的配置存储方式与原版PCL不一致，导致信息无法共享。现已修复。"))
             End If
             If LastVersion < 421 Then 'Release 2.99.5.2
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(12, "修复：26.3 Fabric 启动失败（FreeTypeHintAgent 内嵌 ASM 与游戏 ASM 重复，Fabric 拒绝加载）"))
@@ -48,7 +62,7 @@ Public Class FormMain
                 FeatureCount += 7
             End If
             If LastVersion < 414 Then 'Release 2.99.1.0
-                FeatureList.Add(New KeyValuePair(Of Integer, String)(3, "新增：标题栏改用 PCL Reborn 徽标"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(3, "新增：标题栏增加分支徽标"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(2, "优化：移除赞助门槛，所有主题样式均可直接使用"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(2, "删除：移除联机功能与全部相关入口"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(1, "删除：移除启动时的「你知道吗」提示"))
@@ -290,7 +304,7 @@ Public Class FormMain
         RunInNewThread(
         Sub()
             If MyMsgBox(Content, "PCL 已更新至" & VersionDisplay, "确定", "完整更新日志") = 2 Then
-                OpenWebsite("https://github.com/merlin-kitsune/pcl-reborn/releases")
+                OpenWebsite("https://github.com/merlin-kitsune/pcl-aurora/releases")
             End If
         End Sub, "UpdateLog Output")
     End Sub
@@ -306,7 +320,7 @@ Public Class FormMain
         FrmLaunchLeft = New PageLaunchLeft
         FrmLaunchRight = New PageLaunchRight
         '版本号改变
-        Dim LastVersion As Integer = GetRebornLastVersion()
+        Dim LastVersion As Integer = GetAuroraLastVersion()
         If LastVersion < VersionCode Then
             '触发升级
             UpgradeSub(LastVersion)
@@ -364,9 +378,37 @@ Public Class FormMain
 
         Logger.Info($"第二阶段加载用时：{GetTimeMs() - ApplicationStartTick} ms")
     End Sub
+    Friend Sub RestoreWindowSize()
+        Try
+            If Not Settings.Get(Of Boolean)("WindowSizeMigrated") Then
+                '旧版只写入发生变化的维度。还原有效尺寸后再判断是否为旧默认值。
+                Dim HasWidth = Settings.HasSaved("WindowWidth"), HasHeight = Settings.HasSaved("WindowHeight")
+                If HasWidth OrElse HasHeight Then
+                    Dim OldWidth = If(HasWidth, Settings.Get(Of Integer)("WindowWidth"), 900)
+                    Dim OldHeight = If(HasHeight, Settings.Get(Of Integer)("WindowHeight"), 550)
+                    If OldWidth = 900 AndAlso OldHeight = 550 Then
+                        Settings.Reset("WindowWidth")
+                        Settings.Reset("WindowHeight")
+                    Else
+                        If Not HasWidth Then Settings.Set("WindowWidth", OldWidth)
+                        If Not HasHeight Then Settings.Set("WindowHeight", OldHeight)
+                    End If
+                End If
+                Settings.Set("WindowSizeMigrated", True)
+            End If
+            Height = Settings.Get(Of Integer)("WindowHeight")
+            Width = Settings.Get(Of Integer)("WindowWidth")
+        Catch ex As Exception '修复 #2019
+            Logger.Error(ex, "读取窗口默认大小失败", LogBehavior.Toast)
+            Height = Settings.GetDefault("WindowHeight")
+            Width = Settings.GetDefault("WindowWidth")
+        End Try
+    End Sub
+
     Private Sub FormMain_Loaded(sender As Object, e As RoutedEventArgs) Handles Me.Loaded
         ApplicationStartTick = GetTimeMs()
         Handle = New WindowInteropHelper(Me).Handle
+        UiDiagnostics.Start(Dispatcher)
         '在后台线程同步最新的模组中文名列表（不阻塞启动，失败时静默）
         ModWikiSync.Init()
         '读取设置
@@ -396,14 +438,7 @@ Public Class FormMain
         End If
         '加载窗口
         ThemeRefreshMain()
-        Try
-            Height = Settings.Get(Of Integer)("WindowHeight")
-            Width = Settings.Get(Of Integer)("WindowWidth")
-        Catch ex As Exception '修复 #2019
-            Logger.Error(ex, "读取窗口默认大小失败", LogBehavior.Toast)
-            Height = MinHeight + 100
-            Width = MinWidth + 100
-        End Try
+        RestoreWindowSize()
         'MinHeight = 50
         'MinWidth = 50
         Topmost = False
@@ -448,6 +483,7 @@ Public Class FormMain
                         EndProgram(False)
                 End Select
             End If
+            If Settings.Get(Of Integer)("SystemEulaVersion") >= EulaVersion Then Mcp.ModMcp.Server.Restore()
             '启动加载器池
             Try
                 JavaInit() '延后到同意协议后再执行，避免在初次启动时进行进程操作
@@ -466,11 +502,8 @@ Public Class FormMain
             Catch ex As Exception
                 Logger.Warn(ex, "清理自动更新文件失败")
             End Try
-            '上报
-            Telemetry("启动")
             '启动时检查启动器更新
             UpdateCheckOnStartup()
-            '本地修改：已禁用开源版启动提示（CF Key / MS Client ID 均已补齐，更新功能已恢复）
         End Sub, "初始化", ThreadPriority.Lowest)
 
         Logger.Info($"第三阶段加载用时：{GetTimeMs() - ApplicationStartTick} ms")
@@ -489,10 +522,10 @@ Public Class FormMain
         End If
     End Sub
     ''' <summary>
-    ''' 读取 Reborn 自己的上次版本号；首次使用时从原共享键继承一次，缺失则按当前版本初始化，
+    ''' 沿用 Reborn 的版本记录键，确保升级后保留已读版本。首次使用时从原共享键继承一次，
     ''' 避免与原版 PCL 的版本记账互相覆盖。
     ''' </summary>
-    Private Function GetRebornLastVersion() As Integer
+    Private Function GetAuroraLastVersion() As Integer
         If Settings.HasSaved("SystemLastVersionReborn") Then Return Settings.Get(Of Integer)("SystemLastVersionReborn")
         Dim legacy As Integer = Settings.Get(Of Integer)("SystemLastVersionReg")
         If legacy <= 0 Then legacy = VersionCode
@@ -598,6 +631,7 @@ Public Class FormMain
             End Sub, "强行停止下载任务")
         End If
         '关闭
+        Mcp.ModMcp.Server.Shutdown()
         RunInUiWait(
         Sub()
             IsHitTestVisible = False
@@ -621,24 +655,30 @@ Public Class FormMain
                         Top = -10000
                         ShowInTaskbar = False
                     End Sub, 210),
-                    AaCode(AddressOf EndProgramForce, 230)
+                    AaCode(AddressOf EndAfterPackUpdates, 230)
                 }, "Form Close")
             Else
-                EndProgramForce()
+                EndAfterPackUpdates()
             End If
             Logger.Info("收到关闭指令")
         End Sub)
     End Sub
+    Private Shared Async Sub EndAfterPackUpdates()
+        Await Task.WhenAll(PackInstaller.StopForExitAsync(), ModpackManager.StopForExitAsync(), Mcp.McpPackTest.StopForExitAsync(), Mcp.McpPackInstall.StopForExitAsync())
+        EndProgramForce()
+    End Sub
+
     Private Shared IsLogShown As Boolean = False
     Public Shared Sub EndProgramForce(Optional ReturnCode As ProcessReturnValues = ProcessReturnValues.Success)
         On Error Resume Next
         IsProgramEnding = True
+        Mcp.ModMcp.Server.Shutdown()
         AniControlEnabled += 1
         If IsUpdateWaitingRestart Then UpdateRestart(IsUpdateRestartOnExit)
         If ReturnCode = ProcessReturnValues.Exception Then
             If Not IsLogShown Then
                 FeedbackInfo()
-                Logger.Info("请在 https://github.com/merlin-kitsune/pcl-reborn/issues 提交错误报告，以便于作者解决此问题！")
+                Logger.Info("请在 https://github.com/merlin-kitsune/pcl-aurora/issues 提交错误报告，以便于作者解决此问题！")
                 IsLogShown = True
                 StartProcess(Paths.Base & "PCL\Log1.txt")
             End If
@@ -762,7 +802,7 @@ Public Class FormMain
                 ShapeTitleLogo.Visibility = Visibility.Collapsed
                 LabTitleLogo.Visibility = Visibility.Collapsed
                 ImageTitleLogo.Visibility = Visibility.Collapsed
-                PanTitleReborn.Visibility = Visibility.Collapsed
+                PanTitleAurora.Visibility = Visibility.Collapsed
                 If Not IsNothing(FrmSetupUI) Then 'TODO: 和 FrmSetupUI 解耦
                     FrmSetupUI.CheckLogoLeft.Visibility = Visibility.Visible
                     FrmSetupUI.PanLogoText.Visibility = Visibility.Collapsed
@@ -772,7 +812,7 @@ Public Class FormMain
                 ShapeTitleLogo.Visibility = Visibility.Visible
                 LabTitleLogo.Visibility = Visibility.Collapsed
                 ImageTitleLogo.Visibility = Visibility.Collapsed
-                PanTitleReborn.Visibility = Visibility.Visible
+                PanTitleAurora.Visibility = Visibility.Visible
                 If Not IsNothing(FrmSetupUI) Then
                     FrmSetupUI.CheckLogoLeft.Visibility = Visibility.Collapsed
                     FrmSetupUI.PanLogoText.Visibility = Visibility.Collapsed
@@ -782,7 +822,7 @@ Public Class FormMain
                 ShapeTitleLogo.Visibility = Visibility.Collapsed
                 LabTitleLogo.Visibility = Visibility.Visible
                 ImageTitleLogo.Visibility = Visibility.Collapsed
-                PanTitleReborn.Visibility = Visibility.Collapsed
+                PanTitleAurora.Visibility = Visibility.Collapsed
                 If Not IsNothing(FrmSetupUI) Then
                     FrmSetupUI.CheckLogoLeft.Visibility = Visibility.Collapsed
                     FrmSetupUI.PanLogoText.Visibility = Visibility.Visible
@@ -792,7 +832,7 @@ Public Class FormMain
                 ShapeTitleLogo.Visibility = Visibility.Collapsed
                 LabTitleLogo.Visibility = Visibility.Collapsed
                 ImageTitleLogo.Visibility = Visibility.Visible
-                PanTitleReborn.Visibility = Visibility.Collapsed
+                PanTitleAurora.Visibility = Visibility.Collapsed
                 If Not IsNothing(FrmSetupUI) Then
                     FrmSetupUI.CheckLogoLeft.Visibility = Visibility.Collapsed
                     FrmSetupUI.PanLogoText.Visibility = Visibility.Collapsed
@@ -824,6 +864,10 @@ Public Class FormMain
         '在有弹窗时：回车选择第一个，Esc 选择最后一个
         If PanMsg.Children.Any Then
             If e.Key = Key.Enter Then
+                If TypeOf PanMsg.Children(0) Is MyMsgText AndAlso Not DirectCast(PanMsg.Children(0), MyMsgText).AllowEnter Then
+                    e.Handled = True
+                    Return
+                End If
                 CType(PanMsg.Children(0), Object).Btn1_Click()
             ElseIf e.Key = Key.Escape Then
                 Dim Msg As Object = PanMsg.Children(0)
@@ -1068,13 +1112,13 @@ Public Class FormMain
                 Return
             End If
             '安装 Mod
-            If PageInstanceMod.InstallMods(PathList) Then Return
+            If PageInstanceResources.InstallMods(PathList) Then Return
             '安装整合包
             If {"zip", "rar", "mrpack"}.Any(Function(t) t = Extension) Then '部分压缩包是 zip 格式但后缀为 rar，总之试一试
                 Hint("正在读取压缩包……")
                 Try
                     Logger.Info("文件为压缩包，尝试作为整合包安装")
-                    ModpackInstall(FilePath)
+                    If ModpackInstall(FilePath, Interactive:=True) Is Nothing Then Return
                     RunInUi(Sub() FrmMain.PageChange(FormMain.PageType.TaskManager))
                     Return
                 Catch ex As Exception
@@ -1219,9 +1263,10 @@ Public Class FormMain
         ''' 帮助详情。这是一个副页面。
         ''' </summary>
         HelpDetail = 8
+        ModRelations = 9
     End Enum
     ''' <summary>
-    ''' 次要页面种类。其数值必须与 StackPanel 中的下标一致。
+    ''' 次要页面种类。实例设置按标签的 Tag 路由，其余页面使用 StackPanel 的下标。
     ''' 该枚举在自定义事件中使用，是公开 API 的一部分。
     ''' </summary>
     Public Enum PageSubType
@@ -1244,6 +1289,9 @@ Public Class FormMain
         InstanceMod = 3
         InstanceModDisabled = 4
         InstanceExport = 5
+        InstanceResourcePack = 6
+        InstanceShader = 7
+        InstanceModpack = 8
     End Enum
     ''' <summary>
     ''' 获取次级页面的名称。若并非次级页面则返回空字符串，故可以以此判断是否为次级页面。
@@ -1258,6 +1306,8 @@ Public Class FormMain
                 Return "版本设置 - " & If(PageInstanceLeft.Instance Is Nothing, "未知版本", PageInstanceLeft.Instance.Name)
             Case PageType.ResourceDetail
                 Return CType(Stack.Additional(0), ResourceProject).TranslatedName
+            Case PageType.ModRelations
+                Return "Mod 关系"
             Case PageType.HelpDetail
                 Return CType(Stack.Additional(0), HelpEntry).Title
             Case Else
@@ -1317,6 +1367,8 @@ Public Class FormMain
 
         Public Page As PageType
         Public Additional As Object
+        '从实例管理进入下载时，只在本次列表及其详情中保留目标。
+        Friend DownloadTarget As PageResource.InstanceDownload
 
         Public Overrides Function Equals(other As Object) As Boolean
             If other Is Nothing Then Return False
@@ -1351,6 +1403,12 @@ Public Class FormMain
     Public PageLeft As MyPageLeft, PageRight As MyPageRight
 
     '引发实际页面切换的入口
+    Friend Sub ShowModificationProgress()
+        PageChange(PageType.TaskManager)
+        '返回时跳过仍被修改任务锁定的设置页。
+        PageStack.RemoveAll(Function(Item) Item.Page = PageType.InstanceSetup)
+    End Sub
+
     Private IsChangingPage As Boolean = False
     ''' <summary>
     ''' 切换页面，并引起对应选择 UI 的改变。
@@ -1379,7 +1437,9 @@ Public Class FormMain
             Select Case Stack.Page
                 Case PageType.InstanceSetup
                     If FrmInstanceLeft Is Nothing Then FrmInstanceLeft = New PageInstanceLeft
-                    CType(FrmInstanceLeft.PanItem.Children(SubType), MyListItem).SetChecked(True, True, Stack = PageCurrent)
+                    '保留原有导出页的公开编号，侧栏可调整显示顺序。
+                    FrmInstanceLeft.PanItem.Children.OfType(Of MyListItem)().First(Function(Item) CInt(Item.Tag) = CInt(SubType)).
+                        SetChecked(True, True, Stack = PageCurrent)
             End Select
             PageChangeActual(Stack, SubType)
         End If
@@ -1457,6 +1517,7 @@ Public Class FormMain
 #End Region
 
 #Region "实际更改页面框架 UI"
+            If PageCurrent.Page = PageType.Launch OrElse PageCurrent.Page = PageType.InstanceSelect Then PageInstanceLeft.CancelPendingOpen()
             PageLast = PageCurrent
             PageCurrent = Stack
             Select Case Stack.Page
@@ -1486,6 +1547,8 @@ Public Class FormMain
                 Case PageType.ResourceDetail '第三方资源详情
                     If FrmDownloadResourceDetail Is Nothing Then FrmDownloadResourceDetail = New PageDownloadResourceDetail
                     PageChangeAnim(New MyPageLeft, FrmDownloadResourceDetail)
+                Case PageType.ModRelations
+                    PageChangeAnim(New MyPageLeft, New PageModRelations())
                 Case PageType.HelpDetail '帮助详情
                     PageChangeAnim(New MyPageLeft, Stack.Additional(1))
             End Select

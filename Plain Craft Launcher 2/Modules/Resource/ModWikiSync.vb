@@ -11,10 +11,10 @@ Public Module ModWikiSync
 
     ''' <summary> 数据地址：gh-proxy 通道（由 GitHub Actions 定时抓取并发布到 wiki-data 分支）。 </summary>
     Private Const CdnUrl As String =
-        "https://gh-proxy.com/https://raw.githubusercontent.com/merlin-kitsune/pcl-reborn/wiki-data/wiki/modules.tsv"
+        "https://gh-proxy.com/https://raw.githubusercontent.com/merlin-kitsune/pcl-aurora/wiki-data/wiki/modules.tsv"
     ''' <summary> 数据地址：GitHub 原始链接，作为备用镜像。 </summary>
     Private Const RawUrl As String =
-        "https://raw.githubusercontent.com/merlin-kitsune/pcl-reborn/wiki-data/wiki/modules.tsv"
+        "https://raw.githubusercontent.com/merlin-kitsune/pcl-aurora/wiki-data/wiki/modules.tsv"
 
     ''' <summary> 本地缓存的模组中文名列表，与 Setup.ini 位于同一目录。 </summary>
     Public ReadOnly Property LocalPath As String = Paths.Base & "PCL\WikiModules.tsv"

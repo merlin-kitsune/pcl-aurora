@@ -88,7 +88,7 @@ Public Class ResourceProject
             If Not LoadedDatabase Then
                 LoadedDatabase = True
                 If Types.HasFlagF(ResourceTypes.Mod) OrElse Types.HasFlagF(ResourceTypes.DataPack) Then
-                    _WikiEntry = WikiEntry.All.Value.FirstOrDefault(Function(c) c.Slugs.GetOrDefault(Platform) = Slug)
+                    _WikiEntry = WikiEntry.FindBySlug(Platform, Slug)
                 End If
             End If
             Return _WikiEntry
@@ -120,7 +120,7 @@ Public Class ResourceProject
     ''' <summary>
     ''' 从工程 Json 中初始化实例。若出错会抛出异常。
     ''' </summary>
-    Public Sub New(Data As JObject)
+    Public Sub New(Data As JObject, Optional RegisterInCache As Boolean = True)
         If Data.ContainsKey("Tags") Then
 #Region "缓存 JSON"
             Platform = Data("Platform").ToObject(Of Integer)
@@ -154,7 +154,7 @@ Public Class ResourceProject
                 Website = Data("links")("websiteUrl").ToString.TrimEnd("/")
                 LastUpdate = Data("dateReleased") '#1194
                 DownloadCount = Data("downloadCount")
-                If Data("logo").Count > 0 Then
+                If TypeOf Data("logo") Is JObject Then
                     If Data("logo")("thumbnailUrl") Is Nothing OrElse Data("logo")("thumbnailUrl") = "" Then
                         LogoUrl = Data("logo")("url")
                     Else
@@ -383,7 +383,7 @@ Public Class ResourceProject
             Tags.Sort()
         End If
         '保存缓存
-        Cache(Id) = Me
+        If RegisterInCache Then Cache(Id) = Me
     End Sub
     ''' <summary>
     ''' 从工程 ID 联网获取对应工程的信息。
@@ -570,18 +570,34 @@ Public Class ResourceProject
         If String.IsNullOrEmpty(LogoUrl) Then
             Img.Source = PathImage & "Icons/NoIcon.png"
         Else
-            Img.Source = LogoUrl
             Img.FallbackSource = DlSourceModGet(LogoUrl)
+            Img.Source = LogoUrl
         End If
     End Sub
     Public Function GetControlTitle(HasModLoaderDescription As Boolean) As (Title As String, SubTitle As String)
+        Return ParseControlTitle(RawName, TranslatedName, HasModLoaderDescription)
+    End Function
+    ''' <summary>
+    ''' 获取可用于文件名的安全中文译名；若无有效中文译名则返回 Nothing。
+    ''' </summary>
+    Friend Function GetSafeChineseFileName(Optional ForMod As Boolean = False) As String
+        Dim Raw = If(RawName, "")
+        Dim Translated = If(TranslatedName, "")
+        If Translated = Raw OrElse Not Translated.RegexCheck("[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]") Then Return Nothing
+        Dim Name As String = Translated.BeforeFirst(" (").BeforeFirst(" - ").
+            Replace("\", "＼").Replace("/", "／").Replace("|", "｜").Replace(":", "：").Replace("<", "＜").Replace(">", "＞").Replace("*", "＊").Replace("?", "？").Replace("""", "").Replace("： ", "：").Trim()
+        If ForMod Then Name = Name.Replace("~", "-")
+        Return If(String.IsNullOrWhiteSpace(Name), Nothing, Name)
+    End Function
+    Public Shared Function ParseControlTitle(RawName As String, TranslatedName As String, HasModLoaderDescription As Boolean) As (Title As String, SubTitle As String)
         '检查下列代码时可以参考 #1567 的测试例
-        Dim Title As String = RawName
+        Dim Title As String = If(RawName, "")
+        Dim EffectiveTranslated As String = If(String.IsNullOrWhiteSpace(TranslatedName), Title, TranslatedName)
         Dim SubtitleList As List(Of String)
-        If TranslatedName = RawName OrElse Not TranslatedName.RegexCheck("[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]") Then
+        If EffectiveTranslated = Title OrElse Not EffectiveTranslated.RegexCheck("[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]") Then
             '没有中文翻译
             '将所有名称分段
-            Dim NameLists = TranslatedName.Split({" | ", " - ", "(", ")", "[", "]", "{", "}"}, True).
+            Dim NameLists = EffectiveTranslated.Split({" | ", " - ", "(", ")", "[", "]", "{", "}"}, True).
                 Select(Function(s) s.Trim(" /\".ToCharArray)).Where(Function(w) Not String.IsNullOrEmpty(w))
             If NameLists.IsSingle Then GoTo NoSubtitle
             '查找其中的缩写、Forge/Fabric 等版本标记
@@ -609,10 +625,10 @@ Public Class ResourceProject
             '有中文翻译
             '尝试将文本分为三段：Title (EnglishName) - Suffix
             '检查时注意 Carpet（它没有中文译名，但有 Suffix）和 “汤姆存储 - 星的奇妙优化 (Tom's balabala)”
-            Title = If(TranslatedName.Contains(" ("), TranslatedName.BeforeFirst(" ("), TranslatedName.BeforeLast(" - "))
+            Title = If(EffectiveTranslated.Contains(" ("), EffectiveTranslated.BeforeFirst(" ("), EffectiveTranslated.BeforeLast(" - "))
             Dim Suffix As String = ""
-            If TranslatedName.AfterLast(")").Contains(" - ") Then Suffix = TranslatedName.AfterLast(")").AfterLast(" - ")
-            Dim EnglishName As String = TranslatedName
+            If EffectiveTranslated.AfterLast(")").Contains(" - ") Then Suffix = EffectiveTranslated.AfterLast(")").AfterLast(" - ")
+            Dim EnglishName As String = EffectiveTranslated
             If Suffix <> "" Then EnglishName = EnglishName.Replace(" - " & Suffix, "")
             EnglishName = EnglishName.Replace(Title, "").Trim("("c, ")"c, " "c)
             '中段的额外信息截取

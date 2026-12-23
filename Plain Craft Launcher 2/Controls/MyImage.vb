@@ -98,11 +98,58 @@ Public Class MyImage
     End Property
     Private _ActualSource As String = Nothing
 
-    Private Sub Load() _
+    '安装流程可提前保存此路径，等文件下载完成后再检查，避免取到加载中的占位图。
+    Friend ReadOnly Property FileSource As String
+        Get
+            If EnableCache AndAlso Source IsNot Nothing AndAlso Source.StartsWithF("http") Then Return CachePath(Source)
+            Return ActualSource
+        End Get
+    End Property
+    Private Shared Function CachePath(Url As String) As String
+        Return $"{PathTemp}MyImage\{Url.GetStableHashCode()}.png"
+    End Function
+
+    '本地包只在可见时解码预览。远程图标及其镜像都不可用时使用该预览。
+    Private PackPreview As Lazy(Of ImageSource)
+    Friend Sub SetPackIcon(Url As String, Preview As Lazy(Of ImageSource))
+        If Not IsWebUrl(Url) Then Url = Nothing
+        If PackPreview Is Preview AndAlso _Source = Url AndAlso ActualSource IsNot Nothing Then Return
+        PackPreview = Preview
+        FallbackSource = If(Url Is Nothing, Nothing, DlSourceModGet(Url))
+        _Source = Url
+        Load()
+    End Sub
+    Private Shared Function IsWebUrl(Value As String) As Boolean
+        Dim Address As Uri = Nothing
+        Return Uri.TryCreate(Value, UriKind.Absolute, Address) AndAlso (Address.Scheme = Uri.UriSchemeHttps OrElse Address.Scheme = Uri.UriSchemeHttp)
+    End Function
+    Friend Sub ClearIcon()
+        PackPreview = Nothing
+        RequestId += 1
+        _Source = Nothing
+        ActualSource = Nothing
+    End Sub
+    Private Async Function LoadPreview(Request As Integer, Preview As Lazy(Of ImageSource)) As Task
+        ActualSource = LoadingSource
+        If Preview Is Nothing Then Return
+        Dim Local = Await Task.Run(Function() Preview.Value)
+        If Request <> RequestId OrElse Local Is Nothing Then Return
+        _ActualSource = "pack.png"
+        MyBase.Source = Local
+    End Function
+
+    Private RequestId As Integer
+    Private Async Sub Load() _
         Handles Me.Initialized '属性读取顺序修正：在完成 XAML 属性读取后再触发图片加载（#4868）
+        RequestId += 1
+        Dim Request = RequestId
         '空
         If Source Is Nothing Then
-            ActualSource = Nothing
+            If PackPreview Is Nothing Then
+                ActualSource = Nothing
+            Else
+                Await LoadPreview(Request, PackPreview)
+            End If
             Return
         End If
         '本地图片
@@ -110,47 +157,117 @@ Public Class MyImage
             ActualSource = Source
             Return
         End If
-        '从缓存加载网络图片
-        Dim EnableCache As Boolean = Me.EnableCache
-        Dim TempPath As String = $"{PathTemp}MyImage\{Source.GetStableHashCode()}.png{If(EnableCache, "", GetUuid())}" '不启用缓存时在末尾加上随机字符串，避免冲突
-        Dim TempFile = FileUtils.GetInfo(TempPath)
-        If EnableCache AndAlso TempFile.Exists Then
-            ActualSource = TempPath '显示缓存的图片
-            If (Date.Now - TempFile.LastWriteTime) < FileCacheExpiredTime Then Return '无需刷新缓存
-        Else
-            ActualSource = LoadingSource '显示加载中图片
-        End If
-        RunInNewThread(
-        Sub()
-            Dim IsLocalFallback As Boolean = Not String.IsNullOrEmpty(FallbackSource) AndAlso Not FallbackSource.StartsWithF("http")
+        '在 UI 上快照请求。磁盘重试和图片解码都不能占用 Dispatcher。
+        Dim Url = Source, Fallback = FallbackSource
+        Dim Cached = EnableCache, Expiry = FileCacheExpiredTime
+        Dim TempPath = CachePath(Url) & If(Cached, "", GetUuid())
+        ActualSource = LoadingSource
+        If Cached Then
             Try
-                '下载
-                NetDownloadByLoader(
-                    If(FallbackSource IsNot Nothing AndAlso FallbackSource.StartsWithF("http") AndAlso Source <> FallbackSource,
-                        {Source, FallbackSource}, {Source}),
-                    TempPath, SimulateBrowserHeaders:=True)
-                ActualSource = TempPath
-                If Not EnableCache Then FileUtils.Delete(TempPath)
-            Catch ex As Exception
-                Try
-                    If TempPath IsNot Nothing Then FileUtils.Delete(TempPath)
-                Catch
-                End Try
-                '加载本地备用图片
-                If IsLocalFallback Then
-                    Try
-                        ActualSource = FallbackSource
-                        Logger.Warn(ex, $"下载图片失败，使用本地备用图片（{Source}）")
-                        Return
-                    Catch exx As Exception
-                        Logger.Error(ex, $"下载图片失败（{Source}）", LogBehavior.Toast)
-                        Logger.Error(exx, $"加载备用图片失败（{FallbackSource}）", LogBehavior.Toast)
-                    End Try
-                Else
-                    Logger.Error(ex, $"下载图片失败（{Source}，备用：{FallbackSource}）", LogBehavior.Toast)
+                Dim Hit = Await Task.Run(
+                Function()
+                    Dim Info = FileUtils.GetInfo(TempPath)
+                    If Not Info.Exists Then Return (Bitmap:=DirectCast(Nothing, ImageSource), Fresh:=False)
+                    Return (Bitmap:=DecodeFile(TempPath), Fresh:=Date.Now - Info.LastWriteTime < Expiry)
+                End Function)
+                If Request <> RequestId Then Return
+                If Hit.Bitmap IsNot Nothing Then
+                    _ActualSource = TempPath
+                    MyBase.Source = Hit.Bitmap
+                    If Hit.Fresh Then Return
                 End If
+            Catch ex As Exception
+                If Request <> RequestId Then Return
+                Logger.Warn(ex, "读取缓存图片失败，将重新下载")
             End Try
-        End Sub, "MyImage PicLoader " & GetUuid() & "#", ThreadPriority.BelowNormal)
+        End If
+
+        Try
+            Dim Bitmap = Await DownloadImage(Url, Fallback, TempPath, Cached, PackPreview IsNot Nothing)
+            If Request <> RequestId Then Return
+            _ActualSource = TempPath
+            MyBase.Source = Bitmap
+        Catch ex As Exception
+            If Request <> RequestId Then Return
+            If PackPreview IsNot Nothing Then
+                Logger.Warn(ex, "下载资源图标失败，将使用本地预览", LogBehavior.None)
+            ElseIf Not String.IsNullOrEmpty(Fallback) AndAlso Not Fallback.StartsWithF("http") Then
+                ActualSource = Fallback
+                Logger.Warn(ex, $"下载图片失败，使用本地备用图片（{Url}）")
+            Else
+                Logger.Warn(ex, $"下载图片失败（{Url}，备用：{Fallback}）", LogBehavior.None)
+            End If
+            If PackPreview Is Nothing Then Return
+        End Try
+        If Request = RequestId AndAlso PackPreview IsNot Nothing AndAlso ActualSource = LoadingSource Then Await LoadPreview(Request, PackPreview)
     End Sub
+
+    '同一张图标滚出再滚回视口时，共用一个下载器和冻结后的图片。非缓存请求使用独立临时路径。
+    Private Shared ReadOnly Downloads As New ConcurrentDictionary(Of String, Task(Of ImageSource))
+    Private Shared Function DownloadImage(Url As String, Fallback As String, TempPath As String, Cached As Boolean, IsPack As Boolean) As Task(Of ImageSource)
+        Dim Pending As New TaskCompletionSource(Of ImageSource)(TaskCreationOptions.RunContinuationsAsynchronously)
+        Dim Current = Downloads.GetOrAdd(TempPath, Pending.Task)
+        If Current IsNot Pending.Task Then Return Current
+        Try
+            RunInNewThread(
+            Sub()
+                Try
+                    Dim Bitmap As ImageSource
+                    Dim HasMirror = IsWebUrl(Fallback) AndAlso Url <> Fallback
+                    If IsPack AndAlso HasMirror Then
+                        '源站返回成功也可能是错误页，能解码才算成功。
+                        Try
+                            NetDownloadByLoader(Url, TempPath, SimulateBrowserHeaders:=True)
+                            Bitmap = DecodeFile(TempPath)
+                        Catch ex As Exception
+                            Logger.Warn(ex, "读取资源图标失败，将尝试镜像", LogBehavior.None)
+                            FileUtils.Delete(TempPath)
+                            NetDownloadByLoader(Fallback, TempPath, SimulateBrowserHeaders:=True)
+                            Bitmap = DecodeFile(TempPath)
+                        End Try
+                    Else
+                        NetDownloadByLoader(If(HasMirror, {Url, Fallback}, {Url}), TempPath, SimulateBrowserHeaders:=True)
+                        Bitmap = DecodeFile(TempPath)
+                    End If
+                    If Not Cached Then FileUtils.Delete(TempPath)
+                    Pending.TrySetResult(Bitmap)
+                Catch ex As Exception
+                    Try
+                        FileUtils.Delete(TempPath)
+                    Catch
+                    End Try
+                    Pending.TrySetException(ex)
+                Finally
+                    Downloads.TryRemove(TempPath, Nothing)
+                End Try
+            End Sub, "MyImage PicLoader " & GetUuid() & "#", ThreadPriority.BelowNormal)
+        Catch ex As Exception
+            Downloads.TryRemove(TempPath, Nothing)
+            Pending.TrySetException(ex)
+        End Try
+        Return Current
+    End Function
+
+    '没有整合包在线来源时，只使用已经落盘的项目图片。
+    Friend Shared Function CachedIcon(Url As String) As ImageSource
+        If Not IsWebUrl(Url) Then Return Nothing
+        Try
+            Dim Local = CachePath(Url)
+            If File.Exists(Local) Then Return DecodeFile(Local)
+        Catch ex As Exception
+            Logger.Warn(ex, "读取本地项目图标失败", LogBehavior.None)
+        End Try
+        Return Nothing
+    End Function
+
+    Private Shared Function DecodeFile(Path As String) As ImageSource
+        Using UiDiagnostics.Track("读取网络图片缓存")
+            Dim Bitmap As New MyBitmap(Path)
+            Using Bitmap.Pic
+                'MyBitmap 转换时复制像素并 Freeze，可安全地跨线程交给 WPF。
+                Return CType(Bitmap, ImageSource)
+            End Using
+        End Using
+    End Function
 
 End Class

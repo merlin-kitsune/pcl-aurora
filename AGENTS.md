@@ -1,6 +1,6 @@
-# AGENTS.md — PCL Reborn 项目代理守则
+# AGENTS.md — PCL Aurora 项目代理守则
 
-> 作用域：本仓库 `F:\MCProject\PCL`（PCL Reborn）。用户全局规则见 `~/.dsh/AGENTS.md`，冲突时以本文件为准。
+> 作用域：本仓库 `F:\MCProject\PCL`（PCL Aurora）。用户全局规则见 `~/.dsh/AGENTS.md`，冲突时以本文件为准。
 
 ## 项目速览
 

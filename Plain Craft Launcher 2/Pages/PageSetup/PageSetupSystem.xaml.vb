@@ -1,3 +1,5 @@
+Imports PCL.Mcp
+
 Public Class PageSetupSystem
 
 
@@ -5,6 +7,7 @@ Public Class PageSetupSystem
 
         '重复加载部分
         PanBack.ScrollToHome()
+        RefreshMcp()
 
         '非重复加载部分
         Static IsLoaded As Boolean = False
@@ -19,9 +22,11 @@ Public Class PageSetupSystem
     End Sub
     Public Sub Reload()
         SettingService.RefreshSettings(Me)
+        RefreshMcp()
     End Sub
     Public Sub Reset()
         Try
+            ModMcp.Disable()
             SettingService.ResetSettings(Me)
             Logger.Info("已初始化启动器页设置")
             Hint("已初始化启动器页设置！", HintType.Green, False)
@@ -29,6 +34,97 @@ Public Class PageSetupSystem
             Logger.Error(ex, "初始化启动器页设置失败", LogBehavior.Alert)
         End Try
         Reload()
+    End Sub
+
+    'MCP 授权独立于可导入、导出的普通设置。程序刷新控件时不触发授权。
+    Private Sub RefreshMcp()
+        Dim Running = ModMcp.Server.Running
+        CheckMcp.Checked = ModMcp.Server.Enabled
+        LabMcpStatus.Text = ModMcp.Server.Status
+        LabMcpAddress.Text = McpServer.Address
+        CheckMcpActions.IsEnabled = Running
+        CheckMcpActions.Checked = Running AndAlso ModMcp.Interactive
+        BtnMcpJson.IsEnabled = Running
+        BtnMcpKey.IsEnabled = Running
+    End Sub
+
+    Private Sub McpChange(Sender As Object, User As Boolean) Handles CheckMcp.Change, CheckMcpActions.Change
+        If Not User Then Return
+        If Sender Is CheckMcpActions Then
+            ModMcp.Interactive = ModMcp.Server.Running AndAlso CheckMcpActions.Checked
+        ElseIf CheckMcp.Checked Then
+            ModMcp.Server.Enable()
+            If Not ModMcp.Server.Running Then Hint(ModMcp.Server.Status, HintType.Red)
+        Else
+            ModMcp.Disable()
+            If ModMcp.Server.Enabled Then Hint(ModMcp.Server.Status, HintType.Red)
+        End If
+        RefreshMcp()
+    End Sub
+
+    Private Declare Function OleFlushClipboard Lib "ole32.dll" () As Integer
+
+    Private Sub McpCopy(Sender As Object, e As EventArgs) Handles BtnMcpAddress.Click, BtnMcpJson.Click, BtnMcpKey.Click, BtnMcpPrompt.Click
+        Try
+            Dim Value As String, Message As String
+            If Sender Is BtnMcpPrompt Then
+                Value = McpServer.ConfigPrompt
+                Message = "已复制配置提示词，不包含密钥。"
+            ElseIf Sender Is BtnMcpAddress Then
+                Value = McpServer.Address
+                Message = "已复制 MCP 访问地址！"
+            Else
+                Value = If(Sender Is BtnMcpKey, ModMcp.Server.Key, ModMcp.Server.ConfigJson)
+                Message = If(Sender Is BtnMcpKey, "已复制密钥", "已复制含密钥的配置 JSON") & "，请勿分享。"
+            End If
+            '不使用会记录文本的剪贴板辅助方法。
+            Dim Data As New System.Windows.DataObject()
+            Data.SetText(Value)
+            If Sender Is BtnMcpKey OrElse Sender Is BtnMcpJson Then
+                Data.SetData("ExcludeClipboardContentFromMonitorProcessing", New MemoryStream(BitConverter.GetBytes(1)))
+                Data.SetData("CanIncludeInClipboardHistory", New MemoryStream(BitConverter.GetBytes(0)))
+                Data.SetData("CanUploadToCloudClipboard", New MemoryStream(BitConverter.GetBytes(0)))
+            End If
+            SetMcpClipboard(Data)
+            Hint(Message, HintType.Green, False)
+        Catch ex As Exception
+            Logger.Warn($"MCP 复制失败：{ex.GetType().Name} (0x{ex.HResult:X8})", LogBehavior.None)
+            Hint("复制失败，请检查服务状态和剪贴板。", HintType.Red)
+            RefreshMcp()
+        End Try
+    End Sub
+
+    '避免 WPF SetDataObject(Data, True) 在 OleFlushClipboard 被占用时同步阻塞 UI 线程约 1 秒并误报失败。
+    Private Sub SetMcpClipboard(Data As System.Windows.DataObject)
+        Dim LastError As Exception = Nothing
+        For Attempt = 1 To 5
+            Try
+                System.Windows.Clipboard.SetDataObject(Data, False)
+                LastError = Nothing
+                Exit For
+            Catch ex As Exception
+                LastError = ex
+                If Attempt < 5 Then Thread.Sleep(25)
+            End Try
+        Next
+        If LastError IsNot Nothing Then Throw LastError
+        Try
+            If OleFlushClipboard() <> 0 Then
+                Logger.Warn("MCP 剪贴板持久化暂未完成，将在稍后重试（不影响当前程序内粘贴）。", LogBehavior.None)
+                RunInNewThread(
+                Sub()
+                    Thread.Sleep(150)
+                    RunInUi(Sub()
+                                Try
+                                    OleFlushClipboard()
+                                Catch
+                                End Try
+                            End Sub)
+                End Sub, "MCP Clipboard Flush Retry", ThreadPriority.BelowNormal)
+            End If
+        Catch ex As Exception
+            Logger.Warn($"MCP 剪贴板持久化异常：{ex.GetType().Name} (0x{ex.HResult:X8})", LogBehavior.None)
+        End Try
     End Sub
 
     '滑动条

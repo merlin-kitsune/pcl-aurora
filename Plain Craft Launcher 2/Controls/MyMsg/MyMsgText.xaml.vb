@@ -1,6 +1,12 @@
 Public Class MyMsgText
 
+    Friend ReadOnly Property AllowEnter As Boolean
+        Get
+            Return MyConverter.AllowEnter
+        End Get
+    End Property
     Private ReadOnly MyConverter As MyMsgBoxConverter
+    Private CancelRegistration As CancellationTokenRegistration
     Private ReadOnly Uuid As Integer = GetUuid()
 
     Public Sub New(Converter As MyMsgBoxConverter)
@@ -11,6 +17,9 @@ Public Class MyMsgText
             Btn2.Name = Btn2.Name & GetUuid()
             Btn3.Name = Btn3.Name & GetUuid()
             MyConverter = Converter
+            If Converter.Cancellation.CanBeCanceled Then
+                CancelRegistration = Converter.Cancellation.Register(Sub() Dispatcher.BeginInvoke(New Action(AddressOf Btn2_Click)))
+            End If
             LabTitle.Text = Converter.Title
             LabCaption.Text = Converter.Text
             Btn1.Text = Converter.Button1
@@ -51,6 +60,7 @@ Public Class MyMsgText
         End Try
     End Sub
     Private Sub Close()
+        CancelRegistration.Dispose()
         '结束线程阻塞
         If MyConverter.ForceWait OrElse Not MyConverter.Button2 = "" Then MyConverter.WaitFrame.Continue = False
         Interop.ComponentDispatcher.PopModal()

@@ -104,6 +104,34 @@
                     <local:MyCheckBox Text="自动设置为中文" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="5" x:Name="CheckHelpChinese" local:SettingService.Key="ToolHelpChinese" />
                 </Grid>
             </local:MyCard>
+            <local:MyCard x:Name="CardMcp" Margin="0,0,0,15" Title="MCP 服务（预览）">
+                <StackPanel Margin="25,40,25,17">
+                    <DockPanel LastChildFill="True">
+                        <local:MyCheckBox x:Name="CheckMcp" Text="开启 MCP 服务" Height="22" Margin="0,0,18,0" />
+                        <TextBlock x:Name="LabMcpStatus" VerticalAlignment="Center" Foreground="{StaticResource ColorBrushGray3}"
+                                   TextWrapping="Wrap" Text="未开启" />
+                    </DockPanel>
+                    <TextBlock Margin="0,6,0,10" TextWrapping="Wrap" Foreground="{StaticResource ColorBrushGray3}"
+                               Text="允许本机 Agent 查询可见实例、资源、整合包和任务。关闭服务会撤销密钥。" />
+                    <local:MyCheckBox x:Name="CheckMcpActions" Text="允许 Agent 请求操作（仅本次运行，每次需确认）" Height="22" HorizontalAlignment="Left"
+                                      ToolTip="允许请求切换实例、打开页面、下载或安装资源、新建或修改实例、更新和恢复内容、导出或测试整合包。每次操作均需在 PCL 内确认。" />
+                    <WrapPanel Margin="0,12,0,0">
+                        <TextBlock Text="访问地址" Margin="0,0,20,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="LabMcpAddress" VerticalAlignment="Center" Margin="0,0,15,0" />
+                        <local:MyButton x:Name="BtnMcpAddress" Text="复制地址" Height="26" Padding="12,0" />
+                    </WrapPanel>
+                    <WrapPanel Margin="0,4,0,0">
+                        <local:MyButton x:Name="BtnMcpJson" Text="复制配置 JSON" Height="28" Padding="14,0" Margin="0,8,12,0"
+                                        ToolTip="适用于接受 mcpServers 和 HTTP 请求头的客户端。配置包含访问密钥，请仅在本机保存。" />
+                        <local:MyButton x:Name="BtnMcpPrompt" Text="复制配置提示词" Height="28" Padding="14,0" Margin="0,8,12,0"
+                                        ToolTip="粘贴给 Agent，按当前客户端的配置格式接入服务。提示词不包含密钥。" />
+                        <local:MyButton x:Name="BtnMcpKey" Text="复制密钥" Height="28" Padding="14,0" Margin="0,8,0,0"
+                                        ToolTip="复制 Bearer 令牌，用于在客户端本地配置身份验证。" />
+                    </WrapPanel>
+                    <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{StaticResource ColorBrushGray3}"
+                               Text="配置 JSON 含密钥，请勿发到聊天中。需要 Agent 协助配置时，请复制提示词。" />
+                </StackPanel>
+            </local:MyCard>
             <local:MyCard Margin="0,0,0,15" Title="启动器">
                 <Grid Margin="25,40,25,20">
                     <Grid.ColumnDefinitions>
@@ -117,7 +145,6 @@
                         <RowDefinition Height="9" />
                         <RowDefinition Height="28" />
                         <RowDefinition Height="5" />
-                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Text="启动器更新" Margin="0,0,25,0" />
@@ -140,10 +167,7 @@
                             <local:ValidateFolderPath UseMinecraftCharCheck="False" />
                         </local:MyTextBox.ValidateRules>
                     </local:MyTextBox>
-                    <local:MyCheckBox Margin="0,5,0,4" Text="匿名数据收集" Grid.Row="6" Height="22" Grid.ColumnSpan="2"
-                        x:Name="CheckSystemTelemetry" local:SettingService.Key="SystemSystemTelemetry" 
-                        ToolTip="当下载失败、PCL 出错、游戏崩溃等事件时，PCL 会匿名上报情况，以通知龙猫 “哦吼，出错了”，让龙猫能更好地修 Bug……&#xa;你可以关闭上报，不过龙猫就不知道你遇到了什么 Bug 了……&#13;PCL 不会上传或收集任何个人信息，包括上报的东西里面也没有！&#xa;详情：https://github.com/merlin-kitsune/pcl-reborn/issues" />
-                    <Grid Height="35" Grid.Row="7" Grid.ColumnSpan="5" Margin="0,12,0,0">
+                    <Grid Height="35" Grid.Row="6" Grid.ColumnSpan="5" Margin="0,12,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
                             <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />

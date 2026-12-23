@@ -1730,7 +1730,7 @@ Retry:
     ''' <summary>
     ''' 获取合并安装加载器列表。
     ''' </summary>
-    Public Function McInstallLoadersGet(Request As McInstallRequest) As List(Of LoaderBase)
+    Public Function McInstallLoadersGet(Request As McInstallRequest, Optional CreatedSharedManagedFiles As ConcurrentBag(Of (Path As String, Sha1 As String)) = Nothing) As List(Of LoaderBase)
         '获取缓存目录（安装 Mod 加载器的文件夹不能包含空格）
         Dim TempMcFolder As String = RequestTaskTempFolder(Request.Components.OptiFineEntry IsNot Nothing OrElse
             Request.Components.ModLoaderVersions.ContainsKey(ModLoaders.Forge) OrElse Request.Components.ModLoaderVersions.ContainsKey(ModLoaders.NeoForge))
@@ -1846,7 +1846,29 @@ Retry:
             TargetFolder = If(Request.IsIntermediateOutput, VersionFolder, New McInstance(VersionFolder).PathIndie) '版本隔离信息在此时被决定
             Dim ModsFolder = TargetFolder & "mods\"
             If DirectoryUtils.Exists(ModsTempFolder) Then
-                DirectoryUtils.Copy(ModsTempFolder, ModsFolder)
+                Dim NewSharedTargets As New List(Of String)
+                If CreatedSharedManagedFiles IsNot Nothing AndAlso Not Request.IsIntermediateOutput AndAlso Not PathUtils.IsSame(TargetFolder, VersionFolder) Then
+                    For Each Entry In ManagedFileSources
+                        Dim RelativePath = Entry.Value.Substring(ModsTempFolder.Length)
+                        Dim FullPath = PathUtils.ForCompare(Path.Combine(TargetFolder, "mods", RelativePath))
+                        If Not FileUtils.Exists(FullPath) Then NewSharedTargets.Add(FullPath)
+                    Next
+                End If
+                Try
+                    DirectoryUtils.Copy(ModsTempFolder, ModsFolder)
+                Finally
+                    If CreatedSharedManagedFiles IsNot Nothing AndAlso NewSharedTargets.Any() Then
+                        For Each FullPath In NewSharedTargets
+                            Try
+                                If FileUtils.Exists(FullPath) Then
+                                    CreatedSharedManagedFiles.Add((FullPath, CryptographyUtils.ComputeFileHash(FullPath, CryptographyUtils.HashMethod.Sha1)))
+                                End If
+                            Catch ex As Exception
+                                Logger.Warn(ex, $"记录非隔离安装新建托管文件失败：{FullPath}", LogBehavior.None)
+                            End Try
+                        Next
+                    End If
+                End Try
             ElseIf Modable Then
                 DirectoryUtils.Create(ModsFolder)
                 Logger.Info($"自动创建 Mod 文件夹：{ModsFolder}")
@@ -1855,12 +1877,7 @@ Retry:
             DirectoryUtils.Create(ResourcepacksFolder)
             Logger.Info($"自动创建资源包文件夹：{ResourcepacksFolder}")
         End Sub) With {.ProgressWeight = 2, .Block = True})
-        '补全文件
-        Dim LoadersLib As New List(Of LoaderBase)
-        LoadersLib.Add(New LoaderTask(Of String, List(Of NetFile))("分析游戏支持库文件（副加载器）", Sub(Task) Task.Output = McLibNetFilesFromInstance(New McInstance(VersionFolder))) With {.ProgressWeight = 1, .Show = False})
-        LoadersLib.Add(New LoaderDownload("下载游戏支持库文件（副加载器）", New List(Of NetFile)) With {.ProgressWeight = 7, .Show = False})
-        LoaderList.Add(New LoaderCombo(Of String)("下载游戏支持库文件", LoadersLib) With {.ProgressWeight = 8})
-        '记录安装清单
+        '记录安装清单（提前到补全文件之前，避免补全期间触发 Load 丢失或中断时缺少清单）
         LoaderList.Add(New LoaderTask(Of Integer, Integer)("记录安装清单",
         Sub()
             Dim ManagedFiles As New List(Of McInstallManifest.ManagedFile)
@@ -1886,6 +1903,11 @@ Retry:
             Configs.McInstallManifest.Set(New McInstallManifest(Versions.McInstallManifestVersion, Target, Date.UtcNow, ManagedFiles), InstanceConfig)
             InstanceConfig.Save()
         End Sub) With {.Show = False})
+        '补全文件
+        Dim LoadersLib As New List(Of LoaderBase)
+        LoadersLib.Add(New LoaderTask(Of String, List(Of NetFile))("分析游戏支持库文件（副加载器）", Sub(Task) Task.Output = McLibNetFilesFromInstance(New McInstance(VersionFolder))) With {.ProgressWeight = 1, .Show = False})
+        LoadersLib.Add(New LoaderDownload("下载游戏支持库文件（副加载器）", New List(Of NetFile)) With {.ProgressWeight = 7, .Show = False})
+        LoaderList.Add(New LoaderCombo(Of String)("下载游戏支持库文件", LoadersLib) With {.ProgressWeight = 8})
         '删除忽略标识
         If Not Request.IsIntermediateOutput Then
             LoaderList.Add(New LoaderTask(Of Integer, Integer)("删除忽略标识", Sub() FileUtils.Delete(VersionFolder & ".pclignore")) With {.Show = False})
@@ -1942,18 +1964,68 @@ Retry:
         FileUtils.Write(Path.Combine(VersionFolder, VersionName & ".json"), MergedJson.ToString())
         Logger.Info($"版本合并 {VersionName} 完成")
     End Sub
-    ''' <summary>
-    ''' 进行合并安装。返回是否已经开始安装。
-    ''' </summary>
-    Public Function McInstallStart(Request As McInstallRequest) As Boolean
+    'UI 和 MCP 可能同时提交同一目标，排他范围包括失败后的异步目录清理。
+    Friend Sub StartInstanceInstall(Loader As LoaderCombo(Of String), Folder As String, Optional BeforeStart As Action = Nothing,
+                                     Optional OnSettled As Action = Nothing)
+        Dim Release = ModpackManager.ReserveInstallation(Folder)
+        If Release Is Nothing Then
+            Hint("此目录已有安装或下载任务，请等待任务结束。", HintType.Red)
+            Throw New OperationCanceledException()
+        End If
+        Dim Complete As Action = Sub()
+                                     Release()
+                                     OnSettled?.Invoke()
+                                 End Sub
         Try
-            Dim Loader As New LoaderCombo(Of String)(Request.NewInstanceName & " 安装", McInstallLoadersGet(Request)) With {.OnStateChanged = AddressOf McInstallState}
-            '启动
-            Loader.Start(Request.InstanceFolder)
+            AddHandler Loader.OnStateChangedUi, Sub(Job, State, Previous)
+                If State = LoadState.Finished OrElse State = LoadState.Failed OrElse State = LoadState.Canceled Then FinishInstall(Job, Complete)
+            End Sub
+            If Directory.Exists(Folder) OrElse File.Exists(Folder) Then
+                Hint("同名实例已存在，请重新选择安装目标。", HintType.Red)
+                Throw New OperationCanceledException("实例目录已存在。")
+            End If
+            BeforeStart?.Invoke()
+            Loader.Start(Folder)
+        Catch
+            Complete()
+            Throw
+        End Try
+    End Sub
+
+    '进行合并安装。返回是否已经开始安装。
+    Public Function McInstallStart(Request As McInstallRequest, Optional ByRef TaskId As Integer = 0, Optional BeforeStart As Action = Nothing,
+                                   Optional OnSettled As Action = Nothing) As Boolean
+        Try
+            Dim CreatedSharedManagedFiles As New ConcurrentBag(Of (Path As String, Sha1 As String))
+            Dim Loader As New LoaderCombo(Of String)(Request.NewInstanceName & " 安装", McInstallLoadersGet(Request, CreatedSharedManagedFiles))
+            AddHandler Loader.OnStateChangedUi, Sub(Job, State, Previous)
+                If (State = LoadState.Failed OrElse State = LoadState.Canceled) AndAlso Not CreatedSharedManagedFiles.IsEmpty Then
+                    Dim Snapshot = CreatedSharedManagedFiles.ToArray()
+                    RunInThread(
+                    Sub()
+                        Thread.Sleep(1000)
+                        For Each Item In Snapshot
+                            Try
+                                If FileUtils.Exists(Item.Path) AndAlso
+                                   String.Equals(CryptographyUtils.ComputeFileHash(Item.Path, CryptographyUtils.HashMethod.Sha1), Item.Sha1, StringComparison.OrdinalIgnoreCase) Then
+                                    Logger.Warn($"安装失败或取消，清理本次新建的共享托管文件：{Item.Path}")
+                                    FileUtils.Delete(Item.Path)
+                                End If
+                            Catch ex As Exception
+                                Logger.Warn(ex, $"清理共享托管文件失败：{Item.Path}", LogBehavior.None)
+                            End Try
+                        Next
+                    End Sub)
+                End If
+            End Sub
+            StartInstanceInstall(Loader, Request.InstanceFolder, BeforeStart, OnSettled)
+            TaskId = Loader.Uuid
             LoaderTaskbarAdd(Loader)
             FrmMain.BtnExtraDownload.ShowRefresh()
             FrmMain.BtnExtraDownload.Ribble()
             Return True
+        Catch ex As OperationCanceledException
+            Return False
         Catch ex As Exception
             Logger.Error(ex, "开始合并安装失败")
             Return False
@@ -2041,7 +2113,7 @@ Retry:
             End Sub}
             Dim Worker As New RedoableWorker(Sub() Loader.WaitForExit(Instance.PathVersion))
             '启动
-            If McInstanceLock.TryAcquire(Worker, Instance.PathVersion) Then
+            If Not ModpackManager.BlocksWrite(Instance.PathVersion) AndAlso McInstanceLock.TryAcquire(Worker, Instance.PathVersion) Then
                 AddHandler Worker.Stopped, Sub() RunInUi(Sub() LoaderFolderRun(McInstanceListLoader, McFolderSelected, LoaderFolderRunType.ForceRun, MaxDepth:=1, ExtraPath:="versions\"))
                 Worker.Start()
                 '加锁后刷新版本列表，隐藏正在修改的实例。
@@ -2128,6 +2200,10 @@ Retry:
     ''' 安装加载器状态改变后进行提示和重载文件夹列表的方法。
     ''' </summary>
     Public Sub McInstallState(Loader As LoaderBase)
+        FinishInstall(Loader, Nothing)
+    End Sub
+
+    Private Sub FinishInstall(Loader As LoaderBase, Release As Action)
         Select Case Loader.State
             Case LoadState.Finished
                 WriteIni(McFolderSelected & "PCL.ini", "InstanceCache", "") '清空缓存（合并安装会先生成文件夹，这会在刷新时误判为可以使用缓存）
@@ -2140,11 +2216,14 @@ Retry:
             Case LoadState.Loading
                 Return '不重新加载版本列表
         End Select
-        McInstallFailedClearFolder(Loader)
+        McInstallFailedClearFolder(Loader, Release)
         LoaderFolderRun(McInstanceListLoader, McFolderSelected, LoaderFolderRunType.ForceRun, MaxDepth:=1, ExtraPath:="versions\")
     End Sub
-    Public Sub McInstallFailedClearFolder(Loader)
-        If Loader.State <> LoadState.Failed AndAlso Loader.State <> LoadState.Canceled Then Return
+    Public Sub McInstallFailedClearFolder(Loader As Object, Optional Release As Action = Nothing)
+        If Loader.State <> LoadState.Failed AndAlso Loader.State <> LoadState.Canceled Then
+            Release?.Invoke()
+            Return
+        End If
         RunInThread(
         Sub()
             Try
@@ -2158,6 +2237,8 @@ Retry:
                 End If
             Catch ex As Exception
                 Logger.Warn(ex, "下载失败或取消后清理版本文件夹失败")
+            Finally
+                Release?.Invoke()
             End Try
         End Sub)
     End Sub

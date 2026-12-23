@@ -19,7 +19,7 @@ Public Class LocalResourceFile
     ''' <summary>
     ''' 该文件是否没有被禁用。
     ''' </summary>
-    Public ReadOnly Property IsEnabled As Boolean
+    Public Overridable ReadOnly Property IsEnabled As Boolean
         Get
             Return {".jar", ".zip", ".litemod"}.Contains(File.Extension.Lower)
         End Get
@@ -27,7 +27,7 @@ Public Class LocalResourceFile
     ''' <summary>
     ''' 假若该资源未被禁用时，文件的文件名。包含 .jar/.litemod 等后缀。
     ''' </summary>
-    Public ReadOnly Property EnabledName As String
+    Public Overridable ReadOnly Property EnabledName As String
         Get
             Return File.Name.Replace(".disabled", "").Replace(".old", "")
         End Get
@@ -165,9 +165,9 @@ Public Class LocalResourceFile
     ''' <summary>
     ''' 从 JSON 中读取网络信息。
     ''' </summary>
-    Public Sub FromJson(Json As JObject)
+    Public Sub FromJson(Json As JObject, Optional RegisterInCache As Boolean = True)
         OnlineDataLoaded = Json("OnlineDataLoaded")
-        If Json.ContainsKey("Project") Then Project = New ResourceProject(Json("Project"))
+        If Json.ContainsKey("Project") Then Project = New ResourceProject(Json("Project"), RegisterInCache)
         If Json.ContainsKey("ChangelogUrls") Then ChangelogUrls = Json("ChangelogUrls").ToObject(Of List(Of String))
         If Json.ContainsKey("Version") Then ProjectVersion = ResourceVersion.FromCacheJson(Json("Version"))
         If Json.ContainsKey("UpdateFile") Then UpdateFile = ResourceVersion.FromCacheJson(Json("UpdateFile"))
@@ -176,9 +176,9 @@ Public Class LocalResourceFile
     ''' <summary>
     ''' 该文件是否可以更新。
     ''' </summary>
-    Public ReadOnly Property HasUpdate As Boolean
+    Public Overridable ReadOnly Property HasUpdate As Boolean
         Get
-            Return Not Settings.Get(Of Boolean)("UiHiddenFunctionModUpdate") AndAlso Not Settings.Get(Of Boolean)("VersionAdvanceDisableModUpdate", Instance:=PageInstanceLeft.Instance) AndAlso UpdateFile IsNot Nothing
+            Return UpdateFile IsNot Nothing AndAlso Not Settings.Get(Of Boolean)("UiHiddenFunctionModUpdate") AndAlso Not Settings.Get(Of Boolean)("VersionAdvanceDisableModUpdate", Instance:=PageInstanceLeft.Instance)
         End Get
     End Property
 
@@ -187,54 +187,25 @@ Public Class LocalResourceFile
     ''' </summary>
     Public ReadOnly Property CurseForgeHash As UInteger
         Get
-            If _CurseForgeHash Is Nothing Then
-                '读取缓存
-                Dim CacheKey As String = $"{EnabledFullName}-{File.LastWriteTime.ToLongTimeString}-{File.Length}-C".GetStableHashCode()
-                Dim Cached As String = ReadIni(PathTemp & "Cache\ModHash.ini", CacheKey)
-                If Cached <> "" AndAlso Cached.RegexCheck("^\d+$") Then '#5062
-                    _CurseForgeHash = Cached
-                    Return _CurseForgeHash
-                End If
-                '读取文件
-                Dim data As New List(Of Byte)
-                For Each b As Byte In FileUtils.ReadAsBytes(File.FullName)
-                    If b = 9 OrElse b = 10 OrElse b = 13 OrElse b = 32 Then Continue For
-                    data.Add(b)
-                Next
-                '计算 MurmurHash2
-                Dim length As Integer = data.Count
-                Dim h As UInteger = 1 Xor length '1 是种子
-                Dim i As Integer
-                For i = 0 To length - 4 Step 4
-                    Dim k As UInteger = data(i) Or CUInt(data(i + 1)) << 8 Or CUInt(data(i + 2)) << 16 Or CUInt(data(i + 3)) << 24
-                    k = (k * &H5BD1E995L) And &HFFFFFFFFL
-                    k = k Xor (k >> 24)
-                    k = (k * &H5BD1E995L) And &HFFFFFFFFL
-                    h = (h * &H5BD1E995L) And &HFFFFFFFFL
-                    h = h Xor k
-                Next
-                Select Case length - i
-                    Case 3
-                        h = h Xor (data(i) Or CUInt(data(i + 1)) << 8)
-                        h = h Xor (CUInt(data(i + 2)) << 16)
-                        h = (h * &H5BD1E995L) And &HFFFFFFFFL
-                    Case 2
-                        h = h Xor (data(i) Or CUInt(data(i + 1)) << 8)
-                        h = (h * &H5BD1E995L) And &HFFFFFFFFL
-                    Case 1
-                        h = h Xor data(i)
-                        h = (h * &H5BD1E995L) And &HFFFFFFFFL
-                End Select
-                h = h Xor (h >> 13)
-                h = (h * &H5BD1E995L) And &HFFFFFFFFL
-                h = h Xor (h >> 15)
-                _CurseForgeHash = h
-                '写入缓存
-                WriteIni(PathTemp & "Cache\ModHash.ini", CacheKey, h.ToString)
-            End If
-            Return _CurseForgeHash
+            Return GetCurseForgeHash(Nothing)
         End Get
     End Property
+    Friend Function GetCurseForgeHash(Changes As Dictionary(Of String, String)) As UInteger
+        If _CurseForgeHash Is Nothing Then
+            '读取缓存
+            Dim CacheKey As String = $"{EnabledFullName}-{File.LastWriteTime.ToLongTimeString}-{File.Length}-C".GetStableHashCode()
+            Dim Cached As String = ReadIni(PathTemp & "Cache\ModHash.ini", CacheKey)
+            If Cached <> "" AndAlso Cached.RegexCheck("^\d+$") Then '#5062
+                _CurseForgeHash = Cached
+                Return _CurseForgeHash
+            End If
+            Dim h = New ResourceFingerprint(File.FullName, CancellationToken.None, includeSha1:=False).CurseForge
+            _CurseForgeHash = h
+            '写入缓存
+            SaveHash(Changes, CacheKey, h.ToString)
+        End If
+        Return _CurseForgeHash
+    End Function
     Private _CurseForgeHash As UInteger?
 
     ''' <summary>
@@ -242,23 +213,46 @@ Public Class LocalResourceFile
     ''' </summary>
     Public ReadOnly Property ModrinthHash As String
         Get
-            If _ModrinthHash Is Nothing Then
-                '读取缓存
-                Dim CacheKey As String = $"{EnabledFullName}-{File.LastWriteTime.ToLongTimeString}-{File.Length}-M".GetStableHashCode()
-                Dim Cached As String = ReadIni(PathTemp & "Cache\ModHash.ini", CacheKey)
-                If Cached <> "" Then
-                    _ModrinthHash = Cached
-                    Return _ModrinthHash
-                End If
-                '计算 SHA1
-                _ModrinthHash = CryptographyUtils.ComputeFileHash(File.FullName, CryptographyUtils.HashMethod.Sha1)
-                '写入缓存
-                WriteIni(PathTemp & "Cache\ModHash.ini", CacheKey, _ModrinthHash)
-            End If
-            Return _ModrinthHash
+            Return GetModrinthHash(Nothing)
         End Get
     End Property
+    Friend Function GetModrinthHash(Changes As Dictionary(Of String, String)) As String
+        If _ModrinthHash Is Nothing Then
+            '读取缓存
+            Dim CacheKey As String = $"{EnabledFullName}-{File.LastWriteTime.ToLongTimeString}-{File.Length}-M".GetStableHashCode()
+            Dim Cached As String = ReadIni(PathTemp & "Cache\ModHash.ini", CacheKey)
+            If Cached <> "" Then
+                _ModrinthHash = Cached
+                Return _ModrinthHash
+            End If
+            '计算 SHA1
+            _ModrinthHash = CryptographyUtils.ComputeFileHash(File.FullName, CryptographyUtils.HashMethod.Sha1)
+            '写入缓存
+            SaveHash(Changes, CacheKey, _ModrinthHash)
+        End If
+        Return _ModrinthHash
+    End Function
     Private _ModrinthHash As String
+
+    Private Shared ReadOnly HashWriteLock As New Object
+    Private Shared Sub SaveHash(Changes As Dictionary(Of String, String), Key As String, Value As String)
+        If Changes Is Nothing Then
+            SyncLock HashWriteLock
+                WriteIni(PathTemp & "Cache\ModHash.ini", Key, Value)
+            End SyncLock
+        Else
+            Changes(Key) = Value
+            If Changes.Count >= 128 Then FlushHashes(Changes)
+        End If
+    End Sub
+
+    Friend Shared Sub FlushHashes(Changes As Dictionary(Of String, String))
+        If Changes.Count = 0 Then Return
+        SyncLock HashWriteLock
+            WriteModHashes(Changes)
+            Changes.Clear()
+        End SyncLock
+    End Sub
 
 #End Region
 

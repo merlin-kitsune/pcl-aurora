@@ -300,6 +300,7 @@ paket-files/
 # 本地验证与发布产物
 .ci-tmp/
 PCL2-Reborn-*.zip
+PCL2-Aurora-*.zip
 Plain Craft Launcher 2/Resources/Freetype26Probe.exe
 
 # CodeRush personal settings

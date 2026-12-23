@@ -14,6 +14,7 @@ Public Module ModMain
         Blue
         Green
         Red
+        Warning
     End Enum
     Private Structure HintMessage
         Public Text As String
@@ -22,131 +23,64 @@ Public Module ModMain
     End Structure
 
     ''' <summary>
-    ''' 等待弹出的提示列表。以 {String, HintType, Log As Boolean} 形式存储为数组。
+    ''' 等待弹出的提示。后台线程入队，在主时钟中依次展示。
     ''' </summary>
     Private HintWaiting As New ConcurrentQueue(Of HintMessage)
     ''' <summary>
-    ''' 在窗口左下角弹出提示文本。
+    ''' 在窗口右下角弹出提示文本。
     ''' </summary>
     Public Sub Hint(Text As String, Optional Type As HintType = HintType.Blue, Optional Log As Boolean = True)
         HintWaiting.Enqueue(New HintMessage With {.Text = If(Text, ""), .Type = Type, .Log = Log})
     End Sub
 
-    Private Sub HintTick()
+    Friend Sub HintTick()
+        If FrmMain Is Nothing Then Return
+        Dim Panel = FrmMain.PanHint
+        If Panel.Children.Count = 0 AndAlso HintWaiting.IsEmpty Then Return
         Try
-            'Tag 存储了：{ 是否可以重用, Uuid }
-            Dim CurrentHint As HintMessage = Nothing
-            Do While HintWaiting.TryDequeue(CurrentHint)
-                ''清除空提示
-                'If IsNothing(HintWaiting(0)) OrElse IsNothing(HintWaiting(0)(0)) Then
-                '    HintWaiting.RemoveAt(0)
-                '    Continue Do
-                'End If
-                '去回车
-                CurrentHint.Text = CurrentHint.Text.ReplaceLineEndings(" ", mergeMultiple:=True)
-                '超量提示直接忽略
-                If FrmMain.PanHint.Children.Count >= 20 Then GoTo EndHint
-                '检查是否有重复提示
-                Dim DoubleStack As Border = Nothing
-                For Each stack As Border In FrmMain.PanHint.Children
-                    If stack.Tag(0) AndAlso CType(stack.Child, TextBlock).Text = CurrentHint.Text Then DoubleStack = stack
-                Next
-                '获取渐变颜色
-                Dim TargetColor0, TargetColor1 As MyColor
-                Dim Percent As Double = 0.3
-                Select Case CurrentHint.Type
-                    Case HintType.Blue
-                        TargetColor0 = New MyColor(215, 37, 155, 252)
-                        TargetColor1 = New MyColor(215, 10, 142, 252)
-                    Case HintType.Green
-                        TargetColor0 = New MyColor(215, 33, 177, 33)
-                        TargetColor1 = New MyColor(215, 29, 160, 29)
-                    Case Else 'HintType.Red
-                        TargetColor0 = New MyColor(215, 255, 53, 11)
-                        TargetColor1 = New MyColor(215, 255, 43, 0)
-                End Select
-                If Not IsNothing(DoubleStack) Then
-                    '有重复提示，且该提示的进入动画已播放
-                    If Not AniIsRun("Hint Show " & DoubleStack.Tag(1)) Then
-                        AniStop("Hint Hide " & DoubleStack.Tag(1))
-                        Dim Delay As Double = (800 + CurrentHint.Text.Length.Clamp(5, 23) * 180) * AniSpeed
-                        AniStart({
-                            AaX(DoubleStack, -12 - DoubleStack.Margin.Left, 50,, New AniEaseOutFluent),
-                            AaX(DoubleStack, -8, 50, 50, New AniEaseInFluent),
-                            AaX(DoubleStack, 8, 50, 100, New AniEaseOutFluent),
-                            AaX(DoubleStack, -8, 50, 150, New AniEaseInFluent),
-                            AaDouble(Sub(i)
-                                         Percent += i
-                                         Dim Gradient As LinearGradientBrush = DoubleStack.Background
-                                         Gradient.GradientStops(0).Color = TargetColor0 * Percent + New MyColor(255, 255, 255) * (1 - Percent)
-                                         Gradient.GradientStops(1).Color = TargetColor1 * Percent + New MyColor(255, 255, 255) * (1 - Percent)
-                                     End Sub, 0.7, 250),
-                            AaX(DoubleStack, -50, 200, Delay, New AniEaseInFluent),
-                            AaOpacity(DoubleStack, -1, 150, Delay),
-                            AaCode(Sub() DoubleStack.Tag(0) = False, Delay),
-                            AaHeight(DoubleStack, -26, 100,, New AniEaseOutFluent, True),
-                            AaCode(Sub() FrmMain.PanHint.Children.Remove(DoubleStack), , True)
-                      }, "Hint Hide " & DoubleStack.Tag(1))
-                    End If
-                Else
-                    '准备控件
-                    Dim NewHintControl As New Border With {.Tag = {True, GetUuid()}, .Margin = New Thickness(-70, 0, 20, 0), .Opacity = 0, .Height = 0, .HorizontalAlignment = HorizontalAlignment.Left, .CornerRadius = New CornerRadius(0, 6, 6, 0)}
-                    NewHintControl.Background = New LinearGradientBrush(New GradientStopCollection(New List(Of GradientStop) From {
-                        New GradientStop(TargetColor0 * Percent + New MyColor(255, 255, 255) * (1 - Percent), 0),
-                        New GradientStop(TargetColor1 * Percent + New MyColor(255, 255, 255) * (1 - Percent), 1)}), 90)
-                    NewHintControl.Child = New TextBlock With {.TextTrimming = TextTrimming.CharacterEllipsis, .FontSize = 13, .Text = CurrentHint.Text, .Foreground = New MyColor(255, 255, 255), .Margin = New Thickness(33, 5, 8, 5)}
-                    'AddHandler NewHintControl.MouseLeftButtonDown, AddressOf HideAllHint
-                    FrmMain.PanHint.Children.Add(NewHintControl)
-                    '控件动画
-                    Dim Animations As New List(Of AniData)
-                    If FrmMain.PanHint.Children.Count > 1 Then
-                        '已有提示
-                        Animations.Add(AaHeight(NewHintControl, 26, 150, , New AniEaseOutFluent))
-                    Else
-                        '是唯一提示
-                        NewHintControl.Height = 26
-                    End If
-                    '开始动画
-                    Animations.AddRange({
-                        AaX(NewHintControl, 30, 400, , New AniEaseOutElastic(AniEasePower.Weak)),
-                        AaX(NewHintControl, 20, 200, , New AniEaseOutFluent),
-                        AaOpacity(NewHintControl, 1, 100),
-                        AaDouble(Sub(i)
-                                     Percent += i
-                                     Dim Gradient As LinearGradientBrush = NewHintControl.Background
-                                     Gradient.GradientStops(0).Color = TargetColor0 * Percent + New MyColor(255, 255, 255) * (1 - Percent)
-                                     Gradient.GradientStops(1).Color = TargetColor1 * Percent + New MyColor(255, 255, 255) * (1 - Percent)
-                                 End Sub, 0.7, 250, 100)
-                    })
-                    AniStart(Animations, "Hint Show " & NewHintControl.Tag(1))
-                    '结束动画
-                    Dim Delay As Double = (800 + CurrentHint.Text.Length.Clamp(5, 23) * 180) * AniSpeed
-                    AniStart({
-                        AaX(NewHintControl, -50, 200, Delay, New AniEaseInFluent),
-                        AaOpacity(NewHintControl, -1, 150, Delay),
-                        AaCode(Sub() NewHintControl.Tag(0) = False, Delay),
-                        AaHeight(NewHintControl, -26, 100,, New AniEaseOutFluent, True),
-                        AaCode(Sub() FrmMain.PanHint.Children.Remove(NewHintControl), , True)
-                    }, "Hint Hide " & NewHintControl.Tag(1))
-                End If
-                '结束处理
-EndHint:
-                If CurrentHint.Log Then Logger.Info($"弹出提示：{CurrentHint.Text}")
-            Loop
+            Dim Bottom = FrmMain.PanExtraButtons.ActualHeight + 20
+            Dim Resources = TryCast(FrmMain.PageRight, PageInstanceResources)
+            If Resources IsNot Nothing AndAlso Resources.CardSelect.Visibility = Visibility.Visible Then
+                Bottom = Math.Max(Bottom, Resources.CardSelect.ActualHeight + 40)
+            End If
+            If Panel.Margin.Bottom <> Bottom Then Panel.Margin = New Thickness(0, 0, 16, Bottom)
+            LimitHints(Panel)
+            Dim Current As HintMessage = Nothing
+            If Not HintWaiting.TryDequeue(Current) Then Return
+            Dim Message = Current.Text.ReplaceLineEndings(" ", mergeMultiple:=True)
+            If String.IsNullOrWhiteSpace(Message) Then Return
+            If Current.Log Then Logger.Info($"弹出提示：{Message}")
+            For Each Toast As MyToast In Panel.Children
+                If Toast.Context <> Message OrElse Toast.ToastType <> Current.Type Then Continue For
+                Toast.Show(Repeat:=True)
+                Return
+            Next
+            Dim Item As New MyToast(Message, Current.Type)
+            Panel.Children.Add(Item)
+            Item.Measure(New Size(Item.MaxWidth, Double.PositiveInfinity))
+            LimitHints(Panel)
+            Item.Show()
         Catch ex As Exception
             Logger.Info(ex, "显示弹出提示失败")
         End Try
     End Sub
+
+    '小窗口或悬浮按钮较多时，优先保留能完整显示的最新提示。
+    Private Sub LimitHints(Panel As StackPanel)
+        If Panel.Children.Count < 2 Then Return
+        Dim Height = DirectCast(Panel.Parent, FrameworkElement).ActualHeight
+        Dim Available = If(Height > 0, Height - Panel.Margin.Bottom - 12, Double.PositiveInfinity)
+        Dim Total = Panel.Children.OfType(Of MyToast)().Sum(Function(t) t.DesiredSize.Height)
+        While Panel.Children.Count > 1 AndAlso (Panel.Children.Count > 5 OrElse Total > Available)
+            Dim Old = DirectCast(Panel.Children(0), MyToast)
+            Total -= Old.DesiredSize.Height
+            Old.Dismiss(Immediate:=True)
+        End While
+    End Sub
+
     Private Sub HideAllHint()
-        For Each Control As Border In FrmMain.PanHint.Children
-            Control.IsHitTestVisible = False
-            AniStart({
-                AaX(Control, -50, 200, , New AniEaseInFluent),
-                AaOpacity(Control, -1, 150, , New AniEaseInFluent),
-                AaCode(Sub() Control.Tag(0) = False),
-                AaHeight(Control, -26, 100,, New AniEaseOutFluent, True),
-                AaCode(Sub() FrmMain.PanHint.Children.Remove(Control), , True)
-            }, "Hint Hide " & Control.Tag(1))
+        For Each Toast In FrmMain.PanHint.Children.OfType(Of MyToast)().ToArray()
+            Toast.Dismiss()
         Next
     End Sub
 
@@ -179,6 +113,8 @@ EndHint:
         ''' 有多个按钮时，是否给第一个按钮加高亮。
         ''' </summary>
         Public HighLight As Boolean
+        Public AllowEnter As Boolean = True
+        Public Cancellation As CancellationToken
         Public Button1 As String = "确定"
         Public Button2 As String = ""
         Public Button3 As String = ""
@@ -230,9 +166,10 @@ EndHint:
     Public Function MyMsgBox(Caption As String, Optional Title As String = "提示",
                              Optional Button1 As String = "确定", Optional Button2 As String = "", Optional Button3 As String = "",
                              Optional IsWarn As Boolean = False, Optional HighLight As Boolean = True, Optional ForceWait As Boolean = False,
-                             Optional Button1Action As Action = Nothing, Optional Button2Action As Action = Nothing, Optional Button3Action As Action = Nothing) As Integer
+                             Optional Button1Action As Action = Nothing, Optional Button2Action As Action = Nothing, Optional Button3Action As Action = Nothing,
+                             Optional AllowEnter As Boolean = True, Optional Cancellation As CancellationToken = Nothing) As Integer
         '将弹窗列入队列
-        Dim Converter As New MyMsgBoxConverter With {.Type = MyMsgBoxType.Text, .Button1 = Button1, .Button2 = Button2, .Button3 = Button3, .Text = Caption, .IsWarn = IsWarn, .Title = Title, .HighLight = HighLight, .ForceWait = True, .Button1Action = Button1Action, .Button2Action = Button2Action, .Button3Action = Button3Action}
+        Dim Converter As New MyMsgBoxConverter With {.Type = MyMsgBoxType.Text, .Button1 = Button1, .Button2 = Button2, .Button3 = Button3, .Text = Caption, .IsWarn = IsWarn, .Title = Title, .HighLight = HighLight, .ForceWait = True, .Button1Action = Button1Action, .Button2Action = Button2Action, .Button3Action = Button3Action, .AllowEnter = AllowEnter, .Cancellation = Cancellation}
         If Button2.Length > 0 OrElse ForceWait Then
             '若有多个按钮则开始等待
             If FrmMain Is Nothing OrElse FrmMain.PanMsg Is Nothing AndAlso RunInUi() Then
@@ -283,7 +220,7 @@ EndHint:
     ''' <param name="Button1">显示的第一个按钮，默认为“确定”。</param>
     ''' <param name="Button2">显示的第二个按钮，默认为“取消”。</param>
     ''' <param name="IsWarn">是否为警告弹窗，若为 True，弹窗配色和背景会变为红色。</param>
-    Public Function MyMsgBoxInput(Title As String, Optional Text As String = Nothing, Optional DefaultInput As String = Nothing, Optional ValidateRules As Collection(Of Validate) = Nothing, Optional HintText As String = "", Optional Button1 As String = "确定", Optional Button2 As String = "取消", Optional IsWarn As Boolean = False) As String
+    Public Function MyMsgBoxInput(Title As String, Optional Text As String = Nothing, Optional DefaultInput As String = Nothing, Optional ValidateRules As Collection(Of Validate) = Nothing, Optional HintText As String = "", Optional Button1 As String = "确定", Optional Button2 As String = "取消", Optional IsWarn As Boolean = False, Optional LogResult As Boolean = True) As String
         '将弹窗列入队列
         Dim Converter As New MyMsgBoxConverter With {.Text = If(Text, ""), .HintText = If(HintText, ""), .Type = MyMsgBoxType.Input, .ValidateRules = If(ValidateRules, New Collection(Of Validate)), .Button1 = Button1, .Button2 = Button2, .Content = DefaultInput, .IsWarn = IsWarn, .Title = Title}
         WaitingMyMsgBox.Enqueue(Converter)
@@ -296,7 +233,7 @@ EndHint:
         Finally
             ComponentDispatcher.PopModal()
         End Try
-        Logger.Info($"输入弹框返回：{If(Converter.Result, "null")}")
+        If LogResult Then Logger.Info($"输入弹框返回：{If(Converter.Result, "null")}")
         Return Converter.Result
     End Function
     ''' <summary>
@@ -406,10 +343,13 @@ EndHint:
     '版本设置页面声明
     Public FrmInstanceLeft As PageInstanceLeft
     Public FrmInstanceOverall As PageInstanceOverall
-    Public FrmInstanceMod As PageInstanceMod
+    Public FrmInstanceMod As PageInstanceResources
     Public FrmInstanceModDisabled As PageInstanceModDisabled
     Public FrmInstanceSetup As PageInstanceSetup
     Public FrmInstanceExport As PageInstanceExport
+    Public FrmInstanceResourcePack As PageInstanceResources
+    Public FrmInstanceShader As PageInstanceResources
+    Public FrmInstanceModpack As PageInstanceModpack
     Public FrmDownloadModify As PageDownloadModify
 
     '资源信息分页声明
@@ -963,7 +903,7 @@ NextFile:
         If ForceOpenLog OrElse (ShowMsgbox AndAlso MyMsgBox("若你在汇报一个 Bug，请点击 打开文件夹 按钮，并上传 Log(1~5).txt 中包含错误信息的文件。" & vbCrLf & "游戏崩溃一般与启动器无关，请不要因为游戏崩溃而提交反馈。", "反馈提交提醒", "打开文件夹", "不需要") = 1) Then
             OpenExplorer(Paths.Base & "PCL\Log1.txt")
         End If
-        OpenWebsite("https://github.com/merlin-kitsune/pcl-reborn/issues")
+        OpenWebsite("https://github.com/merlin-kitsune/pcl-aurora/issues")
     End Sub
     ''' <summary>
     ''' 在日志中输出系统诊断信息。
@@ -976,26 +916,6 @@ NextFile:
             "DPI：" & DPI & "（" & Math.Round(DPI / 96, 2) * 100 & "%）" & vbCrLf &
             "MC 文件夹：" & If(McFolderSelected, "Nothing") & vbCrLf &
             "文件位置：" & Paths.Base)
-    End Sub
-
-    '遥测
-    Public Sub Telemetry([Event] As String, ParamArray Datas As String())
-        If BuildType = BuildTypes.Debug Then Return '开发版不上传遥测
-        If Not Settings.Get(Of Boolean)("SystemSystemTelemetry") Then Return '用户关闭了遥测
-        If Not ClsBaseUrl.StartsWithF("http") Then Return '开源版没有设置遥测地址
-        RunInNewThread(
-        Sub()
-            Try
-                Logger.Info($"匿名数据上报：{[Event]}")
-                Dim Url As String = $"{ClsBaseUrl}&Event={StringUtils.UrlEscape([Event])}"
-                For i = 0 To Datas.Length - 1 Step 2
-                    Url &= "&" & StringUtils.UrlEscape(Datas(i)) & "=" & StringUtils.UrlEscape(Datas(i + 1).ReplaceLineEndings(vbLf, mergeMultiple:=True))
-                Next
-                NetRequestByClient(Url, MakeLog:=False)
-            Catch ex As Exception
-                Logger.Warn(ex, "匿名数据上报失败")
-            End Try
-        End Sub, "Telemetry", ThreadPriority.Lowest)
     End Sub
 
 #End Region

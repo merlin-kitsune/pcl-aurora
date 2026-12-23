@@ -704,14 +704,7 @@ ExitRefresh:
     End Sub
     '版本设置按钮
     Private Sub BtnMore_Click() Handles BtnMore.Click
-        If McLaunchLoader.State = LoadState.Loading Then Return
-        If McInstanceLock.IsLocked(McInstanceSelected) Then
-            Hint("该版本正在被修改，暂时无法进入版本设置！", HintType.Red)
-            Return
-        End If
-        McInstanceSelected.Load()
-        PageInstanceLeft.Instance = McInstanceSelected
-        FrmMain.PageChange(FormMain.PageType.InstanceSetup, 0)
+        PageInstanceLeft.OpenInstance(McInstanceSelected, Manage:=True)
     End Sub
     ''' <summary>
     ''' 每 0.1s 执行一次，刷新启动的数据 UI 显示。

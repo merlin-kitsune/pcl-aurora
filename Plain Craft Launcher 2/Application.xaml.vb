@@ -56,19 +56,12 @@ Public Class Application
                         Environment.Exit(ProcessReturnValues.Fail)
                     End Try
                 ElseIf e.Args(0) = "--memory" Then
-                    '内存优化
-                    Dim Ram = My.Computer.Info.AvailablePhysicalMemory
+                    '静默命令，成功时返回估计增加的可用内存（KiB），失败时返回 -1。
                     Try
-                        PageOtherTest.MemoryOptimizeInternal(False)
+                        Environment.Exit(MemoryOptimizer.Optimize(CancellationToken.None).ExitCode)
                     Catch ex As Exception
-                        MsgBox(ex.Message, MsgBoxStyle.Critical, "内存优化失败")
                         Environment.Exit(-1)
                     End Try
-                    If My.Computer.Info.AvailablePhysicalMemory < Ram Then '避免 ULong 相减出现负数
-                        Environment.Exit(0)
-                    Else
-                        Environment.Exit((My.Computer.Info.AvailablePhysicalMemory - Ram) / 1024) '返回清理的内存量（K）
-                    End If
                 End If
             End If
             '初始化文件结构
@@ -169,7 +162,8 @@ RetryCacheCheck:
                 End Try
             End If
             '将已有的 PCL 窗口拖出来
-            Dim WindowHwnd As IntPtr = FindWindow(Nothing, "Plain Craft Launcher　")
+            Dim WindowHwnd As IntPtr = FindWindow(Nothing, "PCL Aurora　")
+            If WindowHwnd = IntPtr.Zero Then WindowHwnd = FindWindow(Nothing, "Plain Craft Launcher　")
             If WindowHwnd = IntPtr.Zero Then WindowHwnd = FindWindow(Nothing, "Plain Craft Launcher 2　")
             If WindowHwnd <> IntPtr.Zero Then ShowWindowToTop(WindowHwnd)
             '播放提示音并退出

@@ -252,6 +252,10 @@ Public Class PageDownloadModify
             For Each Entry In OptiFineFiles '遍历 hash 匹配到了的本地文件
                 Dim Match = DlOptiFineListLoader.Output.Value.FirstOrDefault(
                         Function(v) v.Inherit = MinecraftVersion AndAlso v.FileName = Entry.OriginalName AndAlso (SelectedForge Is Nothing OrElse IsOptiFineSuitForForge(v, SelectedForge)))
+                If Match Is Nothing AndAlso SelectedForge IsNot Nothing Then
+                    Match = DlOptiFineListLoader.Output.Value.FirstOrDefault(
+                            Function(v) v.Inherit = MinecraftVersion AndAlso v.FileName = Entry.OriginalName)
+                End If
                 If Match Is Nothing Then
                     Hint($"无法从 OptiFine 列表还原 {Entry.File.Name} 对应的 {Entry.OriginalName}，将跳过该文件。")
                     Continue For
@@ -721,7 +725,7 @@ Public Class PageDownloadModify
             End Try
         Else
             '实际修改
-            If McModificationStart(Request, TargetInstance) Then FrmMain.PageBack()
+            If McModificationStart(Request, TargetInstance) Then FrmMain.ShowModificationProgress()
         End If
     End Sub
 End Class

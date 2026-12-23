@@ -8,6 +8,7 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>PCL</RootNamespace>
     <AssemblyName>Plain Craft Launcher 2</AssemblyName>
+    <ProductName>PCL Aurora</ProductName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <MyType>Custom</MyType>
     <IsWebBootstrapper>false</IsWebBootstrapper>
@@ -43,7 +44,6 @@
     <DocumentationFile>Plain Craft Launcher 2.xml</DocumentationFile>
     <NoWarn>41999,42016,42017,42018,42019,42020,42021,42022,42032,42036,42314</NoWarn>
     <Prefer32Bit>false</Prefer32Bit>
-    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
     <Optimize>false</Optimize>
     <WarningLevel>1</WarningLevel>
     <RunCodeAnalysis>false</RunCodeAnalysis>
@@ -61,7 +61,6 @@
     <DocumentationFile>Plain Craft Launcher 2.xml</DocumentationFile>
     <NoWarn>41999,42016,42017,42018,42019,42020,42021,42022,42032,42036,42314</NoWarn>
     <Prefer32Bit>false</Prefer32Bit>
-    <CodeAnalysisRuleSet>BasicDesignGuidelineRules.ruleset</CodeAnalysisRuleSet>
     <WarningLevel>1</WarningLevel>
     <DefineConstants>SNAPSHOT</DefineConstants>
   </PropertyGroup>
@@ -108,7 +107,6 @@
     <WarningLevel>1</WarningLevel>
     <NoWarn>41999,42016,42017,42018,42019,42020,42021,42022,42032,42036,42314</NoWarn>
     <PlatformTarget>AnyCPU</PlatformTarget>
-    <CodeAnalysisRuleSet>BasicDesignGuidelineRules.ruleset</CodeAnalysisRuleSet>
     <DefineConstants>RELEASE</DefineConstants>
     <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
@@ -209,7 +207,9 @@
 
 
 
+    <Compile Include="Controls\MyVirtualList.vb" />
     <Compile Include="Controls\MyVirtualizingElement.vb" />
+    <Compile Include="Modules\Base\UiDiagnostics.vb" />
     <Compile Include="Modules\Base\PclLogger.vb" />
     <Compile Include="Modules\Resource\LocalResourceFile.vb" />
     <Compile Include="Modules\Resource\ResourceProject.vb" />
@@ -218,7 +218,20 @@
     <Compile Include="Modules\Resource\ModWikiSync.vb" />
     <Compile Include="Modules\Minecraft\ModJava.vb" />
     <Compile Include="Modules\Resource\LocalResourceLoaders.vb" />
+    <Compile Include="Modules\Resource\LocalPackUpdates.vb" />
+    <Compile Include="Modules\Resource\LocalPackCache.vb" />
+    <Compile Include="Modules\Resource\ModpackCatalog.vb" />
+    <Compile Include="Modules\Resource\PackInstaller.vb" />
     <Compile Include="Modules\Minecraft\ModModpack.vb" />
+    <Compile Include="Modules\Minecraft\ModpackManager.vb" />
+    <Compile Include="Modules\Mcp\ModMcp.vb" />
+    <Compile Include="Modules\Mcp\McpActions.vb" />
+    <Compile Include="Modules\Mcp\McpComponents.vb" />
+    <Compile Include="Modules\Mcp\McpInstanceTools.vb" />
+    <Compile Include="Modules\Mcp\McpUpdates.vb" />
+    <Compile Include="Modules\Mcp\McpTasks.vb" />
+    <Compile Include="Modules\Mcp\McpPackTest.vb" />
+    <Compile Include="Modules\Mcp\McpPackInstall.vb" />
     <Compile Include="Modules\ThirdParty\DragHelper.vb" />
     <Compile Include="My Project\Resources.Designer.vb">
       <AutoGen>True</AutoGen>
@@ -234,6 +247,9 @@
     </Compile>
     <Compile Include="Controls\MyHint.xaml.vb">
       <DependentUpon>MyHint.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\MyToast.xaml.vb">
+      <DependentUpon>MyToast.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\MyLoading.xaml.vb">
       <DependentUpon>MyLoading.xaml</DependentUpon>
@@ -258,6 +274,8 @@
     <Compile Include="Modules\ModDevelop.vb" />
     <Compile Include="Modules\Minecraft\ModWatcher.vb" />
     <Compile Include="Modules\ModSecret.vb" />
+    <Compile Include="Modules\AuroraBuild.vb" Condition="'$(AuroraBuildFile)' == ''" />
+    <Compile Include="$(AuroraBuildFile)" Condition="'$(AuroraBuildFile)' != ''" />
     <Compile Include="Modules\ModSettingsMigration.vb" />
     <Compile Include="Pages\PageDownload\Resource\PageResource.xaml.vb">
       <DependentUpon>PageResource.xaml</DependentUpon>
@@ -315,14 +333,23 @@
     <Compile Include="Pages\PageInstance\PageInstanceLeft.xaml.vb">
       <DependentUpon>PageInstanceLeft.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Pages\PageInstance\PageInstanceMod.xaml.vb">
-      <DependentUpon>PageInstanceMod.xaml</DependentUpon>
+    <Compile Include="Pages\PageInstance\PageInstanceResources.xaml.vb">
+      <DependentUpon>PageInstanceResources.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\PageInstance\PageInstanceModDisabled.xaml.vb">
       <DependentUpon>PageInstanceModDisabled.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\PageInstance\PageInstanceOverall.xaml.vb">
       <DependentUpon>PageInstanceOverall.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\PageInstance\PageInstanceResources.Packs.vb">
+      <DependentUpon>PageInstanceResources.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\PageInstance\PageModRelations.xaml.vb">
+      <DependentUpon>PageModRelations.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\PageInstance\PageInstanceModpack.xaml.vb">
+      <DependentUpon>PageInstanceModpack.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\PageInstance\PageInstanceSetup.xaml.vb">
       <DependentUpon>PageInstanceSetup.xaml</DependentUpon>
@@ -332,6 +359,7 @@
     <Compile Include="Modules\Base\ModNet.vb" />
     <Compile Include="Modules\Base\ModValidate.vb" />
     <Compile Include="Modules\Minecraft\ModDownload.vb" />
+    <Compile Include="Modules\Minecraft\GameMemoryPlan.vb" />
     <Compile Include="Modules\Minecraft\ModLaunch.vb" />
     <Compile Include="Modules\Minecraft\ModMinecraft.vb" />
     <Compile Include="Pages\PageOther\PageOtherTest.xaml.vb">
@@ -399,6 +427,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Controls\MyHint.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Controls\MyToast.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -644,7 +676,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Pages\PageInstance\PageInstanceMod.xaml">
+    <Page Include="Pages\PageInstance\PageInstanceResources.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -653,6 +685,14 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Pages\PageInstance\PageInstanceOverall.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\PageInstance\PageModRelations.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Pages\PageInstance\PageInstanceModpack.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -937,4 +977,10 @@
 
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
+  <!-- 先导入 VS 的规则集搜索目录。独立 Build Tools 可以不安装这些旧版规则集。 -->
+  <PropertyGroup Condition="'$(Platform)' == 'AnyCPU' And '$(CodeAnalysisRuleSet)' == ''">
+    <_DefaultRuleSet Condition="'$(Configuration)' == 'Debug'">MinimumRecommendedRules.ruleset</_DefaultRuleSet>
+    <_DefaultRuleSet Condition="'$(Configuration)' == 'Snapshot' Or '$(Configuration)' == 'Release'">BasicDesignGuidelineRules.ruleset</_DefaultRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(CodeAnalysisRuleSetDirectories)' != '' Or '$(BuildingInsideVisualStudio)' == 'true' Or Exists('$(_DefaultRuleSet)')">$(_DefaultRuleSet)</CodeAnalysisRuleSet>
+  </PropertyGroup>
 </Project>

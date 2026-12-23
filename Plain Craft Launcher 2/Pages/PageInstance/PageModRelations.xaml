@@ -1,0 +1,26 @@
+<local:MyPageRight x:Class="PageModRelations" PanScroll="PanBack"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:local="clr-namespace:PCL">
+    <local:MyScrollViewer x:Name="PanBack" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="25,25,25,10">
+            <DockPanel Margin="0,0,0,15">
+                <local:MyButton x:Name="BtnRefresh" DockPanel.Dock="Right" Text="重新检查" MinWidth="96" Margin="12,0,0,0" />
+                <local:MySearchBox x:Name="SearchBox" HintText="搜索 Mod 名称、文件名、Mod ID 或依赖" />
+            </DockPanel>
+            <local:MyCard Margin="0,0,0,15">
+                <StackPanel Margin="16,14,16,16">
+                    <StackPanel Orientation="Horizontal" Height="28" HorizontalAlignment="Left">
+                        <local:MyRadioButton x:Name="TabWarning" ColorType="Highlight" Text="警告" Checked="True" />
+                        <local:MyRadioButton x:Name="TabConflict" ColorType="Highlight" Text="冲突" Margin="6,0" />
+                        <local:MyRadioButton x:Name="TabDependency" ColorType="Highlight" Text="依赖" />
+                        <local:MyRadioButton x:Name="TabBundled" ColorType="Highlight" Text="内嵌 Mod" Margin="6,0" />
+                        <local:MyRadioButton x:Name="TabImpact" ColorType="Highlight" Text="停用影响" />
+                    </StackPanel>
+                    <TextBlock x:Name="LabSummary" Margin="5,12,5,0" TextWrapping="Wrap" />
+                    <local:MyVirtualList x:Name="PanList" Margin="0,10,0,0" VerticalAlignment="Top" />
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

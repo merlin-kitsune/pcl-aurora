@@ -6,11 +6,97 @@ Public Class PageInstanceLeft
     ''' </summary>
     Public Shared Instance As McInstance = Nothing
 
+    '这些入口都在 Dispatcher 上发起。切页或连续点击时只采纳最后一个请求。
+    Private Shared PendingOpen As CancellationTokenSource
+
+    Friend Shared Sub CancelPendingOpen()
+        PendingOpen?.Cancel()
+        PendingOpen = Nothing
+    End Sub
+
+    Friend Shared Async Sub OpenInstance(Target As McInstance, Manage As Boolean)
+        CancelPendingOpen()
+        If Target Is Nothing Then Return
+        Dim FromLaunch = FrmMain.PageCurrent.Page = FormMain.PageType.Launch
+        If FromLaunch AndAlso McLaunchLoader.State = LoadState.Loading Then Return
+        If McInstanceLock.IsLocked(Target) Then
+            Hint(If(Manage, "该版本正在被修改，暂时无法进入版本设置！", "该版本正在被修改，请稍后再选择！"), HintType.Red)
+            Return
+        End If
+
+        Dim Folder = McFolderSelected
+        Dim ListWorker = McInstanceListLoader.LastRunningThread
+        Using Request As New CancellationTokenSource
+            PendingOpen = Request
+            Try
+                Dim Prepared = Await PrepareInstanceAsync(Target, Manage, Request.Token)
+                If Request.IsCancellationRequested OrElse McFolderSelected <> Folder OrElse IsProgramEnding Then Return
+                If FromLaunch Then
+                    If McInstanceSelected IsNot Target OrElse McLaunchLoader.State = LoadState.Loading Then Return
+                ElseIf ListWorker IsNot McInstanceListLoader.LastRunningThread Then
+                    Return
+                End If
+                If McInstanceLock.IsLocked(Target) Then
+                    Hint("该版本正在被修改，请稍后再试！", HintType.Red)
+                    Return
+                End If
+                If Manage Then
+                    Target.ApplyLoadedInfo(Prepared)
+                    Instance = Target
+                    FrmMain.PageChange(FormMain.PageType.InstanceSetup, If(File.Exists(Path.Combine(Target.PathVersion, ModpackStore.Pending)),
+                            FormMain.PageSubType.InstanceModpack, FormMain.PageSubType.InstanceOverall))
+                ElseIf Prepared IsNot Nothing Then
+                    McInstanceSelected = Target
+                    FrmMain.PageBack()
+                Else
+                    PageInstanceOverall.OpenInstanceFolder(Target)
+                End If
+            Catch ex As OperationCanceledException When Request.IsCancellationRequested
+                Return
+            Catch ex As Exception
+                If Not Request.IsCancellationRequested Then Logger.Error(ex, "读取实例信息失败", LogBehavior.Toast)
+            Finally
+                If PendingOpen Is Request Then PendingOpen = Nothing
+            End Try
+        End Using
+    End Sub
+
+    Friend Shared Function PrepareInstanceAsync(Target As McInstance, Manage As Boolean, Token As CancellationToken) As Task(Of McInstance)
+        Return Task.Run(
+        Function()
+            Using UiDiagnostics.Track(If(Manage, "加载实例管理信息", "检查所选实例"))
+                '解析期间不修改启动页和实例列表正在使用的对象。
+                Dim Candidate As McInstance
+                If Manage Then
+                    Candidate = Target.PrepareManagement(Token)
+                Else
+                    Candidate = New McInstance(Target.PathVersion)
+                    If Not Candidate.Check() Then Return Nothing
+                End If
+                Token.ThrowIfCancellationRequested()
+                Return Candidate
+            End Using
+        End Function, Token)
+    End Function
+
     Private Sub PageInstanceLeft_Loaded(sender As Object, e As RoutedEventArgs) Handles Me.Loaded
         PageSetupUI.HiddenRefresh()
     End Sub
 
+    Private Function RefreshModpackVisibility() As Boolean
+        ItemModpack.Visibility = Visibility.Visible
+        Return True
+    End Function
+
+    '关联完成时可能已经重载同一实例，或切到了别的标签。只在原来的管理页内更新导航。
+    Friend Sub ModpackAssociated(Target As McInstance)
+        If Instance Is Nothing OrElse Not PathUtils.IsSame(Instance.PathVersion, Target.PathVersion) Then Return
+        If Not RefreshModpackVisibility() Then Return
+        If ItemOverall.Checked OrElse ItemModpack.Checked Then Refresh(FormMain.PageSubType.InstanceModpack)
+    End Sub
+
     Public Sub RefreshModDisabled() Handles Me.Loaded
+        RefreshModpackVisibility()
         If Instance IsNot Nothing AndAlso Instance.Modable Then
             ItemMod.Visibility = Visibility.Visible
             ItemModDisabled.Visibility = Visibility.Collapsed
@@ -30,7 +116,7 @@ Public Class PageInstanceLeft
     ''' <summary>
     ''' 勾选事件改变页面。
     ''' </summary>
-    Private Sub PageCheck(sender As FrameworkElement, e As RouteEventArgs) Handles ItemOverall.Check, ItemMod.Check, ItemModDisabled.Check, ItemSetup.Check, ItemModify.Check, ItemExport.Check
+    Private Sub PageCheck(sender As FrameworkElement, e As RouteEventArgs) Handles ItemOverall.Check, ItemMod.Check, ItemModDisabled.Check, ItemSetup.Check, ItemModify.Check, ItemExport.Check, ItemResourcePack.Check, ItemShader.Check, ItemModpack.Check
         '尚未初始化控件属性时，sender.Tag 为 Nothing，会导致切换到页面 0
         '若使用 IsLoaded，则会导致模拟点击不被执行（模拟点击切换页面时，控件的 IsLoaded 为 False）
         If sender.Tag IsNot Nothing Then PageChange(Val(sender.Tag))
@@ -43,7 +129,7 @@ Public Class PageInstanceLeft
                 If FrmInstanceOverall Is Nothing Then FrmInstanceOverall = New PageInstanceOverall
                 Return FrmInstanceOverall
             Case FormMain.PageSubType.InstanceMod
-                If FrmInstanceMod Is Nothing Then FrmInstanceMod = New PageInstanceMod
+                If FrmInstanceMod Is Nothing Then FrmInstanceMod = New PageInstanceResources(ResourceTypes.Mod)
                 Return FrmInstanceMod
             Case FormMain.PageSubType.InstanceModDisabled
                 If FrmInstanceModDisabled Is Nothing Then FrmInstanceModDisabled = New PageInstanceModDisabled
@@ -51,9 +137,18 @@ Public Class PageInstanceLeft
             Case FormMain.PageSubType.InstanceSetup
                 If FrmInstanceSetup Is Nothing Then FrmInstanceSetup = New PageInstanceSetup
                 Return FrmInstanceSetup
+            Case FormMain.PageSubType.InstanceModpack
+                If FrmInstanceModpack Is Nothing Then FrmInstanceModpack = New PageInstanceModpack
+                Return FrmInstanceModpack
             Case FormMain.PageSubType.InstanceExport
                 If FrmInstanceExport Is Nothing Then FrmInstanceExport = New PageInstanceExport
                 Return FrmInstanceExport
+            Case FormMain.PageSubType.InstanceResourcePack
+                If FrmInstanceResourcePack Is Nothing Then FrmInstanceResourcePack = New PageInstanceResources(ResourceTypes.ResourcePack)
+                Return FrmInstanceResourcePack
+            Case FormMain.PageSubType.InstanceShader
+                If FrmInstanceShader Is Nothing Then FrmInstanceShader = New PageInstanceResources(ResourceTypes.Shader)
+                Return FrmInstanceShader
             Case FormMain.PageSubType.InstanceModify
                 If FrmDownloadModify Is Nothing Then FrmDownloadModify = New PageDownloadModify
                 Return FrmDownloadModify
@@ -67,6 +162,12 @@ Public Class PageInstanceLeft
     ''' </summary>
     Public Sub PageChange(ID As FormMain.PageSubType)
         If PageID = ID Then Return
+        If Instance IsNot Nothing AndAlso ID <> FormMain.PageSubType.InstanceModpack AndAlso
+           File.Exists(Path.Combine(Instance.PathVersion, ModpackStore.Pending)) Then
+            Hint("请先恢复上次中断的整合包更新。", HintType.Red)
+            ItemModpack.Checked = True
+            Return
+        End If
         If Instance IsNot Nothing AndAlso McInstanceLock.IsLocked(Instance) Then
             Hint("该版本正在被修改，请稍后再切换页面！", HintType.Red)
             Return
@@ -115,11 +216,19 @@ Public Class PageInstanceLeft
         End If
         Select Case SubType
             Case FormMain.PageSubType.InstanceMod
-                PageInstanceMod.Refresh()
+                PageInstanceResources.Refresh()
                 ItemMod.Checked = True
+            Case FormMain.PageSubType.InstanceModpack
+                RefreshModpackVisibility()
+                DirectCast(PageGet(SubType), PageInstanceModpack).Refresh()
+                ItemModpack.Checked = True
             Case FormMain.PageSubType.InstanceExport
                 FrmInstanceExport?.RefreshAll()
                 ItemExport.Checked = True
+            Case FormMain.PageSubType.InstanceResourcePack, FormMain.PageSubType.InstanceShader
+                Dim Item = If(SubType = FormMain.PageSubType.InstanceShader, ItemShader, ItemResourcePack)
+                DirectCast(PageGet(SubType), PageInstanceResources).ForcePackRefresh()
+                Item.Checked = True
             Case FormMain.PageSubType.InstanceModify
                 FrmDownloadModify?.PageLoaderRestart()
                 ItemModify.Checked = True

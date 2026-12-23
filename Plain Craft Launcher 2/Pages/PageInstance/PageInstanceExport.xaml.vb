@@ -16,6 +16,24 @@ End Class
 Public Class PageInstanceExport
     Implements IRefreshable
 
+    Friend Shared ReadOnly ActiveExports As New ConcurrentDictionary(Of String, Byte)(StringComparer.OrdinalIgnoreCase)
+    '安装清单和事务目录只属于本机。额外的设置复制不能绕开常规导出时的排除规则。
+    Friend Shared Sub CopyExportSettings(VersionFolder As String, OverridesFolder As String)
+        Dim Source = DirectoryUtils.GetInfo(Path.Combine(VersionFolder, "PCL"))
+        If Not Source.Exists Then Return
+        Dim Dest = Path.Combine(OverridesFolder, "PCL")
+        For Each Entry In Source.EnumerateFileSystemInfos()
+            If Entry.Name.Equals("Modpack", StringComparison.OrdinalIgnoreCase) OrElse
+               (Entry.Attributes And FileAttributes.ReparsePoint) <> 0 Then Continue For
+            Dim Target = Path.Combine(Dest, Entry.Name)
+            If TypeOf Entry Is DirectoryInfo Then
+                DirectoryUtils.Copy(Entry.FullName, Target)
+            Else
+                FileUtils.Copy(Entry.FullName, Target)
+            End If
+        Next
+    End Sub
+
     Private CurrentInstance As String = ""
     Private Sub PageInstanceExport_Initialized(sender As Object, e As EventArgs) Handles Me.Initialized
         AddHandler PageInstanceLeft.CurrentJavaWorker.Stopped, Sub() RunInUi(AddressOf RefreshJavaInfo)
@@ -35,6 +53,15 @@ Public Class PageInstanceExport
         TextExportName.HintText = PageInstanceLeft.Instance.Name
         TextExportVersion.Text = ""
         TextExportVersion.HintText = "1.0.0"
+        Try
+            Dim PackInfo = ModpackInfo.Load(PageInstanceLeft.Instance.PathVersion)
+            If PackInfo IsNot Nothing Then
+                If Not String.IsNullOrWhiteSpace(PackInfo.Name) Then TextExportName.HintText = PackInfo.Name
+                If Not String.IsNullOrWhiteSpace(PackInfo.Version) Then TextExportVersion.HintText = PackInfo.Version
+            End If
+        Catch ex As Exception
+            Logger.Warn(ex, "读取整合包默认导出信息失败", LogBehavior.None)
+        End Try
         CheckAdvancedInclude.Checked = False
         CheckAdvancedModrinth.Checked = False
         GetExportOption(CheckOptionsBasic).Description = PageInstanceLeft.Instance.VersionDisplayName()
@@ -409,6 +436,22 @@ Public Class PageInstanceExport
 #End Region
 
 #Region "导出"
+    Friend Shared Function BuildIndex(Game As McVersion, PackName As String, PackVersion As String, Summary As String, Files As JArray) As JObject
+        Dim Dependencies As New JObject From {{"minecraft", Game.VanillaName}}
+        If Game.ModLoaders.HasFlagF(ModLoaders.Forge) Then Dependencies.Add("forge", Game.ModLoaderVersions(ModLoaders.Forge))
+        If Game.ModLoaders.HasFlagF(ModLoaders.Fabric) Then Dependencies.Add("fabric-loader", Game.ModLoaderVersions(ModLoaders.Fabric))
+        If Game.ModLoaders.HasFlagF(ModLoaders.NeoForge) Then Dependencies.Add("neoforge", Game.ModLoaderVersions(ModLoaders.NeoForge))
+        Return New JObject From {
+            {"game", "minecraft"},
+            {"formatVersion", 1},
+            {"versionId", PackVersion},
+            {"name", PackName},
+            {"summary", Summary},
+            {"files", Files},
+            {"dependencies", Dependencies}
+        }
+    End Function
+
 
     ''' <summary>
     ''' 配置文件中指定的导出位置。
@@ -420,7 +463,7 @@ Public Class PageInstanceExport
     ''' </summary>
     Private Sub StartExport() Handles BtnExport.Click
         Dim PackName As String = If(String.IsNullOrEmpty(TextExportName.Text), TextExportName.HintText, TextExportName.Text)
-        Dim PackVersion As String = If(String.IsNullOrEmpty(TextExportVersion.Text), "1.0.0", TextExportVersion.Text)
+        Dim PackVersion As String = If(String.IsNullOrEmpty(TextExportVersion.Text), If(String.IsNullOrWhiteSpace(TextExportVersion.HintText), "1.0.0", TextExportVersion.HintText), TextExportVersion.Text)
 
         '重复任务检查
         Dim LoaderName As String = $"导出整合包：" & PackName
@@ -500,6 +543,7 @@ Public Class PageInstanceExport
                     '跳过部分又没用文件又多的文件夹，加快搜索
                     If {"assets", "versions", "libraries"}.Contains(SubFolder.Name) AndAlso PathUtils.IsSame(PathIndie, Folder.FullName) Then Continue For
                     If {"structureCacheV1", ".fabric", ".git", "avatar-cache", "cosmetic-cache"}.Contains(SubFolder.Name) Then Continue For
+                    If PathUtils.IsSame(SubFolder.FullName, Path.Combine(PathIndie, "PCL", "Modpack")) Then Continue For
                     SearchFolder(SubFolder)
                 Next
                 '文件：检查规则并复制
@@ -546,7 +590,10 @@ Public Class PageInstanceExport
             Loader.Progress = 0.95
             '复制追加内容到根目录
             Dim BaseFolder As String = If(IncludePCL, CacheFolder, CacheFolder & "modpack\")
+            Dim PrivateFolder = Path.Combine(TargetInstance.PathVersion, ModpackStore.Folder)
             For Each Line In AllExtraFiles
+                If PathUtils.IsSame(PrivateFolder, Line) OrElse PathUtils.IsParentOf(PrivateFolder, Line) OrElse
+                   PathUtils.IsParentOf(Line, PrivateFolder) Then Throw New IOException("追加内容不能包含整合包管理记录或存档备份。")
                 If Line.EndsWithF("\") OrElse Line.EndsWithF("/") Then
                     If DirectoryUtils.Exists(Line) Then
                         DirectoryUtils.Copy(Line, BaseFolder & PathUtils.GetLastPart(Line) & "\")
@@ -563,7 +610,7 @@ Public Class PageInstanceExport
             Next
             Loader.Progress = 0.97
             '复制 PCL 版本设置
-            If DirectoryUtils.Exists(TargetInstance.PathVersion & "PCL\") Then DirectoryUtils.Copy(TargetInstance.PathVersion & "PCL\", OverridesFolder & "PCL\")
+            CopyExportSettings(TargetInstance.PathVersion, OverridesFolder)
             WriteIni(OverridesFolder & "PCL\Setup.ini", "IsStar", False)
             '复制 PCL 本体（正式版）
             If BuildType = BuildTypes.Release AndAlso IncludePCL Then FileUtils.Copy(PathExe, CacheFolder & "Plain Craft Launcher.exe")
@@ -686,20 +733,21 @@ Public Class PageInstanceExport
             Next
             Loader.Progress = 0.2
             '导出最终 JSON 文件
-            Dim Dependencies As New JObject From {{"minecraft", TargetInstance.Version.VanillaName}}
-            If TargetInstance.Version.ModLoaders.HasFlagF(ModLoaders.Forge) Then Dependencies.Add("forge", TargetInstance.Version.ModLoaderVersions(ModLoaders.Forge))
-            If TargetInstance.Version.ModLoaders.HasFlagF(ModLoaders.Fabric) Then Dependencies.Add("fabric-loader", TargetInstance.Version.ModLoaderVersions(ModLoaders.Fabric))
-            If TargetInstance.Version.ModLoaders.HasFlagF(ModLoaders.NeoForge) Then Dependencies.Add("neoforge", TargetInstance.Version.ModLoaderVersions(ModLoaders.NeoForge))
-            Dim ResultJson As New JObject From {
-                {"game", "minecraft"},
-                {"formatVersion", 1},
-                {"versionId", PackVersion},
-                {"name", PackName},
-                {"summary", TargetInstance.Info},
-                {"files", Files},
-                {"dependencies", Dependencies}
-            }
+            Dim ResultJson = BuildIndex(TargetInstance.Version, PackName, PackVersion, TargetInstance.Info, Files)
             FileUtils.Write(CacheFolder & "modpack\modrinth.index.json", ResultJson.ToString(Newtonsoft.Json.Formatting.Indented))
+            '非严格 Modrinth 上传模式下写入分发继承元数据（不进入 overrides）
+            If Not ModrinthUploadMode Then
+                Try
+                    Dim PackInfo = ModpackInfo.Load(TargetInstance.PathVersion)
+                    Dim DistMeta = ModpackArchive.BuildDistributionMetadata(PackInfo)
+                    If DistMeta IsNot Nothing Then
+                        FileUtils.Write(CacheFolder & "modpack\" & ModpackInfo.MetadataFileName, DistMeta.ToString(Newtonsoft.Json.Formatting.Indented))
+                        Logger.Info($"已随整合包写入分发元数据 {ModpackInfo.MetadataFileName}")
+                    End If
+                Catch ex As Exception
+                    Logger.Warn(ex, "写入整合包分发元数据失败", LogBehavior.None)
+                End Try
+            End If
             '打包
             If IncludePCL Then
                 '首次压缩整合包
@@ -722,7 +770,21 @@ Public Class PageInstanceExport
 
         '启动
         Dim MainLoader As New LoaderCombo(Of String)(LoaderName, Loaders) With {.OnStateChanged = AddressOf LoaderStateChangedHintOnly}
-        MainLoader.Start()
+        Dim Root = PackDirectory.Resolve(TargetInstance.PathVersion)
+        If Root Is Nothing OrElse McInstanceLock.IsLocked(TargetInstance) OrElse ModpackManager.IsManaging(Root) OrElse
+           ModpackStore.InUse(Root) OrElse Not ActiveExports.TryAdd(Root, 0) Then
+            Hint("此实例正在使用或有未完成的整合包更新。", HintType.Red)
+            Return
+        End If
+        AddHandler MainLoader.OnStateChangedUi, Sub(Sender, State, Previous)
+            If State <> LoadState.Loading AndAlso State <> LoadState.Waiting Then ActiveExports.TryRemove(Root, Nothing)
+        End Sub
+        Try
+            MainLoader.Start()
+        Catch
+            ActiveExports.TryRemove(Root, Nothing)
+            Throw
+        End Try
         LoaderTaskbarAdd(MainLoader)
         FrmMain.BtnExtraDownload.ShowRefresh()
         FrmMain.BtnExtraDownload.Ribble()

@@ -239,44 +239,52 @@ Public Module ModMinecraft
         ''' </summary>
         Public ReadOnly Property PathIndie As String
             Get
-                If Not Settings.HasSaved("VersionArgumentIndieV2", Instance:=Me) Then
-                    If Not IsLoaded Then Load()
-                    '决定该版本是否应该被隔离
-                    Dim ShouldBeIndie =
-                    Function() As Boolean
-                        '从老的版本独立设置中迁移：-1 未决定，0 使用全局设置，1 手动开启，2 手动关闭
-                        If Settings.HasSaved("VersionArgumentIndie", Instance:=Me) AndAlso Settings.Get(Of Integer)("VersionArgumentIndie", Instance:=Me) > 0 Then
-                            Logger.Info($"版本隔离初始化（{Name}）：从老的版本独立设置中迁移")
-                            Return Settings.Get(Of Integer)("VersionArgumentIndie", Instance:=Me) = 1
-                        End If
-                        '若版本文件夹下包含 mods 或 saves 文件夹，则自动开启版本隔离
-                        Dim ModFolder = DirectoryUtils.GetInfo(PathVersion & "mods\")
-                        Dim SaveFolder = DirectoryUtils.GetInfo(PathVersion & "saves\")
-                        If (ModFolder.Exists AndAlso ModFolder.EnumerateFiles.Any) OrElse (SaveFolder.Exists AndAlso SaveFolder.EnumerateDirectories.Any) Then
-                            Logger.Info($"版本隔离初始化（{Name}）：版本文件夹下存在 mods 或 saves 文件夹，自动开启")
-                            Return True
-                        End If
-                        '根据全局的默认设置决定是否隔离
-                        Dim IsRelease As Boolean = State <> McInstanceState.Fool AndAlso State <> McInstanceState.Old AndAlso State <> McInstanceState.Snapshot
-                        Logger.Info($"版本隔离初始化（{Name}）：从全局默认设置中（{Settings.Get(Of Integer)("LaunchArgumentIndieV2")}）判断，State {State}，IsRelease {IsRelease}，Modable {Modable}")
-                        Select Case Settings.Get(Of Integer)("LaunchArgumentIndieV2")
-                            Case 0 '关闭
-                                Return False
-                            Case 1 '仅隔离可安装 Mod 的版本
-                                Return Modable
-                            Case 2 '仅隔离非正式版
-                                Return Not IsRelease
-                            Case 3 '隔离非正式版与可安装 Mod 的版本
-                                Return Not IsRelease OrElse Modable
-                            Case Else '隔离所有版本
-                                Return True
-                        End Select
-                    End Function
-                    Settings.Set("VersionArgumentIndieV2", ShouldBeIndie(), Instance:=Me)
-                End If
-                Return If(Settings.Get(Of Boolean)("VersionArgumentIndieV2", Instance:=Me), PathVersion, McFolderSelected)
+                Return ResolveGameDirectory(True)
             End Get
         End Property
+
+        '预览已加载的实例时沿用同一套隔离规则，但不替玩家保存设置。
+        Friend Function ResolveGameDirectory(Persist As Boolean, Optional AllowLoad As Boolean = True) As String
+            If Not Settings.HasSaved("VersionArgumentIndieV2", Instance:=Me) Then
+                If AllowLoad AndAlso Not IsLoaded Then Load()
+                '决定该版本是否应该被隔离
+                Dim IsModable = If(AllowLoad, Modable, Version.ModLoaders.Flags.Any OrElse DisplayType = McInstanceCardType.API)
+                Dim ShouldBeIndie =
+                Function() As Boolean
+                    '从老的版本独立设置中迁移：-1 未决定，0 使用全局设置，1 手动开启，2 手动关闭
+                    If Settings.HasSaved("VersionArgumentIndie", Instance:=Me) AndAlso Settings.Get(Of Integer)("VersionArgumentIndie", Instance:=Me) > 0 Then
+                        Logger.Info($"版本隔离初始化（{Name}）：从老的版本独立设置中迁移")
+                        Return Settings.Get(Of Integer)("VersionArgumentIndie", Instance:=Me) = 1
+                    End If
+                    '若版本文件夹下包含 mods 或 saves 文件夹，则自动开启版本隔离
+                    Dim ModFolder = DirectoryUtils.GetInfo(PathVersion & "mods\")
+                    Dim SaveFolder = DirectoryUtils.GetInfo(PathVersion & "saves\")
+                    If (ModFolder.Exists AndAlso ModFolder.EnumerateFiles.Any) OrElse (SaveFolder.Exists AndAlso SaveFolder.EnumerateDirectories.Any) Then
+                        Logger.Info($"版本隔离初始化（{Name}）：版本文件夹下存在 mods 或 saves 文件夹，自动开启")
+                        Return True
+                    End If
+                    '根据全局的默认设置决定是否隔离
+                    Dim IsRelease As Boolean = State <> McInstanceState.Fool AndAlso State <> McInstanceState.Old AndAlso State <> McInstanceState.Snapshot
+                    Logger.Info($"版本隔离初始化（{Name}）：从全局默认设置中（{Settings.Get(Of Integer)("LaunchArgumentIndieV2")}）判断，State {State}，IsRelease {IsRelease}，Modable {IsModable}")
+                    Select Case Settings.Get(Of Integer)("LaunchArgumentIndieV2")
+                        Case 0 '关闭
+                            Return False
+                        Case 1 '仅隔离可安装 Mod 的版本
+                            Return IsModable
+                        Case 2 '仅隔离非正式版
+                            Return Not IsRelease
+                        Case 3 '隔离非正式版与可安装 Mod 的版本
+                            Return Not IsRelease OrElse IsModable
+                        Case Else '隔离所有版本
+                            Return True
+                    End Select
+                End Function
+                Dim Isolated = ShouldBeIndie()
+                If Not Persist Then Return If(Isolated, PathVersion, McFolderSelected)
+                Settings.Set("VersionArgumentIndieV2", Isolated, Instance:=Me)
+            End If
+            Return If(Settings.Get(Of Boolean)("VersionArgumentIndieV2", Instance:=Me), PathVersion, McFolderSelected)
+        End Function
 
         ''' <summary>
         ''' 该版本的版本文件夹名称。
@@ -302,6 +310,13 @@ Public Module ModMinecraft
         ''' 显示的版本图标。
         ''' </summary>
         Public Logo As String
+
+        '旧版保存的自定义图标可能是移动实例前的绝对路径。概览与整合包页共用同一解析规则。
+        Friend ReadOnly Property DisplayLogo As String
+            Get
+                Return If(Logo IsNot Nothing AndAlso Logo.EndsWithF("PCL\Logo.png"), PathVersion & "PCL\Logo.png", Logo)
+            End Get
+        End Property
         ''' <summary>
         ''' 是否为收藏的版本。
         ''' </summary>
@@ -513,7 +528,6 @@ Recheck:
         ''' </summary>
         Public ReadOnly Property JsonVersion As JObject
             Get
-                Static JsonVersionInited As Boolean = False
                 If Not JsonVersionInited Then
                     JsonVersionInited = True
                     Try
@@ -532,6 +546,7 @@ Recheck:
                 Return _JsonVersion
             End Get
         End Property
+        Private JsonVersionInited As Boolean
         Private _JsonVersion As JObject = Nothing
 
         ''' <summary>
@@ -628,6 +643,14 @@ Recheck:
         ''' 加载 Minecraft 版本的详细信息。不使用其缓存，且会更新缓存。
         ''' </summary>
         Public Function Load() As McInstance
+            Return Load(CancellationToken.None, SaveCache:=True)
+        End Function
+        '安装清单中可能包含版本 JSON 没有的组件，例如作为 Mod 安装的 OptiFine。
+        Friend Function PrepareManagement(Token As CancellationToken) As McInstance
+            Dim Candidate As New McInstance(PathVersion) With {.Version = _Version}
+            Return Candidate.Load(Token, SaveCache:=False)
+        End Function
+        Private Function Load(Token As CancellationToken, SaveCache As Boolean) As McInstance
             Try
                 '检查版本，若出错则跳过数据确定阶段
                 If Not Check() Then GoTo ExitDataLoad
@@ -662,7 +685,36 @@ Recheck:
                         End If
                 End Select
 #End Region
+                If State <> McInstanceState.Error Then
+                    Dim GameFolder = ResolveGameDirectory(Persist:=False, AllowLoad:=False)
+                    Dim Manifest As McInstallManifest = Configs.McInstallManifest.Get(Config)
+                    If Manifest IsNot Nothing AndAlso Manifest.SchemaVersion <= Versions.McInstallManifestVersion Then
+                        If Manifest.ManagedFiles.Any(Function(File) File.Component IsNot Nothing) Then
+                            Dim LatestManifest = Manifest.RefreshModComponents(GameFolder)
+                            If LatestManifest IsNot Manifest Then
+                                Manifest = LatestManifest
+                                If SaveCache Then
+                                    Configs.McInstallManifest.Set(Manifest, Config)
+                                    Config.Save()
+                                End If
+                            End If
+                        End If
+                        If Manifest.Components?.OptiFineVersion IsNot Nothing AndAlso Not Version.HasOptiFine Then
+                            Version.OptiFine = Manifest.Components.OptiFineVersion.AfterLast("HD_").AfterFirst("_")
+                            Version.OptiFineAsMod = Manifest.ManagedFiles.Any(Function(File) File.Component = "OptiFine")
+                        End If
+                    End If
+                    If Not Version.HasOptiFine AndAlso Version.ModLoaders <> ModLoaders.None AndAlso Version.Valid Then
+                        Dim Detected = McInstallManifest.DetectOptiFineMod(GameFolder, Version.VanillaName,
+                            Version.ModLoaders.HasFlagF(ModLoaders.LiteLoader) OrElse (Version.ModLoaders.HasFlagF(ModLoaders.Forge) AndAlso Version.Vanilla.Major < 13))
+                        If Detected IsNot Nothing Then
+                            Version.OptiFine = Detected
+                            Version.OptiFineAsMod = True
+                        End If
+                    End If
+                End If
 ExitDataLoad:
+                If Token.IsCancellationRequested Then Return Me
                 '确定版本图标
                 Logo = ReadIni(PathVersion & "PCL\Setup.ini", "Logo", "")
                 If Logo = "" OrElse Not CType(ReadIni(PathVersion & "PCL\Setup.ini", "LogoCustom", False), Boolean) Then
@@ -696,6 +748,7 @@ ExitDataLoad:
                 '确定版本显示种类
                 DisplayType = ReadIni(PathVersion & "PCL\Setup.ini", "DisplayType", McInstanceCardType.Auto)
                 '写入缓存
+                If Not SaveCache Then Return Me '异步预览不写实例缓存，避免已取消的请求污染磁盘
                 If DirectoryUtils.Exists(PathVersion) Then
                     WriteIni(PathVersion & "PCL\Setup.ini", "State", State)
                     WriteIni(PathVersion & "PCL\Setup.ini", "Info", Info)
@@ -721,6 +774,25 @@ ExitDataLoad:
             End Try
             Return Me
         End Function
+        '仅在 UI 线程确认请求仍有效后发布快照，保留原实例引用及其配置缓存。
+        Friend Sub ApplyLoadedInfo(Loaded As McInstance)
+            If PathVersion <> Loaded.PathVersion OrElse Not Loaded.IsLoaded Then Throw New ArgumentException(NameOf(Loaded))
+            _JsonText = Loaded._JsonText
+            _JsonObject = Loaded._JsonObject
+            If Loaded.JsonVersionInited Then
+                _JsonVersion = Loaded._JsonVersion
+                JsonVersionInited = True
+            End If
+            IsHmclFormatJson = Loaded.IsHmclFormatJson
+            _InheritName = Loaded._InheritName
+            _Version = Loaded._Version
+            State = Loaded.State
+            Info = Loaded.Info
+            Logo = Loaded.Logo
+            IsStar = Loaded.IsStar
+            DisplayType = Loaded.DisplayType
+            IsLoaded = True
+        End Sub
         Public IsLoaded As Boolean = False
         ''' <summary>
         ''' 根据当前组件信息刷新版本描述。
@@ -795,11 +867,7 @@ ExitDataLoad:
                 End If
                 'Logo
                 Try
-                    If Logo.EndsWithF("PCL\Logo.png") Then
-                        NewItem.Logo = PathVersion & "PCL\Logo.png" '修复老版本中，存储的自定义 Logo 使用完整路径，导致移动后无法加载的 Bug
-                    Else
-                        NewItem.Logo = Logo
-                    End If
+                    NewItem.Logo = DisplayLogo
                 Catch ex As Exception
                     Logger.Error(ex, "加载版本图标失败", LogBehavior.Toast)
                     NewItem.Logo = "pack://application:,,,/images/Blocks/RedstoneBlock.png"
@@ -812,6 +880,7 @@ ExitDataLoad:
         ''' 重命名 MC 版本。
         ''' </summary>
         Public Function Rename(NewName As String) As McInstance
+            If PackInstaller.IsUpdatingInstance(PathVersion) Then Throw New IOException("该实例正在更新资源，请稍后再重命名。")
             Dim OldName = Name
             Dim OldPath = PathVersion
             Dim NewPath = PathUtils.AddSlashSuffix(Path.Combine(PathUtils.RemoveLastPart(OldPath), NewName))
@@ -873,7 +942,7 @@ ExitDataLoad:
         Private Shared ReadOnly LockedPaths As New ConcurrentDictionary(Of String, IWorker)(StringComparer.OrdinalIgnoreCase)
         Friend Shared ReadOnly Property IsAnyLocked As Boolean
             Get
-                Return Not LockedPaths.IsEmpty
+                Return Not LockedPaths.IsEmpty OrElse PackInstaller.HasActive
             End Get
         End Property
         ''' <summary>
@@ -882,7 +951,7 @@ ExitDataLoad:
         ''' </summary>
         Public Shared Function TryAcquire(Worker As IWorker, InstancePath As String) As Boolean
             InstancePath = PathUtils.ForCompare(InstancePath)
-            If Not LockedPaths.TryAdd(InstancePath, Worker) Then Return False
+            If PackInstaller.IsUpdatingInstance(InstancePath) OrElse Not LockedPaths.TryAdd(InstancePath, Worker) Then Return False
             AddHandler Worker.Stopped, Sub() LockedPaths.TryRemove(InstancePath, Nothing)
             Return True
         End Function
@@ -1094,8 +1163,16 @@ OnLoaded:
                             Version.ReleaseTime = ReadIni(Instance.PathVersion & "PCL\Setup.ini", "ReleaseTime", New Date(1970, 1, 1, 15, 0, 0))
                             Version.IsFool = Version.IsFool OrElse Instance.State = McInstance.McInstanceState.Fool
                             Version.IsSnapshot = Version.IsSnapshot OrElse Instance.State = McInstance.McInstanceState.Snapshot OrElse Instance.Name.ContainsIgnoreCase("combat")
+                            If Instance.State <> McInstance.McInstanceState.Error AndAlso Not Version.HasOptiFine AndAlso Version.ModLoaders <> ModLoaders.None AndAlso Version.Valid Then
+                                Dim Detected = McInstallManifest.DetectOptiFineMod(Instance.ResolveGameDirectory(False, AllowLoad:=False), Version.VanillaName,
+                                    Version.ModLoaders.HasFlagF(ModLoaders.LiteLoader) OrElse (Version.ModLoaders.HasFlagF(ModLoaders.Forge) AndAlso Version.Vanilla.Major < 13))
+                                If Detected IsNot Nothing Then
+                                    Version.OptiFine = Detected
+                                    Version.OptiFineAsMod = True
+                                End If
+                            End If
                             Instance.Version = Version
-                            If Manifest IsNot Nothing Then Instance.RefreshInfo()
+                            If Manifest IsNot Nothing OrElse Version.OptiFineAsMod Then Instance.RefreshInfo()
                         Else
                             Instance.Load()
                         End If

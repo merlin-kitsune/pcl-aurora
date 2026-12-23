@@ -112,7 +112,8 @@ Public Class MyResourceItem
             TargetLoader = FrmMain.PageCurrent.Additional(3)
         End If
         FrmMain.PageChange(New FormMain.PageStackData With {.Page = FormMain.PageType.ResourceDetail,
-                           .Additional = {sender.Tag, Titles, TargetInstance, TargetLoader, TargetType}})
+                           .Additional = {sender.Tag, Titles, TargetInstance, TargetLoader, TargetType},
+                           .DownloadTarget = FrmMain.PageCurrent.DownloadTarget?.ForProject(DirectCast(sender.Tag, ResourceProject).Types)})
     End Sub
 
     '鼠标点击判定

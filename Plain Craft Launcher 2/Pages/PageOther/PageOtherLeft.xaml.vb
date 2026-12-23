@@ -142,18 +142,8 @@ Public Class PageOtherLeft
             Case 1
                 Feedback(True, False)
             Case 2
-                OpenWebsite("https://github.com/merlin-kitsune/pcl-reborn/issues")
+                OpenWebsite("https://github.com/merlin-kitsune/pcl-aurora/issues")
         End Select
-    End Sub
-    Private Sub TryVote(sender As Object, e As RouteEventArgs) Handles ItemVote.Changed
-        If Not ItemVote.Checked Then Return
-        TryVote()
-        e.Handled = True
-    End Sub
-    Public Shared Sub TryVote()
-        If MyMsgBox("是否要打开新功能投票网页？" & vbCrLf & "如果无法打开该网页，请使用 VPN 改善网络环境。",
-                    "新功能投票", "打开", "取消") = 2 Then Return
-        OpenWebsite("https://github.com/merlin-kitsune/pcl-reborn/issues")
     End Sub
 
 End Class

@@ -83,6 +83,27 @@ public class WikiEntry {
     });
 
     /// <summary>
+    /// 按平台和 Slug 查找，保留原列表中的首个匹配项。
+    /// </summary>
+    public static WikiEntry? FindBySlug(ResourcePlatforms platform, string slug) {
+        return BySlug.Value.TryGetValue((platform, slug), out var entry) ? entry : null;
+    }
+
+    /// <summary>在批量加载 Mod 时提前在工作线程构建索引。</summary>
+    public static void PrepareLookup() => _ = BySlug.Value;
+
+    private static readonly Lazy<Dictionary<(ResourcePlatforms, string), WikiEntry>> BySlug = new(() => {
+        Dictionary<(ResourcePlatforms, string), WikiEntry> index = [];
+        foreach (var entry in All.Value) {
+            foreach (var pair in entry.Slugs) {
+                var key = (pair.Key, pair.Value);
+                if (!index.ContainsKey(key)) index.Add(key, entry);
+            }
+        }
+        return index;
+    });
+
+    /// <summary>
     /// 内置数据库的内容指纹（SHA-256），用于判断启动器更新后内置数据是否发生变化。
     /// </summary>
     public static string BuiltinSignature {

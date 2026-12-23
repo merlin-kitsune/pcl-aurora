@@ -49,6 +49,32 @@ Public Class MyListItem
     '勾选条
     Public RectCheck As Border
 
+    '副标题（按需懒加载，不影响无副标题的常规列表项）
+    Private _LabSubtitle As TextBlock = Nothing
+    Public ReadOnly Property LabSubtitle As TextBlock
+        Get
+            If _LabSubtitle Is Nothing Then
+                Dim Lab As New TextBlock With {
+                    .Name = "LabSubtitle",
+                    .SnapsToDevicePixels = False,
+                    .UseLayoutRounding = False,
+                    .HorizontalAlignment = HorizontalAlignment.Left,
+                    .VerticalAlignment = VerticalAlignment.Bottom,
+                    .IsHitTestVisible = False,
+                    .TextTrimming = TextTrimming.CharacterEllipsis,
+                    .Visibility = Visibility.Collapsed,
+                    .FontSize = 12,
+                    .Opacity = 0.4
+                }
+                Lab.SetResourceReference(TextBlock.ForegroundProperty, "ColorBrushGray1")
+                SetColumn(Lab, 1)
+                PanTitle.Children.Add(Lab)
+                _LabSubtitle = Lab
+            End If
+            Return _LabSubtitle
+        End Get
+    End Property
+
     '副文本
     Private _LabInfo As TextBlock = Nothing
     Public ReadOnly Property LabInfo As TextBlock
@@ -177,7 +203,66 @@ Public Class MyListItem
             SetValue(TitleProperty, value.ReplaceLineEndings(""))
         End Set
     End Property
-    Public Shared ReadOnly TitleProperty As DependencyProperty = DependencyProperty.Register("Title", GetType(String), GetType(MyListItem))
+    Public Shared ReadOnly TitleProperty As DependencyProperty = DependencyProperty.Register("Title", GetType(String), GetType(MyListItem), New PropertyMetadata(Nothing, AddressOf OnTitleChanged))
+    Private Shared Sub OnTitleChanged(d As DependencyObject, e As DependencyPropertyChangedEventArgs)
+        DirectCast(d, MyListItem).UpdateTitleColumns(ResetToAuto:=True)
+    End Sub
+
+    '副标题
+    Private _SubTitle As String = ""
+    Public Property SubTitle As String
+        Get
+            Return _SubTitle
+        End Get
+        Set(value As String)
+            Dim Normalized = If(value, "").ReplaceLineEndings("")
+            If _SubTitle = Normalized Then Return
+            _SubTitle = Normalized
+            If Normalized = "" Then
+                If _LabSubtitle IsNot Nothing Then
+                    _LabSubtitle.Text = ""
+                    _LabSubtitle.Visibility = Visibility.Collapsed
+                End If
+                ColumnTitle.Width = New GridLength(1, GridUnitType.Star)
+                ColumnSubtitle.Width = New GridLength(0)
+            Else
+                LabSubtitle.Text = Normalized
+                LabSubtitle.Visibility = Visibility.Visible
+                UpdateTitleColumns(ResetToAuto:=True)
+            End If
+        End Set
+    End Property
+
+    Private Sub UpdateTitleColumns() Handles PanTitle.SizeChanged, LabTitle.SizeChanged
+        UpdateTitleColumns(ResetToAuto:=False)
+    End Sub
+    Private Sub UpdateTitleColumns(ResetToAuto As Boolean)
+        If _SubTitle = "" Then
+            If Not ColumnTitle.Width.IsStar OrElse ColumnSubtitle.Width.Value <> 0 Then
+                ColumnTitle.Width = New GridLength(1, GridUnitType.Star)
+                ColumnSubtitle.Width = New GridLength(0)
+            End If
+            Return
+        End If
+        If ResetToAuto OrElse PanTitle.ActualWidth <= 0 Then
+            If Not ColumnTitle.Width.IsAuto OrElse Not ColumnSubtitle.Width.IsStar Then
+                ColumnTitle.Width = GridLength.Auto
+                ColumnSubtitle.Width = New GridLength(1, GridUnitType.Star)
+            End If
+            Return
+        End If
+        If ColumnTitle.Width.IsAuto Then
+            If ColumnSubtitle.ActualWidth < 0.5 AndAlso LabTitle.ActualWidth >= PanTitle.ActualWidth - 0.5 Then
+                ColumnTitle.Width = New GridLength(1, GridUnitType.Star)
+                ColumnSubtitle.Width = New GridLength(0)
+            End If
+        ElseIf ColumnTitle.Width.IsStar Then
+            If Not LabTitle.IsTextTrimmed AndAlso LabTitle.ActualWidth < PanTitle.ActualWidth - 1 Then
+                ColumnTitle.Width = GridLength.Auto
+                ColumnSubtitle.Width = New GridLength(1, GridUnitType.Star)
+            End If
+        End If
+    End Sub
 
     '字号
     Public Property FontSize As Double
@@ -206,13 +291,36 @@ Public Class MyListItem
     End Property
 
     '图片
+    '资源列表的图标可来自平台缓存或压缩包。复用 MyImage 以失效上一次绑定的异步请求。
+    Private ResourceIcon As MyImage
+    Friend Sub SetResourceIcon(Url As String, Preview As Lazy(Of ImageSource))
+        If ResourceIcon Is Nothing Then
+            Logo = ""
+            Dim Picture = New MyImage With {.Width = 34, .Height = 34, .IsHitTestVisible = False,
+                .Clip = New RectangleGeometry(New Rect(0, 0, 34, 34), 6, 6)}
+            RenderOptions.SetBitmapScalingMode(Picture, BitmapScalingMode.HighQuality)
+            SetColumn(Picture, 2)
+            SetRowSpan(Picture, 4)
+            Children.Add(Picture)
+            ResourceIcon = Picture
+            PathLogo = Picture
+            OnSizeChanged()
+        End If
+        ResourceIcon.SetPackIcon(Url, Preview)
+    End Sub
+
     Private _Logo As String = ""
     Public Property Logo As String
         Get
             Return _Logo
         End Get
         Set(value As String)
-            If _Logo = value Then Return
+            If ResourceIcon IsNot Nothing Then
+                ResourceIcon.ClearIcon()
+                ResourceIcon = Nothing
+            ElseIf _Logo = value Then
+                Return
+            End If
             _Logo = value
             '删除旧 Logo
             If Not IsNothing(PathLogo) Then Children.Remove(PathLogo)
@@ -329,14 +437,16 @@ Public Class MyListItem
     Private Sub OnSizeChanged() Handles Me.SizeChanged
         ColumnCheck.Width = New GridLength(If(_Type = CheckType.None OrElse _Type = CheckType.Clickable, If(Height < 40, 4, 2), 6))
         ColumnLogo.Width = New GridLength(If(_Logo = "", 0, 34) + If(Height < 40, 0, 4))
-        If PathLogo IsNot Nothing Then
+        If ResourceIcon IsNot Nothing Then
+            ColumnLogo.Width = New GridLength(41)
+        ElseIf PathLogo IsNot Nothing Then
             If _Logo.EndsWithF(".png", True) OrElse _Logo.EndsWithF(".jpg", True) OrElse _Logo.EndsWithF(".webp", True) Then
                 PathLogo.Margin = New Thickness(4, 5, 3, 5)
             Else
                 PathLogo.Margin = New Thickness(If(Height < 40, 6, 8), 8, If(Height < 40, 4, 6), 8)
             End If
         End If
-        LabTitle.Margin = New Thickness(4, 0, 0, If(Height < 40, 0, 2))
+        PanTitle.Margin = New Thickness(4, 0, 0, If(Height < 40, 0, 2))
     End Sub
 
     '勾选状态

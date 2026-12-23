@@ -48,6 +48,7 @@ Public Class PageDownloadLeft
     ''' </summary>
     Public Sub PageChange(ID As FormMain.PageSubType)
         If PageID = ID Then Return
+        If FrmMain.PageCurrent.Page = FormMain.PageType.Download Then FrmMain.PageCurrent.DownloadTarget = Nothing
         AniControlEnabled += 1
         Try
             PageChangeRun(PageGet(ID))

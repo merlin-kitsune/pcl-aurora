@@ -144,9 +144,10 @@ Public Class PageSetupLaunch
     Public Sub RefreshRam(ShowAnim As Boolean)
         If LabRamGame Is Nothing OrElse LabRamUsed Is Nothing OrElse FrmMain.PageCurrent <> FormMain.PageType.Setup OrElse FrmSetupLeft.PageID <> FormMain.PageSubType.SetupLaunch Then Return
         '获取内存情况
-        Dim RamGame As Double = Math.Round(GetRam(McInstanceSelected, False), 5)
+        Dim AvailableBytes = My.Computer.Info.AvailablePhysicalMemory
+        Dim RamGame As Double = Math.Round(GetRam(McInstanceSelected, False, AvailableBytes), 5)
         Dim RamTotal As Double = Math.Round(My.Computer.Info.TotalPhysicalMemory / 1024 / 1024 / 1024, 1)
-        Dim RamAvailable As Double = Math.Round(My.Computer.Info.AvailablePhysicalMemory / 1024 / 1024 / 1024, 1)
+        Dim RamAvailable As Double = Math.Round(AvailableBytes / 1024 / 1024 / 1024, 1)
         Dim RamGameActual As Double = Math.Round(Math.Min(RamGame, RamAvailable), 5)
         Dim RamUsed As Double = Math.Round(RamTotal - RamAvailable, 5)
         Dim RamEmpty As Double = Math.Round((RamTotal - RamUsed - RamGame).Clamp(0, 1000), 1)
@@ -270,81 +271,8 @@ Public Class PageSetupLaunch
     ''' <summary>
     ''' 获取当前设置的 RAM 值。单位为 GB。
     ''' </summary>
-    Public Shared Function GetRam(Instance As McInstance, UseVersionJavaSetup As Boolean) As Double
-
-        '------------------------------------------
-        ' 修改下方代码时需要一并修改 PageInstanceSetup
-        '------------------------------------------
-
-        Dim RamGive As Double
-        If Settings.Get(Of Integer)("LaunchRamType") = 0 Then
-            '自动配置
-            Dim RamAvailable As Double = Math.Round(My.Computer.Info.AvailablePhysicalMemory / 1024 / 1024 / 1024 * 10) / 10
-            '确定需求的内存值
-            Dim RamMininum As Double '无论如何也需要保证的最低限度内存
-            Dim RamTarget1 As Double '估计能勉强带动了的内存
-            Dim RamTarget2 As Double '估计没啥问题了的内存
-            Dim RamTarget3 As Double '放一百万个材质和 Mod 和光影需要的内存
-            If Instance IsNot Nothing AndAlso Not Instance.IsLoaded Then Instance.Load()
-            If Instance IsNot Nothing AndAlso Instance.Modable Then
-                '可安装 Mod 的版本
-                Dim ModDir = DirectoryUtils.GetInfo(Instance.PathIndie & "mods\")
-                Dim ModCount As Integer = If(ModDir.Exists, ModDir.GetFiles.Count(Function(f) {".jar", ".zip", ".litemod"}.Contains(f.Extension.Lower)), 0)
-                RamMininum = 0.5 + ModCount / 150
-                RamTarget1 = 1.5 + ModCount / 90
-                RamTarget2 = 2.7 + ModCount / 50
-                RamTarget3 = 4.5 + ModCount / 25
-            ElseIf Instance IsNot Nothing AndAlso Instance.Version.HasOptiFine Then
-                'OptiFine 版本
-                RamMininum = 0.5
-                RamTarget1 = 1.5
-                RamTarget2 = 3
-                RamTarget3 = 5
-            Else
-                '普通版本
-                RamMininum = 0.5
-                RamTarget1 = 1.5
-                RamTarget2 = 2.5
-                RamTarget3 = 4
-            End If
-            Dim RamDelta As Double
-            '预分配内存，阶段一，0 ~ T1，100%
-            RamDelta = RamTarget1
-            RamGive += Math.Min(RamAvailable, RamDelta)
-            RamAvailable -= RamDelta
-            If RamAvailable < 0.1 Then GoTo PreFin
-            '预分配内存，阶段二，T1 ~ T2，70%
-            RamDelta = RamTarget2 - RamTarget1
-            RamGive += Math.Min(RamAvailable * 0.7, RamDelta)
-            RamAvailable -= RamDelta / 0.7
-            If RamAvailable < 0.1 Then GoTo PreFin
-            '预分配内存，阶段三，T2 ~ T3，40%
-            RamDelta = RamTarget3 - RamTarget2
-            RamGive += Math.Min(RamAvailable * 0.4, RamDelta)
-            RamAvailable -= RamDelta / 0.4
-            If RamAvailable < 0.1 Then GoTo PreFin
-            '预分配内存，阶段四，T3 ~ T3 * 2，15%
-            RamDelta = RamTarget3
-            RamGive += Math.Min(RamAvailable * 0.15, RamDelta)
-            RamAvailable -= RamDelta / 0.15
-            If RamAvailable < 0.1 Then GoTo PreFin
-PreFin:
-            '不低于最低值
-            RamGive = Math.Round(Math.Max(RamGive, RamMininum), 1)
-        Else
-            '手动配置
-            Dim Value = Settings.Get(Of Integer)("LaunchRamCustom")
-            If Value <= 12 Then
-                RamGive = Value * 0.1 + 0.3
-            ElseIf Value <= 25 Then
-                RamGive = (Value - 12) * 0.5 + 1.5
-            ElseIf Value <= 33 Then
-                RamGive = (Value - 25) * 1 + 8
-            Else
-                RamGive = (Value - 33) * 2 + 16
-            End If
-        End If
-        Return RamGive
+    Public Shared Function GetRam(Instance As McInstance, UseVersionJavaSetup As Boolean, Optional AvailableBytes As ULong? = Nothing) As Double
+        Return New GameMemoryPlan(Instance, False, If(AvailableBytes, My.Computer.Info.AvailablePhysicalMemory)).SizeGiB
     End Function
 
 #End Region
@@ -463,10 +391,9 @@ PreFin:
     Private Sub CheckArgumentRam_Change() Handles CheckArgumentRam.Change
         If AniControlEnabled <> 0 Then Return
         If Not CheckArgumentRam.Checked Then Return
-        If MyMsgBox("内存优化会显著延长启动耗时，建议仅在内存不足时开启。" & vbCrLf &
-                    "如果你在使用机械硬盘，这还可能导致一小段时间的严重卡顿。" &
-                    If(WindowsUtils.HasAdminRole(), "", $"{vbCrLf}{vbCrLf}每次启动游戏，PCL 都需要申请管理员权限以进行内存优化。{vbCrLf}若想自动授予权限，可以右键 PCL，打开 属性 → 兼容性 → 以管理员身份运行此程序。"),
-                    "提醒", "确定", "取消") = 2 Then
+        If MyMsgBox("启动游戏前，PCL 会尝试减少自身和当前用户已最小化应用的物理内存占用。" & vbCrLf &
+                    "切回这些应用时可能短暂卡顿，实际可用内存的变化取决于系统状态。建议仅在内存不足时开启。",
+                    "开启内存优化", "确定", "取消") = 2 Then
             CheckArgumentRam.Checked = False
         End If
     End Sub

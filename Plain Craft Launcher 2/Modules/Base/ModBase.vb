@@ -6,13 +6,18 @@ Public Module ModBase
 #Region "声明"
 
     '下列版本信息由更新器自动修改
-    Public Const VersionBaseName As String = "2.99.6.0" '显示用版本名
-    Public Const CommitHash As String = "" 'Commit Hash，由 GitHub Workflow 自动替换
+    Public Const VersionBaseName As String = "2.100.0.0" '显示用版本名
+    Public Const CommitHash As String = AuroraBuild.Revision 'Commit Hash，由 GitHub Workflow 自动替换
 #If RELEASE Then
-    Public Const VersionCode As Integer = 423 '正式版
+    Public Const VersionCode As Integer = 425 '正式版
 #Else
-    Public Const VersionCode As Integer = 424 '快照版
+    Public Const VersionCode As Integer = 426 '快照版
 #End If
+
+    '沿用 PCL 的公开微软登录应用标识，允许构建时覆盖。
+    Friend Const PclMicrosoftClientId As String = "fe72edc2-3a6f-4280-90e8-e2beb64ce7e1"
+    '沿用原版 PCL 官方发行版的 CurseForge API 密钥（Base64 存储，避免明文入库），允许构建时或运行时覆盖。
+    Friend Const PclCurseForgeKeyBase64 As String = "JDJhJDEwJDdXV1YxV0VMY3dYOFhwN2Q2OE1Icy41Z3JUeVpWYTZTeW55ZVN5TWgxcnNFODluSWEwOXpP"
 
     '版本信息
     Public Const VersionDisplay As String = BuildTypeDisplay & " " & VersionBaseName
@@ -551,20 +556,41 @@ Public Module ModBase
                 Content(Key) = Value
             End If
             '写入文件
-            Dim FileContent As New StringBuilder
-            For Each Pair In Content
-                FileContent.Append(Pair.Key)
-                FileContent.Append(":")
-                FileContent.Append(Pair.Value)
-                FileContent.Append(vbCrLf)
-            Next
-            If Not FileName.Contains(":\") Then FileName = $"{Paths.Base}PCL\{FileName}.ini"
-            '处理相对路径
-            FileName = If(FileName.Contains(":\"), FileName, Paths.Base & FileName)
-            FileUtils.Write(FileName, FileContent.ToString)
+            SaveIni(FileName, Content)
         Catch ex As Exception
             Logger.Error(ex, $"写入文件失败（{FileName} → {Key}:{Value}）", LogBehavior.Toast)
         End Try
+    End Sub
+
+    'Mod 扫描按批次合并已计算的指纹。调用方串行化该缓存文件的写入。
+    Friend Sub WriteModHashes(Changes As Dictionary(Of String, String))
+        If Changes.Count = 0 Then Return
+        Dim FileName = PathTemp & "Cache\ModHash.ini"
+        Try
+            Dim Content = If(IniGetContent(FileName), New ConcurrentDictionary(Of String, String))
+            For Each Pair In Changes
+                Content(Pair.Key) = Pair.Value
+            Next
+            SaveIni(FileName, Content)
+            IniCache(FileName) = Content
+        Catch ex As Exception
+            Logger.Warn(ex, "写入 Mod 指纹缓存失败")
+            IniClearCache(FileName)
+        End Try
+    End Sub
+
+    Private Sub SaveIni(FileName As String, Content As ConcurrentDictionary(Of String, String))
+        Dim FileContent As New StringBuilder
+        For Each Pair In Content
+            FileContent.Append(Pair.Key)
+            FileContent.Append(":")
+            FileContent.Append(Pair.Value)
+            FileContent.Append(vbCrLf)
+        Next
+        If Not FileName.Contains(":\") Then FileName = $"{Paths.Base}PCL\{FileName}.ini"
+        '处理相对路径
+        FileName = If(FileName.Contains(":\"), FileName, Paths.Base & FileName)
+        FileUtils.Write(FileName, FileContent.ToString)
     End Sub
 
     '权限检查

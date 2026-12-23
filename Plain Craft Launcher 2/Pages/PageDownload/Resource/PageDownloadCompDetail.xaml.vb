@@ -21,13 +21,21 @@ Public Class PageDownloadResourceDetail
 
 #Region "加载器"
 
-    Private ResourceFileLoader As New LoaderTask(Of Integer, List(Of ResourceVersion))(
+    Private ReadOnly ResourceFileLoader As New LoaderTask(Of Integer, VersionGroups)(
         "Resource File",
         Sub(Task)
-            LoadPageArguments()
-            Dim Result = ResourceVersion.FromProjectId(Project.Id, Project.Platform)
+            Dim Source = Project, Kind = TargetResourceType, Target = TargetVersion, Loaders = TargetLoaders
+            Dim Result = ResourceVersion.FromProject(Source)
             If Task.IsCanceled Then Return
-            Task.Output = Result
+            Using UiDiagnostics.Track("资源版本分组", Result.Count)
+                Dim Groups = GroupVersions(Result, Source, Kind, Target, Loaders)
+                Dim Worker = Thread.CurrentThread
+                RunInUiWait(
+                Sub()
+                    If Task.IsCanceledWithThread(Worker) OrElse Project IsNot Source OrElse TargetResourceType <> Kind Then Return
+                    Task.Output = Groups
+                End Sub)
+            End Using
         End Sub)
 
     '初始化加载器信息
@@ -74,146 +82,121 @@ Public Class PageDownloadResourceDetail
         End Sub
     End Class
 
-    Private VersionFilter As String
-    Private GroupedDrop As Boolean '是否按 Drop 筛选（1.21 / 1.20 / 1.19 / ...）而非小版本号（1.21.1 / 1.21 / 1.20.4 / ...）
-    Private GroupedOld As Boolean '是否折叠远古版本为一个选项
-    '筛选类型相同的结果（Modrinth 会返回 Mod、服务端插件、数据包混合的列表）
-    Private Function GetResults() As List(Of ResourceVersion)
-        Dim Results As List(Of ResourceVersion) = ResourceFileLoader.Output
-        Select Case TargetResourceType
-            Case ResourceTypes.Any
-                Results = Results.Where(Function(r) r.ResourceType <> ResourceTypes.Plugin).ToList
-            Case ResourceTypes.Shader, ResourceTypes.ResourcePack
-                '不筛选光影和资源包，否则原版光影会因为是资源包格式而被过滤（#6473）
-            Case Else
-                Results = Results.Where(Function(r) r.ResourceType = TargetResourceType).ToList
-        End Select
-        Return Results
-    End Function
-    Private Sub Load_OnFinish()
-        Dim Results = GetResults()
 
-        '初始化筛选器
-        Dim Filters As List(Of String) = Nothing
-        Dim UpdateFilters =
-        Sub()
-            Filters = Results.SelectMany(Function(v) v.GameVersions).Select(Function(v) GetGroupedVersionName(v, GroupedDrop, GroupedOld)).
-                Distinct.OrderByDescending(Function(s) s, Comparer(Of String).Create(Function(x, y) McUtils.CompareVersion(x, y))).ToList
-        End Sub
+    '同一份后台快照服务于初始展示和后续筛选。空字符串代表全部。
+    Private Class VersionGroups
+        Public Filters As List(Of String)
+        Public DefaultFilter As String = ""
+        Public TargetCard As String
+        Public OrderedNames As List(Of String)
+        Public ReadOnly Cards As New Dictionary(Of String, Dictionary(Of String, List(Of ResourceVersion)))
 
-        '确定分组方式
-        GroupedDrop = False : GroupedOld = False
-        UpdateFilters()
-        If Filters.Count < 9 Then GoTo GroupDone
-        GroupedDrop = True : GroupedOld = False
-        UpdateFilters()
-        If Filters.Count < 9 Then GoTo GroupDone
-        GroupedDrop = False : GroupedOld = True
-        UpdateFilters()
-        If Filters.Count < 9 Then GoTo GroupDone
-        GroupedDrop = True : GroupedOld = True
-        UpdateFilters()
-GroupDone:
-
-        'UI 化筛选器
-        PanFilter.Children.Clear()
-        If Filters.Count < 2 Then
-            CardFilter.Visibility = Visibility.Collapsed
-            VersionFilter = Nothing
-        Else
-            CardFilter.Visibility = Visibility.Visible
-            Filters.Insert(0, "全部")
-            '转化为按钮
-            For Each Version As String In Filters
-                Dim NewButton As New MyRadioButton With {
-                    .Text = Version, .Margin = New Thickness(2, 0, 2, 0), .ColorType = MyRadioButton.ColorState.Highlight}
-                NewButton.LabText.Margin = New Thickness(-2, 0, 10, 0)
-                AddHandler NewButton.Check,
-                Sub(sender As MyRadioButton, raiseByMouse As Boolean)
-                    VersionFilter = If(sender.Text = "全部", Nothing, sender.Text)
-                    UpdateFilterResult()
-                End Sub
-                PanFilter.Children.Add(NewButton)
-            Next
-            '自动选择
-            Dim ToCheck As MyRadioButton = Nothing
-            If TargetVersion <> "" Then
-                Dim TargetFile = Results.FirstOrDefault(Function(v) v.GameVersions.Contains(TargetVersion))
-                If TargetFile IsNot Nothing Then
-                    Dim TargetGroup = GetGroupedVersionName(TargetVersion, GroupedDrop, GroupedOld)
-                    For Each Button As MyRadioButton In PanFilter.Children
-                        If Button.Text <> TargetGroup Then Continue For
-                        ToCheck = Button
-                        Exit For
-                    Next
-                End If
+        Public Sub Add(FilterName As String, Name As String, File As ResourceVersion)
+            Dim Group = Cards(FilterName)
+            Dim Files As List(Of ResourceVersion) = Nothing
+            If Not Group.TryGetValue(Name, Files) Then
+                Files = New List(Of ResourceVersion)
+                Group.Add(Name, Files)
             End If
-            If ToCheck Is Nothing Then ToCheck = PanFilter.Children(0)
-            ToCheck.Checked = True
-        End If
+            '先按发布日期遍历每个文件，同一文件的多个快照或远古版本会落在同一张卡片。
+            If Files.Count = 0 OrElse Files(Files.Count - 1) IsNot File Then Files.Add(File)
+        End Sub
+    End Class
 
-        '更新筛选结果（文件列表 UI 化）
-        UpdateFilterResult()
-    End Sub
-    Private Sub UpdateFilterResult()
-        Dim Results = GetResults()
+    Private Shared Function GroupVersions(Results As List(Of ResourceVersion), Source As ResourceProject,
+                                          Kind As ResourceTypes, Target As String, Loaders As ModLoaders) As VersionGroups
+        Select Case Kind
+            Case ResourceTypes.Any
+                Results = Results.Where(Function(r) r.ResourceType <> ResourceTypes.Plugin).ToList()
+            Case ResourceTypes.Shader, ResourceTypes.ResourcePack
+                '原版光影可能使用资源包格式（#6473）。
+            Case Else
+                Results = Results.Where(Function(r) r.ResourceType = Kind).ToList()
+        End Select
+        Dim Groups As New VersionGroups
+        Dim Names = Results.SelectMany(Function(v) v.GameVersions).Select(Function(v) If(v, "")).Distinct().ToList()
+        Dim FilterMap As Dictionary(Of String, String) = Nothing
+        For Mode = 0 To 3
+            Dim ByDrop = (Mode And 1) <> 0, FoldOld = (Mode And 2) <> 0
+            FilterMap = Names.ToDictionary(Function(v) v, Function(v) GetGroupedVersionName(v, ByDrop, FoldOld))
+            Groups.Filters = FilterMap.Values.Distinct().ToList()
+            If Groups.Filters.Count < 9 Then Exit For
+        Next
+        Groups.Filters.Sort(Function(x, y) McUtils.CompareVersion(y, x))
+        Groups.Cards.Add("", New Dictionary(Of String, List(Of ResourceVersion)))
+        For Each FilterName In Groups.Filters
+            Groups.Cards.Add(FilterName, New Dictionary(Of String, List(Of ResourceVersion)))
+        Next
+        If Target <> "" AndAlso FilterMap.ContainsKey(Target) AndAlso Groups.Filters.Count >= 2 Then Groups.DefaultFilter = FilterMap(Target)
+        Groups.TargetCard = If(Target <> "" OrElse Loaders <> ModLoaders.None,
+            $"{If(Loaders <> ModLoaders.None, Loaders.ToString & " ", "")}{Target}（所选版本）", "")
 
-        Dim TargetCardName As String = If(TargetVersion <> "" OrElse TargetLoaders <> ModLoaders.None,
-            $"{If(TargetLoaders <> ModLoaders.None, TargetLoaders.ToString + " ", "")}{TargetVersion}（所选版本）", "")
-        '归类到卡片下
-        Dim Dict As New SortedDictionary(Of String, List(Of ResourceVersion))(New CardSorter(TargetCardName))
-        Dict.Add("其他", New List(Of ResourceVersion))
-        For Each Version As ResourceVersion In Results
-            For Each GameVersion In Version.GameVersions
-                '检查是否符合版本筛选器
-                If VersionFilter IsNot Nothing AndAlso
-                    GetGroupedVersionName(GameVersion, GroupedDrop, GroupedOld) <> VersionFilter Then Continue For
-                '决定添加到哪个卡片
-                Dim VerName As String = GetGroupedVersionName(GameVersion, False, False)
-                '遍历加入的加载器列表
-                Dim Loaders As New List(Of String)
-                If Project.ModLoaders.Flags.Count > 1 AndAlso '工程至少有两个加载器
-                    Version.ResourceType = ResourceTypes.Mod AndAlso '是 Mod
-                    McVersion.IsStandardFormat(VerName) Then '不是 “快照版本” 之类的
-                    Loaders.AddRange(Version.ModLoaders.Flags.Select(Function(f) f.ToString & " "))
+        Dim CardNames = Names.ToDictionary(Function(v) v, Function(v) GetGroupedVersionName(v, False, False))
+        Dim SplitLoaders = Source.ModLoaders.Flags.Count > 1
+        For Each File In Results.Distinct().OrderByDescending(Function(r) r.ReleaseDate)
+            Dim Prefixes = If(SplitLoaders AndAlso File.ResourceType = ResourceTypes.Mod,
+                              File.ModLoaders.Flags.Select(Function(f) f.ToString & " ").ToArray(), Array.Empty(Of String)())
+            For Each Version In File.GameVersions
+                Dim Key = If(Version, "")
+                Dim FilterName = FilterMap(Key), Name = CardNames(Key)
+                If Prefixes.Length > 0 AndAlso McVersion.IsStandardFormat(Name) Then
+                    For Each Prefix In Prefixes
+                        Groups.Add("", Prefix & Name, File)
+                        Groups.Add(FilterName, Prefix & Name, File)
+                    Next
+                Else
+                    Groups.Add("", Name, File)
+                    Groups.Add(FilterName, Name, File)
                 End If
-                If Not Loaders.Any() Then Loaders.Add("") '保底加一个空的，确保它在一张卡片里
-                '实际添加
-                For Each Loader In Loaders
-                    Dim TargetCard As String = Loader & VerName
-                    If Not Dict.ContainsKey(TargetCard) Then Dict.Add(TargetCard, New List(Of ResourceVersion))
-                    If Not Dict(TargetCard).Contains(Version) Then Dict(TargetCard).Add(Version)
-                Next
+                If Groups.TargetCard <> "" AndAlso Version = Target AndAlso
+                   (Loaders = ModLoaders.None OrElse Loaders.Flags.Intersect(File.ModLoaders.Flags).Any()) Then
+                    Groups.Add("", Groups.TargetCard, File)
+                    Groups.Add(FilterName, Groups.TargetCard, File)
+                End If
             Next
         Next
-        '添加筛选的版本的卡片
-        If TargetCardName <> "" AndAlso (VersionFilter Is Nothing OrElse GetGroupedVersionName(TargetVersion, GroupedDrop, GroupedOld).StartsWithF(VersionFilter)) Then
-            Dict.Add(TargetCardName, New List(Of ResourceVersion))
-            For Each Version As ResourceVersion In Results
-                If Version.GameVersions.Contains(TargetVersion) AndAlso
-                   (TargetLoaders = ModLoaders.None OrElse TargetLoaders.Flags.Intersect(Version.ModLoaders.Flags).Any) Then
-                    '检查是否符合版本筛选器
-                    If VersionFilter IsNot Nothing AndAlso
-                        Not Version.GameVersions.Any(Function(v) GetGroupedVersionName(v, GroupedDrop, GroupedOld) = VersionFilter) Then Continue For
-                    If Not Dict(TargetCardName).Contains(Version) Then Dict(TargetCardName).Add(Version)
-                End If
+        Groups.OrderedNames = Groups.Cards("").Keys.OrderBy(Function(k) k, New CardSorter(Groups.TargetCard)).ToList()
+        Return Groups
+    End Function
+
+    Private Sub Load_OnFinish()
+        Dim Groups = ResourceFileLoader.Output
+        If Groups Is Nothing Then Return
+        PanFilter.Children.Clear()
+        CardFilter.Visibility = If(Groups.Filters.Count < 2, Visibility.Collapsed, Visibility.Visible)
+        If Groups.Filters.Count >= 2 Then
+            For Each FilterName In {""}.Concat(Groups.Filters)
+                Dim NewButton As New MyRadioButton With {
+                    .Text = If(FilterName = "", "全部", FilterName), .Margin = New Thickness(2, 0, 2, 0), .ColorType = MyRadioButton.ColorState.Highlight}
+                NewButton.LabText.Margin = New Thickness(-2, 0, 10, 0)
+                PanFilter.Children.Add(NewButton)
+                If FilterName = Groups.DefaultFilter Then NewButton.Checked = True
+                AddHandler NewButton.Check, Sub() UpdateFilterResult(Groups, FilterName)
             Next
         End If
+        UpdateFilterResult(Groups, Groups.DefaultFilter)
+    End Sub
+
+    Private Sub UpdateFilterResult(Groups As VersionGroups, FilterName As String)
+        If Groups IsNot ResourceFileLoader.Output Then Return
+        Dim Dict = Groups.Cards(FilterName)
+        Dim Phase = UiDiagnostics.Track("下载版本卡片", Dict.Count)
+        Dim TargetCardName = Groups.TargetCard
         '转化为 UI
         Try
             PanResults.Children.Clear()
-            For Each Pair As KeyValuePair(Of String, List(Of ResourceVersion)) In Dict
-                If Not Pair.Value.Any() Then Continue For
-                If Pair.Key = TargetCardName.Replace("（所选版本）", "") Then Continue For
+            For Each CardName In Groups.OrderedNames
+                If Not Dict.ContainsKey(CardName) Then Continue For
+                If CardName = TargetCardName.Replace("（所选版本）", "") Then Continue For
                 '增加卡片
-                Dim NewCard As New MyCard With {.Title = Pair.Key, .Margin = New Thickness(0, 0, 0, 15)}
-                Dim NewStack As New StackPanel With {.Margin = New Thickness(20, MyCard.SwapedHeight, 18, 0), .VerticalAlignment = VerticalAlignment.Top, .RenderTransform = New TranslateTransform(0, 0), .Tag = Pair.Value}
+                Dim NewCard As New MyCard With {.Title = CardName, .Margin = New Thickness(0, 0, 0, 15)}
+                Dim NewStack As New StackPanel With {.Margin = New Thickness(20, MyCard.SwapedHeight, 18, 0), .VerticalAlignment = VerticalAlignment.Top, .RenderTransform = New TranslateTransform(0, 0), .Tag = Dict(CardName)}
                 NewCard.Children.Add(NewStack)
                 NewCard.SwapControl = NewStack
                 NewCard.SetContentBuilder(AddressOf InitializeStackResourceVersions)
                 PanResults.Children.Add(NewCard)
                 '确定卡片是否默认展开
-                If Pair.Key = TargetCardName OrElse
+                If CardName = TargetCardName OrElse
                    (FrmMain.PageCurrent.Additional IsNot Nothing AndAlso '#2761
                    CType(FrmMain.PageCurrent.Additional(1), List(Of String)).Contains(NewCard.Title)) Then
                     NewCard.BuildContent()
@@ -221,7 +204,7 @@ GroupDone:
                     NewCard.IsSwapped = True
                 End If
                 '增加提示
-                If Pair.Key = "其他" Then
+                If CardName = "其他" Then
                     NewStack.Children.Add(New MyHint With {.Text = "由于版本信息更新缓慢，可能无法识别刚更新的 MC 版本。几天后即可正常识别。", .Theme = MyHint.Themes.Yellow, .Margin = New Thickness(5, 0, 0, 8)})
                 End If
             Next
@@ -239,13 +222,15 @@ GroupDone:
             End If
         Catch ex As Exception
             Logger.Error(ex, "可视化工程下载列表出错")
+        Finally
+            Phase.Dispose()
         End Try
     End Sub
     ''' <summary>
     ''' 根据卡片中的 StackPanel.Tag 将资源版本列表数据实例化为 UI。
     ''' </summary>
     Private Sub InitializeStackResourceVersions(Stack As StackPanel)
-        Dim Versions = CType(Stack.Tag, List(Of ResourceVersion)).SortByComparison(Function(a, b) a.ReleaseDate > b.ReleaseDate)
+        Dim Versions = CType(Stack.Tag, List(Of ResourceVersion))
         Dim HasDuplicates = Versions.DistinctBy(Function(a) a.Display).Count <> Versions.Count
         Dim Dependences As List(Of String)
         '获取并添加前置信息
@@ -270,22 +255,21 @@ GroupDone:
             '添加结尾间隔
             Stack.Children.Add(New TextBlock With {.Text = "版本列表", .FontSize = 14, .HorizontalAlignment = HorizontalAlignment.Left, .Margin = New Thickness(6, 12, 0, 5)})
         End If
-        '实例化每个元素
-        For Each Version In Versions
-            If Not RestrictMcDownload AndAlso TargetResourceType = ResourceTypes.ModPack Then
-                Stack.Children.Add(Version.ToListItem(AddressOf Install_Click, AddressOf Save_Click, IsBadDisplay:=HasDuplicates))
-            Else
-                Stack.Children.Add(Version.ToListItem(AddressOf Save_Click, IsBadDisplay:=HasDuplicates))
-            End If
-        Next
+        Dim Rows As New MyVirtualList
+        Dim IsPack = Not RestrictMcDownload AndAlso TargetResourceType = ResourceTypes.ModPack
+        Rows.SetRows(Versions.Count, 42,
+        Function(Index, OldRow)
+            If IsPack Then Return Versions(Index).CreateListItem(AddressOf Install_Click, AddressOf Save_Click, IsBadDisplay:=HasDuplicates)
+            Return Versions(Index).CreateListItem(AddressOf Save_Click, IsBadDisplay:=HasDuplicates)
+        End Function)
+        Stack.Children.Add(Rows)
         Stack.Children.Add(New FrameworkElement With {.Height = 18})
         Stack.Tag = Nothing
     End Sub
-    Private Function GetGroupedVersionName(Name As String, GroupedByDrop As Boolean, FoldOld As Boolean) As String
+    Private Shared Function GetGroupedVersionName(Name As String, GroupedByDrop As Boolean, FoldOld As Boolean) As String
+        If String.IsNullOrEmpty(Name) Then Return "其他"
         Dim Drop = McVersion.VersionToDrop(Name)
-        If Name Is Nothing Then
-            Return "其他"
-        ElseIf Name.Contains("w") OrElse Drop = 209 Then
+        If Name.Contains("w") OrElse Drop = 209 Then
             Return "快照版"
         ElseIf Not McVersion.IsStandardFormat(Name) OrElse (FoldOld AndAlso Drop < 120) Then
             Return "远古版"
@@ -301,7 +285,7 @@ GroupDone:
     Private IsFirstInit As Boolean = True
     Public Sub Init() Handles Me.PageEnter
         AniControlEnabled += 1
-        Project = FrmMain.PageCurrent.Additional(0)
+        LoadPageArguments()
         PanBack.ScrollToHome()
 
         '重启加载器
@@ -327,11 +311,15 @@ GroupDone:
     End Sub
 
     '整合包安装
-    Public Sub Install_Click(sender As MyListItem, e As EventArgs)
+    Public Async Sub Install_Click(sender As MyListItem, e As EventArgs)
         Try
 
             '获取基本信息
             Dim File As ResourceVersion = sender.Tag
+            Dim Source = ModpackManager.SourceFor(Project, File)
+            Dim Current = Project
+            If Await Task.Run(Function() ModpackManager.OfferUpdate(Source.Platform, Source, Nothing, File)) Then Return
+            If Current IsNot Project Then Return
             Dim LoaderName As String = $"{Project.Platform} 整合包下载：{Project.TranslatedName} "
 
             '获取版本名
@@ -341,31 +329,7 @@ GroupDone:
             Dim InstanceName As String = MyMsgBoxInput("输入版本名称", "", PackName, New Collection(Of Validate) From {Validate})
             If String.IsNullOrEmpty(InstanceName) Then Return
 
-            '构造步骤加载器
-            Dim Loaders As New List(Of LoaderBase)
-            Dim Target As String = $"{McFolderSelected}versions\{InstanceName}\原始整合包.{If(Project.Platform = ResourcePlatforms.CurseForge, "zip", "mrpack")}"
-            Dim LogoFileAddress As String = ResourceItem.PathLogo.ActualSource
-            Loaders.Add(New LoaderDownload("下载整合包文件", {
-                File.ToNetFile(Target, ResourceVersion.DownloadReason.Standalone, File.GameVersions.FirstOrDefault, File.ModLoaders)
-            }) With {.ProgressWeight = 10, .Block = True})
-            Loaders.Add(New LoaderTask(Of Integer, Integer)("准备安装整合包",
-            Sub() ModpackInstall(Target, InstanceName, If(FileUtils.Exists(LogoFileAddress), LogoFileAddress, Nothing))) With {.ProgressWeight = 0.1})
-
-            '启动
-            Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders) With {.OnStateChanged =
-            Sub(MyLoader)
-                Select Case MyLoader.State
-                    Case LoadState.Failed
-                        Hint(MyLoader.Name & "失败：" & MyLoader.Error.GetDisplay(False), HintType.Red)
-                    Case LoadState.Canceled
-                        Hint(MyLoader.Name & "已取消！", HintType.Blue)
-                    Case LoadState.Loading
-                        Return '不重新加载版本列表
-                End Select
-                McInstallFailedClearFolder(MyLoader)
-            End Sub}
-            Loader.Start(McFolderSelected & "versions\" & InstanceName & "\")
-            LoaderTaskbarAdd(Loader)
+            Await StartPackDownload(File, Source, InstanceName, ResourceItem.PathLogo.FileSource, LoaderName)
             FrmMain.BtnExtraDownload.ShowRefresh()
             FrmMain.PageChange(FormMain.PageType.TaskManager)
 
@@ -373,12 +337,60 @@ GroupDone:
             Logger.Error(ex, "下载资源整合包失败")
         End Try
     End Sub
+
+    Friend Shared Async Function StartPackDownload(File As ResourceVersion, Source As ModpackSource, InstanceName As String,
+                                                   LogoFileAddress As String, LoaderName As String) As Task(Of LoaderCombo(Of String))
+        Dim Loaders As New List(Of LoaderBase)
+        '在线整合包先下载到独占缓存。取消下载时不能清理玩家可能已在使用的同名实例。
+        Dim Folder = McFolderSelected
+        Dim InstanceFolder = Path.Combine(Folder, "versions", InstanceName)
+        Dim Staging = Await Task.Run(Function() RequestTaskTempFolder())
+        Dim Target = Path.Combine(Staging, "原始整合包." & If(Source.Platform = "CurseForge", "zip", "mrpack"))
+        Dim Archive = File.ToNetFile(Target, ResourceVersion.DownloadReason.Standalone, File.GameVersions.FirstOrDefault, File.ModLoaders)
+        Loaders.Add(New LoaderDownload("下载整合包文件", {Archive}) With {.ProgressWeight = 10, .Block = True})
+        Loaders.Add(New LoaderTask(Of Integer, Integer)("准备安装整合包",
+        Sub(Worker)
+            If Worker.IsCanceled Then Throw New OperationCanceledException()
+            If Not PathUtils.IsSame(Folder, McFolderSelected) OrElse Directory.Exists(InstanceFolder) OrElse IO.File.Exists(InstanceFolder) Then
+                Throw New IOException("游戏目录已切换或同名实例已存在，请重新选择安装目标。")
+            End If
+            Dim Installation = ModpackInstall(Target, InstanceName, If(Not String.IsNullOrEmpty(LogoFileAddress) AndAlso FileUtils.Exists(LogoFileAddress), LogoFileAddress, Nothing), Source)
+            If Installation Is Nothing Then Return
+            AddHandler Installation.OnStateChangedUi, Sub(Job, State, Previous)
+                If State = LoadState.Finished Then
+                    RunInNewThread(Sub() FileUtils.Delete(Target), "清理整合包安装缓存")
+                End If
+            End Sub
+        End Sub) With {.ProgressWeight = 0.1})
+
+        '启动
+        Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders) With {.OnStateChanged =
+        Sub(MyLoader)
+            Select Case MyLoader.State
+                Case LoadState.Failed
+                    Hint(MyLoader.Name & "失败：" & MyLoader.Error.GetDisplay(False), HintType.Red)
+                Case LoadState.Canceled
+                    Hint(MyLoader.Name & "已取消！", HintType.Blue)
+                Case LoadState.Loading
+                    Return '不重新加载版本列表
+            End Select
+            '缓存仅供这个任务使用，异常退出时也会由启动器在下次启动清理。
+        End Sub}
+        Loader.Start(Staging)
+        LoaderTaskbarAdd(Loader)
+        Return Loader
+    End Function
+
     '资源下载；整合包另存为
-    Public Shared CachedFolder As New Dictionary(Of ResourceTypes, String) '仅在本次缓存的下载文件夹
+    Public Shared ReadOnly CachedFolder As New ConcurrentDictionary(Of ResourceTypes, String) '仅在本次缓存的下载文件夹
     Public Sub Save_Click(sender As Object, e As EventArgs)
         Dim File As ResourceVersion = If(TypeOf sender Is MyListItem, sender, sender.Parent).Tag
+        Dim Source = Project
+        Dim DownloadTarget = FrmMain?.PageCurrent?.DownloadTarget
+        Dim Reason = If(TargetResourceType = ResourceTypes.Any, ResourceVersion.DownloadReason.Dependency, ResourceVersion.DownloadReason.Standalone)
         RunInNewThread(
         Sub()
+            Dim Preparation = UiDiagnostics.Track("下载保存目录查找")
             Try
                 Dim Desc As String = Nothing
                 Select Case File.ResourceType
@@ -403,8 +415,8 @@ GroupDone:
                     Dim AllowedLoaders As ModLoaders = ModLoaders.None
                     If File.ModLoaders <> ModLoaders.None Then
                         AllowedLoaders = File.ModLoaders
-                    ElseIf Project.ModLoaders <> ModLoaders.None Then
-                        AllowedLoaders = Project.ModLoaders
+                    ElseIf Source.ModLoaders <> ModLoaders.None Then
+                        AllowedLoaders = Source.ModLoaders
                     End If
                     Logger.Info($"{Desc}要求的加载器种类：{AllowedLoaders}")
                     '判断某个版本是否符合资源要求
@@ -450,8 +462,11 @@ GroupDone:
                         Return AllowedLoaders = ModLoaders.None OrElse AllowedLoaders.Flags.Intersect(Instance.Version.ModLoaders.Flags).Any
                     End Function
                     '获取常规资源默认下载位置
-                    If CachedFolder.ContainsKey(File.ResourceType) Then
-                        DefaultFolder = CachedFolder(File.ResourceType)
+                    DefaultFolder = DownloadTarget?.PackDestination(File.ResourceType)
+                    If DefaultFolder IsNot Nothing Then
+                        DirectoryUtils.Create(DefaultFolder)
+                        Logger.Info($"使用管理中的实例作为默认下载位置：{DefaultFolder}")
+                    ElseIf CachedFolder.TryGetValue(File.ResourceType, DefaultFolder) Then
                         Logger.Info($"使用上次下载时的文件夹作为默认下载位置：{DefaultFolder}")
                     ElseIf McInstanceSelected IsNot Nothing AndAlso IsInstanceSuitable(McInstanceSelected) Then
                         DefaultFolder = $"{McInstanceSelected.PathIndie}{SubFolder}"
@@ -465,12 +480,14 @@ GroupDone:
                             LoaderFolderRun(McInstanceListLoader, McFolderSelected, LoaderFolderRunType.ForceRun, MaxDepth:=1, ExtraPath:="versions\", WaitForExit:=True)
                         End If
                         Dim SuitableInstanceList = McInstanceList.Values.SelectMany(Function(l) l).Where(Function(v) IsInstanceSuitable(v)).
-                            Select(Function(v) DirectoryUtils.GetInfo($"{v.PathIndie}{SubFolder}"))
-                        If SuitableInstanceList.Any Then
-                            Dim SelectedInstance = SuitableInstanceList.
-                                OrderByDescending(Function(Dir) If(Dir.Exists, Dir.LastWriteTimeUtc, Date.MinValue)). '先按文件夹更改时间降序
-                                ThenByDescending(Function(Dir) If(Dir.Exists, Dir.GetFiles().Length, -1)). '再按文件夹中的文件数量降序
-                                First()
+                            Select(Function(v) DirectoryUtils.GetInfo($"{v.PathIndie}{SubFolder}")).
+                            Select(Function(d) (Folder:=d, Modified:=If(d.Exists, d.LastWriteTimeUtc, Date.MinValue))).ToList()
+                        If SuitableInstanceList.Any() Then
+                            '仅当最近修改时间相同，才有必要枚举目录中的全部文件。
+                            Dim Latest = SuitableInstanceList.Max(Function(d) d.Modified)
+                            Dim Candidates = SuitableInstanceList.Where(Function(d) d.Modified = Latest).Select(Function(d) d.Folder).ToList()
+                            Dim SelectedInstance = If(Candidates.Count = 1, Candidates(0),
+                                Candidates.OrderByDescending(Function(d) If(d.Exists, d.EnumerateFiles().Count(), -1)).First())
                             DefaultFolder = PathUtils.RemoveExtendedPrefix(SelectedInstance.FullName)
                             DirectoryUtils.Create(DefaultFolder)
                             Logger.Info($"使用适合的游戏版本作为默认下载位置：{DefaultFolder}")
@@ -486,11 +503,10 @@ GroupDone:
                 End If
                 '获取基本信息
                 Dim FileName As String
-                If Project.TranslatedName = Project.RawName OrElse Not Project.TranslatedName.RegexCheck("[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]") Then
+                Dim ChineseName As String = Source.GetSafeChineseFileName()
+                If ChineseName Is Nothing Then
                     FileName = File.FileName
                 Else
-                    Dim ChineseName As String = Project.TranslatedName.BeforeFirst(" (").BeforeFirst(" - ").
-                        Replace("\", "＼").Replace("/", "／").Replace("|", "｜").Replace(":", "：").Replace("<", "＜").Replace(">", "＞").Replace("*", "＊").Replace("?", "？").Replace("""", "").Replace("： ", "：")
                     Select Case Settings.Get(Of Integer)("ToolDownloadTranslateV2")
                         Case 0
                             FileName = $"【{ChineseName}】{File.FileName}"
@@ -512,31 +528,105 @@ GroupDone:
                     Dim Ext As String = If(File.ResourceType = ResourceTypes.Mod,
                         If(PathUtils.GetExtension(File.FileName) = "litemod", "litemod", "jar"),
                         If(PathUtils.GetExtension(File.FileName) = "mrpack", "mrpack", "zip"))
-                    Target = Dialogs.SaveFile("选择保存位置", FileName, DefaultFolder, {(Ext, Desc & "文件")})
+                    Using UiDiagnostics.Track("保存对话框（含用户选择时间）")
+                        Target = Dialogs.SaveFile("选择保存位置", FileName, DefaultFolder, {(Ext, Desc & "文件")})
+                    End Using
                     If Target Is Nothing Then Return
-                    '构造步骤加载器
-                    Dim LoaderName As String = Desc & "下载：" & PathUtils.GetFileNameWithoutExtension(Target) & " "
-                    If Not PathUtils.IsSame(PathUtils.RemoveLastPart(Target), DefaultFolder) Then CachedFolder(File.ResourceType) = PathUtils.RemoveLastPart(Target)
-                    Dim Loaders As New List(Of LoaderBase)
-                    Loaders.Add(New LoaderDownload("下载文件", {
-                        File.ToNetFile(Target, If(TargetResourceType = ResourceTypes.Any, ResourceVersion.DownloadReason.Dependency, ResourceVersion.DownloadReason.Standalone))
-                    }) With {.ProgressWeight = 6, .Block = True})
-                    '启动
-                    Dim Loader As New LoaderCombo(Of Integer)(LoaderName, Loaders) With {.OnStateChanged =
-                    Sub(MyLoader)
-                        LoaderStateChangedHintOnly(MyLoader)
-                        If MyLoader.State = LoadState.Finished AndAlso File.ResourceType = ResourceTypes.ModPack Then OpenExplorer(Target)
-                    End Sub}
-                    Loader.Start(1)
-                    LoaderTaskbarAdd(Loader)
-                    FrmMain.BtnExtraDownload.ShowRefresh()
-                    FrmMain.BtnExtraDownload.Ribble()
+                    StartResourceDownload(File, Target, Desc, Reason, DefaultFolder)
                 End Sub)
             Catch ex As Exception
                 Logger.Error(ex, "保存资源文件失败")
+            Finally
+                Preparation.Dispose()
             End Try
         End Sub, "Download Resource Detail Save")
     End Sub
+
+    Private Shared ReadOnly SavingFiles As New ConcurrentDictionary(Of String, Byte)(StringComparer.OrdinalIgnoreCase)
+
+    '详情页面和 MCP 都由玩家在保存对话框中选定目标，共用整合包写入检查和任务登记。
+    Friend Shared Function StartResourceDownload(File As ResourceVersion, Target As String, Desc As String,
+                                                 Reason As ResourceVersion.DownloadReason, DefaultFolder As String,
+                                                 Optional NewFileOnly As Boolean = False, Optional BeforeStart As Action = Nothing,
+                                                 Optional CommitNewFile As Action(Of String, CancellationToken) = Nothing,
+                                                 Optional Tracking As Mcp.McpTasks.Record = Nothing) As LoaderBase
+        Dim Root = ModpackManager.DownloadRoot(Target)
+        If Root IsNot Nothing AndAlso ModpackManager.BlocksWrite(Root) Then
+            Hint("此实例正在更新整合包或等待恢复，请稍后下载。", HintType.Red)
+            Return Nothing
+        End If
+        Using UiDiagnostics.Track("启动资源下载")
+            '构造步骤加载器
+            Dim LoaderName As String = Desc & "下载：" & PathUtils.GetFileNameWithoutExtension(Target) & " "
+            If DefaultFolder IsNot Nothing AndAlso Not PathUtils.IsSame(PathUtils.RemoveLastPart(Target), DefaultFolder) Then CachedFolder(File.ResourceType) = PathUtils.RemoveLastPart(Target)
+            Dim Loaders As New List(Of LoaderBase)
+            Dim Destination = If(NewFileOnly, Path.Combine(Path.GetDirectoryName(Target), Guid.NewGuid().ToString("N") & ".pcltmp"), Target)
+            Dim Download = File.ToNetFile(Destination, Reason)
+            Loaders.Add(New LoaderDownload("下载文件", {Download}) With {.ProgressWeight = 6, .Block = True})
+            If NewFileOnly Then
+                '在同一目录完成校验再提交。即使玩家在下载途中放入了同名文件，也不会覆盖。
+                Loaders.Add(New LoaderTask(Of Integer, Integer)("保存资源文件",
+                    Sub(Worker)
+                        If Worker.IsCanceled Then Throw New OperationCanceledException()
+                        If Root IsNot Nothing AndAlso ModpackManager.BlocksWrite(Root) Then Throw New IOException("实例正在更新或等待恢复。")
+                        If Tracking IsNot Nothing Then Tracking.Stage = "verify"
+                        If CommitNewFile Is Nothing Then
+                            IO.File.Move(Destination, Target)
+                        Else
+                            CommitNewFile(Destination, Worker.CreateCancellationToken())
+                        End If
+                        If Tracking IsNot Nothing Then Tracking.Committed = True
+                    End Sub))
+            End If
+            '启动
+            Dim Loader As New LoaderCombo(Of Integer)(LoaderName, Loaders) With {.OnStateChanged =
+            Sub(MyLoader)
+                LoaderStateChangedHintOnly(MyLoader)
+                If MyLoader.State = LoadState.Finished AndAlso File.ResourceType = ResourceTypes.ModPack Then OpenExplorer(Target)
+            End Sub}
+            Dim Key = Path.Combine(ModpackManager.InstallationKey(Path.GetDirectoryName(Target)), Path.GetFileName(Target))
+            If Not SavingFiles.TryAdd(Key, 0) Then
+                Hint("已有下载任务正在保存此文件。", HintType.Red)
+                Return Nothing
+            End If
+            AddHandler Loader.OnStateChangedUi, Sub(SenderLoader, State, Previous)
+                If State = LoadState.Loading OrElse State = LoadState.Waiting Then Return
+                SavingFiles.TryRemove(Key, Nothing)
+                ModpackManager.ResourceDownloads.TryRemove(Loader, Nothing)
+                If NewFileOnly AndAlso State <> LoadState.Finished Then
+                    RunInNewThread(
+                        Sub()
+                            Try
+                                Download.DiscardTemporaryOutput()
+                            Catch ex As Exception
+                                Logger.Warn(ex, "清理下载临时文件失败")
+                            Finally
+                                If Tracking IsNot Nothing Then Interlocked.Decrement(Tracking.Running)
+                            End Try
+                        End Sub, "清理资源下载临时文件")
+                ElseIf Tracking IsNot Nothing Then
+                    Interlocked.Decrement(Tracking.Running)
+                End If
+            End Sub
+            If Not ModpackManager.RegisterResourceDownload(Loader, Key) Then
+                SavingFiles.TryRemove(Key, Nothing)
+                Hint("此实例尚未安装完成，请稍后下载。", HintType.Red)
+                Return Nothing
+            End If
+            Try
+                BeforeStart?.Invoke()
+                Loader.Start(1)
+            Catch
+                SavingFiles.TryRemove(Key, Nothing)
+                ModpackManager.ResourceDownloads.TryRemove(Loader, Nothing)
+                Throw
+            End Try
+            LoaderTaskbarAdd(Loader)
+            FrmMain.BtnExtraDownload.ShowRefresh()
+            FrmMain.BtnExtraDownload.Ribble()
+            Return Loader
+        End Using
+    End Function
 
     Private Sub BtnIntroWeb_Click(sender As Object, e As EventArgs) Handles BtnIntroWeb.Click
         OpenWebsite(Project.Website)

@@ -61,6 +61,14 @@ Public Module ModLaunch
             Hint($"版本 {McInstanceSelected.Name} 正在被修改，请稍后再启动！", HintType.Red)
             Return False
         End If
+        If McInstanceSelected IsNot Nothing AndAlso (ModpackManager.IsManaging(McInstanceSelected.PathVersion) OrElse ModpackStore.InUse(McInstanceSelected.PathVersion)) Then
+            Hint("整合包更新尚未结束，如上次更新中断，请进入整合包页恢复。", HintType.Red)
+            Return False
+        End If
+        If PackInstaller.HasActive AndAlso McInstanceSelected IsNot Nothing AndAlso PackInstaller.IsUpdatingGame(McInstanceSelected.PathIndie) Then
+            Hint("此游戏目录正在更新资源，请稍后再启动！", HintType.Red)
+            Return False
+        End If
         FrmMain.AprilGiveup()
         '禁止进入版本选择页面（否则就可以在启动中切换 McInstanceSelected 了）
         FrmMain.PageStack = FrmMain.PageStack.Where(Function(p) p.Page <> FormMain.PageType.InstanceSelect).ToList
@@ -131,18 +139,10 @@ Public Module ModLaunch
                 New LoaderTask(Of Process, Integer)("等待游戏窗口出现", AddressOf McLaunchWait) With {.ProgressWeight = 1},
                 New LoaderTask(Of Integer, Integer)("结束处理", AddressOf McLaunchEnd) With {.ProgressWeight = 1}
             }
-            '内存优化
-            Select Case Settings.Get(Of Integer)("VersionRamOptimize", Instance:=McInstanceSelected)
-                Case 0 '全局
-                    If Settings.Get(Of Boolean)("LaunchArgumentRam") Then '使用全局设置
-                        CType(Loaders(2), LoaderCombo(Of String)).Block = False
-                        Loaders.Insert(3, New LoaderTask(Of Integer, Integer)("内存优化", AddressOf McLaunchMemoryOptimize) With {.ProgressWeight = 30})
-                    End If
-                Case 1 '开启
-                    CType(Loaders(2), LoaderCombo(Of String)).Block = False
-                    Loaders.Insert(3, New LoaderTask(Of Integer, Integer)("内存优化", AddressOf McLaunchMemoryOptimize) With {.ProgressWeight = 30})
-                Case 2 '关闭
-            End Select
+            '文件补全结束后再优化，获取 JVM 参数时使用优化后的可用内存。
+            If GameMemoryPlan.ShouldOptimize(McInstanceSelected, IsSavingBatch) Then
+                Loaders.Insert(3, New LoaderTask(Of Integer, Integer)("内存优化", AddressOf McLaunchMemoryOptimize) With {.ProgressWeight = 1})
+            End If
             Dim LaunchLoader As New LoaderCombo(Of Object)("Minecraft 启动", Loaders) With {.Show = False}
             If McLoginLoader.State = LoadState.Finished Then McLoginLoader.State = LoadState.Waiting '要求重启登录主加载器，它会自行决定是否启动副加载器
             '等待加载器执行并更新 UI
@@ -160,12 +160,6 @@ Public Module ModLaunch
             Select Case LaunchLoader.State
                 Case LoadState.Finished
                     Hint(McInstanceSelected.Name & " 启动成功！", HintType.Green)
-                    '上报
-                    If Not IsSavingBatch Then
-                        Telemetry("Minecraft 启动成功",
-                              "Version", McInstanceSelected.VersionDisplayName,
-                              "LoginType", Settings.Get(Of McLoginType)("LoginType").ToString)
-                    End If
                 Case LoadState.Canceled
                     If CanceledHint Is Nothing Then
                         Hint(If(IsSavingBatch, "已取消导出启动脚本！", "已取消启动！"), HintType.Blue)
@@ -193,13 +187,6 @@ NextInner:
                 '没有特殊处理过的错误信息
                 McLaunchLog("错误：" & ex.GetDisplay(True))
                 Logger.Error(ex, If(IsSavingBatch, "导出启动脚本失败", "Minecraft 启动失败"), LogBehavior.Alert)
-                '上报
-                If Not IsSavingBatch Then
-                    Telemetry("Minecraft 启动失败",
-                              "Version", McInstanceSelected.VersionDisplayName,
-                              "LoginType", Settings.Get(Of McLoginType)("LoginType").ToString,
-                              "Exception", FilterUserName(FilterAccessToken(ex.GetDisplay(True), "*"), "*"))
-                End If
                 Throw
             End If
         End Try
@@ -211,20 +198,14 @@ NextInner:
 
     Private Sub McLaunchMemoryOptimize(Loader As LoaderTask(Of Integer, Integer))
         McLaunchLog("内存优化开始")
-        Dim Finished As Boolean = False
-        RunInNewThread(
-        Sub()
-            PageOtherTest.MemoryOptimize(False)
-            Finished = True
-        End Sub, "Launch Memory Optimize")
-        Do While Not Finished AndAlso Not Loader.IsCanceled
-            If Loader.Progress < 0.7 Then
-                Loader.Progress += 0.007 '10s
-            Else
-                Loader.Progress += (0.95 - Loader.Progress) * 0.02 '最快 += 0.005
-            End If
-            Thread.Sleep(100)
-        Loop
+        Try
+            'LoaderTask 已在工作线程执行。直接等待返回，取消或异常都不会遗留轮询线程。
+            Dim Result = MemoryOptimizer.Optimize(Loader.CreateCancellationToken())
+            McLaunchLog(Result.ToString(), If(Result.Trimmed = 0, LogLevel.Warn, LogLevel.Info))
+        Catch ex As Exception
+            ex.ThrowIfCanceled()
+            McLaunchLog($"内存优化失败，继续启动游戏。{ex.Message}", LogLevel.Warn)
+        End Try
     End Sub
 
 #End Region
@@ -543,6 +524,9 @@ NextInner:
             }
             McLaunchLog("无需登录，AccessToken 尚未过期")
             GoTo SkipLogin
+        End If
+        If String.IsNullOrWhiteSpace(OAuthClientId) Then
+            Throw New Exception("$当前构建未配置微软登录。请设置 PCL_MS_CLIENT_ID 后重启启动器。")
         End If
         '尝试登录
         Dim OAuthTokens As (OAuthAccessToken As String, OAuthRefreshToken As String)
@@ -1170,6 +1154,7 @@ Retry:
 #Region "启动参数"
     Private McLaunchArgument As String
     Private McLaunchEncoding As Encoding
+    Private McLaunchHeapMiB As Integer
 
     '主方法
     Private Sub McLaunchArgumentMain(Loader As LoaderTask(Of String, Integer))
@@ -1303,9 +1288,13 @@ NextInstance:
 
 #Region "内存管理"
 
-        McLaunchLog("当前剩余内存：" & Math.Round(My.Computer.Info.AvailablePhysicalMemory / 1024 / 1024 / 1024 * 10) / 10 & "G")
-        Dim TargetRam As Integer = Math.Floor(PageInstanceSetup.GetRam(McInstanceSelected) * 1024)
-        Args.Add("-Xmx" & TargetRam & "m")
+        Dim Plan As New GameMemoryPlan(McInstanceSelected, True, My.Computer.Info.AvailablePhysicalMemory)
+        Dim Replaced = Plan.ApplyTo(Args)
+        McLaunchHeapMiB = Plan.SizeMiB
+        If Replaced > 0 Then McLaunchLog($"移除 {Replaced} 个重复堆上限参数，采用内存分配设置", LogLevel.Warn)
+        If Plan.ModCountIncomplete Then McLaunchLog("部分 Mod 目录无法读取，自动分配仅统计可读取目录", LogLevel.Warn)
+        Dim ModInfo = If(Plan.ModCount.HasValue, $"，启用的 Mod 文件数 {Plan.ModCount.Value}", "")
+        McLaunchLog($"内存分配模式 {Plan.Mode}，可用物理内存 {Plan.AvailableMiB} MiB{ModInfo}，最大堆 -Xmx{Plan.SizeMiB}m")
 
         '获取设置的管理方式
         '0：在 Java 21+ 使用分代 ZGC，20~15 使用非分代的 ZGC，14- 使用 G1GC
@@ -1753,7 +1742,7 @@ NextInstance:
     ''' <summary>
     ''' 获取 Natives 文件夹路径，以 \ 结尾。
     ''' </summary>
-    Public Function GetNativesFolder(Optional Instance As McInstance = Nothing) As String
+    Public Function GetNativesFolder(Optional Instance As McInstance = Nothing, Optional CreateIfMissing As Boolean = True) As String
         If Instance Is Nothing Then Instance = McInstanceSelected
         Dim Result As String = PathUtils.AddSlashSuffix(PathUtils.ToShortPath(Instance.PathVersion)) & Instance.Name & "-natives\"
         If Not (IsGBKEncoding OrElse Result.IsAsciiOnly()) Then
@@ -1762,6 +1751,7 @@ NextInstance:
                 Result = OsDrive & "ProgramData\PCL\natives\"
             End If
         End If
+        If Not CreateIfMissing Then Return Result
         DirectoryUtils.Create(Result) '提前创建，这样 DirectoryUtils.Shorten 才有结果（否则在长路径下首次启动 Forge 会崩溃）
         Return PathUtils.AddSlashSuffix(PathUtils.ToShortPath(Result))
     End Function
@@ -2178,7 +2168,7 @@ IgnoreCustomSkin:
         McLaunchLog($"游戏版本：{McInstanceSelected.VersionDisplayName}（{McInstanceSelected.Version.Vanilla}，Drop {McInstanceSelected.Version.Drop}{If(McInstanceSelected.Version.Reliable, "", "，无法完全确定")}）")
         McLaunchLog("资源版本：" & McAssetsGetIndexName(McInstanceSelected))
         McLaunchLog("版本继承：" & If(McInstanceSelected.InheritName = "", "无", McInstanceSelected.InheritName))
-        McLaunchLog("分配的内存：" & PageInstanceSetup.GetRam(McInstanceSelected) & " GB（" & Math.Round(PageInstanceSetup.GetRam(McInstanceSelected) * 1024) & " MB）")
+        McLaunchLog($"分配的内存：{McLaunchHeapMiB / 1024:0.###} GB（{McLaunchHeapMiB} MB）")
         McLaunchLog("MC 文件夹：" & McFolderSelected)
         McLaunchLog("版本文件夹：" & McInstanceSelected.PathVersion)
         McLaunchLog("版本隔离：" & (McInstanceSelected.PathIndie = McInstanceSelected.PathVersion))

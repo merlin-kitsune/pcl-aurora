@@ -17,7 +17,7 @@ Public Module ModModpack
         RunInThread(
         Sub()
             Try
-                ModpackInstall(File)
+                ModpackInstall(File, Interactive:=True)
             Catch ex As Exception
                 ex.ThrowIfCanceled()
                 Logger.Error(ex, "手动安装整合包失败", LogBehavior.Alert)
@@ -28,7 +28,8 @@ Public Module ModModpack
     ''' 构建并启动安装给定的整合包文件的加载器，并返回该加载器。若失败则抛出异常。
     ''' 必须在工作线程执行。
     ''' </summary>
-    Public Function ModpackInstall(File As String, Optional InstanceName As String = Nothing, Optional Logo As String = Nothing) As LoaderCombo(Of String)
+    Public Function ModpackInstall(File As String, Optional InstanceName As String = Nothing, Optional Logo As String = Nothing,
+                                    Optional Source As ModpackSource = Nothing, Optional Interactive As Boolean = False) As LoaderCombo(Of String)
         Logger.Info($"整合包安装请求：{If(File, "null")}")
         Dim Archive As ZipArchive = Nothing
         Dim ArchiveBaseFolder As String = ""
@@ -86,10 +87,12 @@ Public Module ModModpack
             End Try
             '执行对应的安装方法
             If RestrictMcDownload Then Throw New Exception("为遵守相关法律法规，PCL 暂时不再提供 MC 下载功能，非常抱歉 qwq……")
+            If Interactive AndAlso (PackType = 0 OrElse PackType = 4) AndAlso
+               ModpackManager.OfferUpdate(If(PackType = 0, "CurseForge", "Modrinth"), Nothing, File, Nothing) Then Return Nothing
             Select Case PackType
                 Case 0
                     Logger.Info("整合包种类：CurseForge")
-                    Return InstallPackCurseForge(File, Archive, ArchiveBaseFolder, InstanceName, Logo)
+                    Return InstallPackCurseForge(File, Archive, ArchiveBaseFolder, InstanceName, Logo, Source)
                 Case 1
                     Logger.Info("整合包种类：HMCL")
                     Return InstallPackHMCL(File, Archive, ArchiveBaseFolder)
@@ -101,7 +104,7 @@ Public Module ModModpack
                     Return InstallPackMCBBS(File, Archive, ArchiveBaseFolder, InstanceName)
                 Case 4
                     Logger.Info("整合包种类：Modrinth")
-                    Return InstallPackModrinth(File, Archive, ArchiveBaseFolder, InstanceName, Logo)
+                    Return InstallPackModrinth(File, Archive, ArchiveBaseFolder, InstanceName, Logo, Source)
                 Case 9
                     Logger.Info("整合包种类：带启动器的压缩包")
                     Return InstallPackLauncherPack(File, Archive, ArchiveBaseFolder)
@@ -129,6 +132,7 @@ Public Module ModModpack
         '复制文件
         If DirectoryUtils.Exists(OverridesFolder) Then
             Logger.Info($"处理整合包覆写文件夹：{OverridesFolder} → {VersionFolder}")
+            If Directory.Exists(Path.Combine(OverridesFolder, "PCL", "Modpack")) Then Throw New InvalidDataException("整合包不能覆盖本地管理记录。")
             DirectoryUtils.Copy(OverridesFolder, VersionFolder)
         Else
             Logger.Info($"整合包中没有覆写文件夹：{OverridesFolder}")
@@ -160,7 +164,7 @@ Public Module ModModpack
 
     'CurseForge
     Private Function InstallPackCurseForge(FileAddress As String, Archive As ZipArchive, ArchiveBaseFolder As String,
-                                           Optional InstanceName As String = Nothing, Optional Logo As String = Nothing) As LoaderCombo(Of String)
+                                           Optional InstanceName As String = Nothing, Optional Logo As String = Nothing, Optional Source As ModpackSource = Nothing) As LoaderCombo(Of String)
 
         '读取 Json 文件
         Dim Json As JObject
@@ -217,6 +221,7 @@ Public Module ModModpack
             .ProgressWeight = FileUtils.GetInfo(FileAddress).Length / 1024 / 1024 / 6, .Block = False}) '每 6M 需要 1s
         End If
         '获取 Mod 列表
+        Dim Resolved As New JArray()
         Dim ModList As New List(Of Integer)
         Dim ModOptionalList As New List(Of Integer)
         For Each ModEntry In If(Json("files"), {})
@@ -232,7 +237,8 @@ Public Module ModModpack
             '获取 Mod 下载信息
             ModDownloadLoaders.Add(New LoaderTask(Of Integer, JArray)("获取 Mod 下载信息",
             Sub(Task As LoaderTask(Of Integer, JArray))
-                Task.Output = DlModRequest("https://api.curseforge.com/v1/mods/files", HttpMethod.Post, "{""fileIds"": [" & ModList.Join(",") & "]}", "application/json")("data")
+                Task.Output = ModpackManager.ResolvePackFiles(ModList.ToArray())
+                Resolved = Task.Output
                 If ModList.Count = Task.Output.Count Then Return
                 '如果文件已被删除，则 API 会跳过那一项，导致返回的列表数量小于请求的数量。后面的都是对此的错误处理。
                 '获取缺失的 fileId 列表
@@ -277,23 +283,17 @@ Public Module ModModpack
                             Continue For
                         End If
                     End If
-                    '根据 modules 和文件名后缀判断资源类型
-                    Dim TargetFolder As String, Type As ResourceTypes
-                    If ModJson("modules").Any Then 'modules 可能返回 null（#1006）
-                        Dim ModuleNames = CType(ModJson("modules"), JArray).Select(Function(l) l("name").ToString).ToList
-                        If ModuleNames.Contains("META-INF") OrElse ModuleNames.Contains("mcmod.info") OrElse ModuleNames.Contains("fabric.mod.json") OrElse
-                            ModJson?("FileName")?.ToString.EndsWithF(".jar", True) Then
-                            TargetFolder = "mods" : Type = ResourceTypes.Mod
-                        ElseIf ModuleNames.Contains("pack.mcmeta") Then
-                            TargetFolder = "resourcepacks" : Type = ResourceTypes.ResourcePack
-                        ElseIf ModuleNames.Contains("shaders") Then
-                            TargetFolder = "shaderpacks" : Type = ResourceTypes.Shader
-                        Else
-                            TargetFolder = "saves" : Type = ResourceTypes.Map
-                        End If
-                    Else
-                        TargetFolder = "mods" : Type = ResourceTypes.Mod
-                    End If
+                    Dim TargetFolder = ModpackArchive.CurseFolder(ModJson)
+                    Dim Type As ResourceTypes
+                    Select Case TargetFolder
+                        Case "mods" : Type = ResourceTypes.Mod
+                        Case "resourcepacks" : Type = ResourceTypes.ResourcePack
+                        Case "shaderpacks" : Type = ResourceTypes.Shader
+                        Case "datapacks" : Type = ResourceTypes.DataPack
+                        Case "saves" : Type = ResourceTypes.Map
+                        Case Else
+                            Throw New InvalidDataException("无法确定文件类型：" & CStr(ModJson("fileName")))
+                    End Select
                     '建立 CompFile
                     Dim File = ResourceVersion.FromPlatformJson(ModJson, Type)
                     If Not File.DownloadAvailable Then Continue For
@@ -334,17 +334,8 @@ Public Module ModModpack
                 FileUtils.ExtractToDirectory(MapFile, SaveFolder, Task.CreateCancellationToken())
                 FileUtils.Delete(MapFile)
             Next
-            '删除原始整合包文件
-            For Each FileToDelete As String In {VersionFolder & "原始整合包.zip", VersionFolder & "原始整合包.mrpack"}
-                If FileUtils.Exists(FileToDelete) Then
-                    Logger.Info($"删除原始整合包文件：{FileToDelete}")
-                    FileUtils.Delete(FileToDelete)
-                End If
-            Next
-            If FileUtils.Exists(FileAddress) AndAlso PathUtils.GetFileNameWithoutExtension(FileAddress) = "modpack" Then
-                Logger.Info($"删除安装整合包文件：{FileAddress}")
-                FileUtils.Delete(FileAddress)
-            End If
+            ModpackManager.RecordInstalled(FileAddress, VersionFolder, Source, Resolved, Task.CreateCancellationToken())
+            If Source IsNot Nothing AndAlso PathUtils.IsSame(FileAddress, VersionFolder & "原始整合包.zip") Then FileUtils.Delete(FileAddress)
         End Sub) With {.ProgressWeight = 0.1, .Show = False})
 
         '重复任务检查
@@ -355,15 +346,15 @@ Public Module ModModpack
         End If
 
         '启动
-        Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders) With {.OnStateChanged = AddressOf McInstallState}
-        Loader.Start(VersionFolder)
+        Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders)
+        StartInstanceInstall(Loader, VersionFolder)
         LoaderTaskbarAdd(Loader)
         FrmMain.BtnExtraDownload.ShowRefresh()
         Return Loader
     End Function
 
     'Modrinth
-    Private Function InstallPackModrinth(FileAddress As String, Archive As ZipArchive, ArchiveBaseFolder As String, Optional InstanceName As String = Nothing, Optional Logo As String = Nothing) As LoaderCombo(Of String)
+    Private Function InstallPackModrinth(FileAddress As String, Archive As ZipArchive, ArchiveBaseFolder As String, Optional InstanceName As String = Nothing, Optional Logo As String = Nothing, Optional Source As ModpackSource = Nothing) As LoaderCombo(Of String)
 
         '读取 Json 文件
         Dim Json As JObject
@@ -433,7 +424,8 @@ Public Module ModModpack
                 ResourceVersion.DownloadReason.ModPack, TargetVersion.VanillaName, TargetVersion.ModLoaders).ToList 'Modrinth 来源追踪信息
             Urls = Urls.Distinct.ToList()
             Dim TargetPath As String = Path.Combine(VersionFolder, File("path").ToString().TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))
-            If Not PathUtils.IsParentOf(VersionFolder, TargetPath) Then
+            If Not PathUtils.IsParentOf(VersionFolder, TargetPath) OrElse
+                PathUtils.IsParentOf(Path.Combine(VersionFolder, "PCL", "Modpack"), TargetPath) Then
                 MyMsgBox($"整合包的文件路径超出了版本文件夹，请向整合包作者反馈此问题！{vbCrLf}目标：{Path.GetFullPath(TargetPath)}{vbCrLf}错误的文件：{TargetPath}", "文件路径校验失败", IsWarn:=True)
                 Throw New OperationCanceledException
             End If
@@ -462,17 +454,8 @@ Public Module ModModpack
                 WriteIni(VersionFolder & "PCL\Setup.ini", "LogoCustom", "True")
                 Logger.Info($"已设置整合包 Logo：{Logo}")
             End If
-            '删除原始整合包文件
-            For Each FileToDelete As String In {VersionFolder & "原始整合包.zip", VersionFolder & "原始整合包.mrpack"}
-                If FileUtils.Exists(FileToDelete) Then
-                    Logger.Info($"删除原始整合包文件：{FileToDelete}")
-                    FileUtils.Delete(FileToDelete)
-                End If
-            Next
-            If FileUtils.Exists(FileAddress) AndAlso PathUtils.GetFileNameWithoutExtension(FileAddress) = "modpack" Then
-                Logger.Info($"删除安装整合包文件：{FileAddress}")
-                FileUtils.Delete(FileAddress)
-            End If
+            ModpackManager.RecordInstalled(FileAddress, VersionFolder, Source, Nothing, Task.CreateCancellationToken())
+            If Source IsNot Nothing AndAlso PathUtils.IsSame(FileAddress, VersionFolder & "原始整合包.mrpack") Then FileUtils.Delete(FileAddress)
         End Sub) With {.ProgressWeight = 0.1, .Show = False})
 
         '重复任务检查
@@ -483,8 +466,8 @@ Public Module ModModpack
         End If
 
         '启动
-        Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders) With {.OnStateChanged = AddressOf McInstallState}
-        Loader.Start(VersionFolder)
+        Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders)
+        StartInstanceInstall(Loader, VersionFolder)
         LoaderTaskbarAdd(Loader)
         FrmMain.BtnExtraDownload.ShowRefresh()
         Return Loader
@@ -532,8 +515,8 @@ Public Module ModModpack
             Throw New OperationCanceledException
         End If
         '启动
-        Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders) With {.OnStateChanged = AddressOf McInstallState}
-        Loader.Start(VersionFolder)
+        Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders)
+        StartInstanceInstall(Loader, VersionFolder)
         LoaderTaskbarAdd(Loader)
         FrmMain.BtnExtraDownload.ShowRefresh()
         Return Loader
@@ -666,8 +649,8 @@ Public Module ModModpack
         End If
 
         '启动
-        Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders) With {.OnStateChanged = AddressOf McInstallState}
-        Loader.Start(VersionFolder)
+        Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders)
+        StartInstanceInstall(Loader, VersionFolder)
         LoaderTaskbarAdd(Loader)
         FrmMain.BtnExtraDownload.ShowRefresh()
         Return Loader
@@ -752,12 +735,16 @@ Public Module ModModpack
         End If
 
         '启动
-        Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders) With {.OnStateChanged = AddressOf McInstallState}
+        Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders)
         'If Archive IsNot Nothing Then Archive.Dispose() '解除占用，以免在加载器中触发 “正由另一进程使用，因此该进程无法访问此文件”
-        Loader.Start(VersionFolder)
+        StartInstanceInstall(Loader, VersionFolder)
         LoaderTaskbarAdd(Loader)
         FrmMain.BtnExtraDownload.ShowRefresh()
         Return Loader
+    End Function
+
+    Friend Function IsPclLauncherProduct(ProductName As String) As Boolean
+        Return ProductName = "PCL Aurora" OrElse ProductName = "Plain Craft Launcher"
     End Function
 
     '带启动器的压缩包
@@ -779,7 +766,7 @@ Public Module ModModpack
                 For Each ExeFile In DirectoryUtils.EnumerateFiles(TargetFolder, searchPattern:="*.exe")
                     Dim Info = FileVersionInfo.GetVersionInfo(ExeFile)
                     Logger.Info($"文件 {ExeFile} 的产品名标识为 {Info.ProductName}")
-                    If Info.ProductName = "Plain Craft Launcher" Then
+                    If IsPclLauncherProduct(Info.ProductName) Then
                         Launcher = ExeFile
                         Logger.Info($"发现整合包附带的 PCL 启动器：{ExeFile}")
                     ElseIf (Info.ProductName.ContainsIgnoreCase("Launcher") OrElse Info.ProductName.Contains("启动")) AndAlso

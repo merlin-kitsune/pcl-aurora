@@ -208,7 +208,7 @@ Public Class PageInstanceOverall
 
 #End Region
 
-#Region "卡片：管理"
+#Region "卡片：高级管理"
 
     '导出启动脚本
     Private Sub BtnManageScript_Click() Handles BtnManageScript.Click
@@ -278,7 +278,7 @@ Public Class PageInstanceOverall
     '修改此代码时，同时修改 PageSelectRight 中的代码
     Private Sub BtnManageDelete_Click(sender As Object, e As EventArgs) Handles BtnManageDelete.Click
         Try
-            If McInstanceLock.IsLocked(PageInstanceLeft.Instance) Then
+            If McInstanceLock.IsLocked(PageInstanceLeft.Instance) OrElse PackInstaller.IsUpdatingInstance(PageInstanceLeft.Instance.PathVersion) Then
                 Hint("该版本正在被修改，请稍后再删除！", HintType.Red)
                 Return
             End If
@@ -307,5 +307,4 @@ Public Class PageInstanceOverall
     End Sub
 
 #End Region
-
 End Class

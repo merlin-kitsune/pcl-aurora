@@ -1,47 +1,87 @@
 Public Module LocalResourceLoaders
 
+    '管理页与关系页使用相同的目录范围、禁用后缀和重复文件规则。
+    Friend Function DiscoverLocalMods(Folder As String, Instance As McInstance, Canceled As Func(Of Boolean)) As List(Of LocalResourceFile)
+        '获取 Mod 文件夹下的可用文件列表
+        Dim ModFileList As New List(Of String)
+        If DirectoryUtils.Exists(Folder) Then
+            For Each File In DirectoryUtils.EnumerateFiles(Folder, True)
+                If Canceled() Then Return Nothing
+                If Not PathUtils.IsSame(PathUtils.RemoveLastPart(File), Folder) Then
+                    '仅当 Forge 1.13- 且文件夹名与版本号相同时，才加载该子文件夹下的 Mod
+                    If Not (Instance IsNot Nothing AndAlso Instance.Version.ModLoaders.HasFlagF(ModLoaders.Forge) AndAlso
+                            Instance.Version.Vanilla.Major < 13 AndAlso
+                            PathUtils.GetLastPart(PathUtils.RemoveLastPart(File)) = $"1.{Instance.Version.Vanilla.Major}.{Instance.Version.Vanilla.Build}") Then
+                        Continue For
+                    End If
+                End If
+                Static IsModFile As Func(Of String, Boolean) =
+                Function(FullName As String)
+                    If FullName Is Nothing Then Return False
+                    If {"disabled", "old"}.Contains(PathUtils.GetExtension(FullName)) Then FullName = PathUtils.GetFileNameWithoutExtension(FullName)
+                    Return {"jar", "zip", "litemod"}.Contains(PathUtils.GetExtension(FullName))
+                End Function
+                If IsModFile(File) Then ModFileList.Add(File)
+            Next
+        End If
+
+        '加载 Mod 列表
+        Dim ByName As New Dictionary(Of String, LocalResourceFile)(StringComparer.Ordinal)
+        For Each ModFile In ModFileList
+            If Canceled() Then Return Nothing
+            Dim ModEntry As New LocalResourceFile(ModFile)
+            Dim DumpMod As LocalResourceFile = Nothing '存在两个文件，名称相同，但一个启用一个禁用
+            If ByName.TryGetValue(ModEntry.EnabledName, DumpMod) Then
+                Dim DisabledMod As LocalResourceFile = If(DumpMod.IsEnabled, ModEntry, DumpMod)
+                Logger.Warn($"重复的 Mod 文件：{DumpMod.File.Name} 与 {ModEntry.File.Name}，已忽略 {DisabledMod.File.Name}")
+                If DisabledMod Is ModEntry Then Continue For
+            End If
+            ByName(ModEntry.EnabledName) = ModEntry
+        Next
+        Return ByName.Values.OrderBy(Function(m) m.File.Name).ToList()
+    End Function
+
     '加载 Mod 列表
     Public LocalResourceLoader As New LoaderTask(Of String, List(Of LocalResourceFile))("LocalResourceLoader", AddressOf LocalResourceFileLoad)
     Private Sub LocalResourceFileLoad(Loader As LoaderTask(Of String, List(Of LocalResourceFile)))
+        Dim Folder = Loader.Input
+        Dim Instance As McInstance = Nothing
+        Dim Worker = Thread.CurrentThread
+        Dim Scan As IDisposable = Nothing
         Try
-            RunInUiWait(Sub() If FrmInstanceMod IsNot Nothing Then FrmInstanceMod.Load.ShowProgress = False)
+            RunInUiWait(
+            Sub()
+                If Loader.IsCanceledWithThread(Worker) Then Return
+                '清空上一次输出，避免本次扫描被丢弃后仍把旧列表当作新结果。
+                Loader.Output = Nothing
+                Instance = FrmInstanceMod?.RequestedInstance
+                If Instance Is Nothing Then Return
+                FrmInstanceMod.Load.ShowProgress = False
+                FrmInstanceMod.Load.Text = "正在加载 Mod 列表"
+            End Sub)
+            If Instance Is Nothing OrElse Loader.IsCanceled Then Return
 
             '等待 Mod 更新完成
-            If PageInstanceMod.UpdatingInstanceModFolders.Contains(Loader.Input) Then
-                Logger.Info($"等待 Mod 更新完成后才能继续加载 Mod 列表：{Loader.Input}")
+            If PageInstanceResources.UpdatingInstanceModFolders.ContainsKey(Folder) Then
+                Logger.Info($"等待 Mod 更新完成后才能继续加载 Mod 列表：{Folder}")
+                Dim Waiting = UiDiagnostics.Track("等待 Mod 下载及替换")
                 Try
-                    RunInUiWait(Sub() If FrmInstanceMod IsNot Nothing Then FrmInstanceMod.Load.Text = "正在更新 Mod")
-                    Do Until Not PageInstanceMod.UpdatingInstanceModFolders.Contains(Loader.Input)
+                    RunInUiWait(Sub() If Not Loader.IsCanceledWithThread(Worker) AndAlso FrmInstanceMod IsNot Nothing Then FrmInstanceMod.Load.Text = "正在更新 Mod")
+                    Do Until Not PageInstanceResources.UpdatingInstanceModFolders.ContainsKey(Folder)
                         If Loader.IsCanceled Then Return
                         Thread.Sleep(100)
                     Loop
                 Finally
-                    RunInUiWait(Sub() If FrmInstanceMod IsNot Nothing Then FrmInstanceMod.Load.Text = "正在加载 Mod 列表")
+                    Waiting.Dispose()
+                    RunInUiWait(Sub() If Not Loader.IsCanceledWithThread(Worker) AndAlso FrmInstanceMod IsNot Nothing Then FrmInstanceMod.Load.Text = "正在加载 Mod 列表")
                 End Try
-                FrmInstanceMod.LoaderRun(LoaderFolderRunType.UpdateOnly)
+                If Loader.IsCanceled Then Return
+                LoaderFolderRun(Loader, Folder, LoaderFolderRunType.UpdateOnly)
             End If
 
-            '获取 Mod 文件夹下的可用文件列表
-            Dim ModFileList As New List(Of String)
-            If DirectoryUtils.Exists(Loader.Input) Then
-                For Each File In DirectoryUtils.EnumerateFiles(Loader.Input, True)
-                    If Not PathUtils.IsSame(PathUtils.RemoveLastPart(File), Loader.Input) Then
-                        '仅当 Forge 1.13- 且文件夹名与版本号相同时，才加载该子文件夹下的 Mod
-                        If Not (PageInstanceLeft.Instance IsNot Nothing AndAlso PageInstanceLeft.Instance.Version.ModLoaders.HasFlagF(ModLoaders.Forge) AndAlso
-                                PageInstanceLeft.Instance.Version.Vanilla.Major < 13 AndAlso
-                                PathUtils.GetLastPart(PathUtils.RemoveLastPart(File)) = $"1.{PageInstanceLeft.Instance.Version.Vanilla.Major}.{PageInstanceLeft.Instance.Version.Vanilla.Build}") Then
-                            Continue For
-                        End If
-                    End If
-                    Static IsModFile As Func(Of String, Boolean) =
-                    Function(FullName As String)
-                        If FullName Is Nothing Then Return False
-                        If {"disabled", "old"}.Contains(PathUtils.GetExtension(FullName)) Then FullName = PathUtils.GetFileNameWithoutExtension(FullName)
-                        Return {"jar", "zip", "litemod"}.Contains(PathUtils.GetExtension(FullName))
-                    End Function
-                    If IsModFile(File) Then ModFileList.Add(File)
-                Next
-            End If
+            Scan = UiDiagnostics.Track("扫描本地 Mod 和读取缓存")
+            Dim ModList = DiscoverLocalMods(Folder, Instance, Function() Loader.IsCanceled)
+            If ModList Is Nothing Then Return
 
             '获取本地文件缓存
             Dim CachePath As String = PathTemp & "Cache\LocalMod.json"
@@ -61,71 +101,79 @@ Public Module LocalResourceLoaders
             End Try
             Cache("version") = Versions.LocalModCacheVersion
 
-            '加载 Mod 列表
-            Dim ModList As New List(Of LocalResourceFile)
-            For Each ModFile In ModFileList
-                If Loader.IsCanceled Then Return
-                Dim ModEntry As New LocalResourceFile(ModFile)
-                Dim DumpMod As LocalResourceFile = ModList.FirstOrDefault(Function(m) m.EnabledName = ModEntry.EnabledName) '存在两个文件，名称相同，但一个启用一个禁用
-                If DumpMod IsNot Nothing Then
-                    Dim DisabledMod As LocalResourceFile = If(DumpMod.IsEnabled, ModEntry, DumpMod)
-                    Logger.Warn($"重复的 Mod 文件：{DumpMod.File.Name} 与 {ModEntry.File.Name}，已忽略 {DisabledMod.File.Name}")
-                    If DisabledMod Is ModEntry Then
-                        Continue For
-                    Else
-                        ModList.Remove(DisabledMod)
-                    End If
-                End If
-                ModList.Add(ModEntry)
-            Next
             Logger.Info($"共发现 {ModList.Count} 个 Mod")
-
-            '排序
-            ModList = ModList.OrderBy(Function(m) m.File.Name).ToList
 
             '回设
             If Loader.IsCanceled Then Return
-            Loader.Output = ModList
-
-            '开始联网加载
-            'TODO: 添加信息获取中提示
-            LocalResourceOnlineLoader.Start((ModList, Cache, PageInstanceLeft.Instance.Version), IsForceRestart:=True)
-
+            Dim Target = Instance.Version
+            RunInUiWait(
+            Sub()
+                If Loader.IsCanceledWithThread(Worker) OrElse Instance IsNot PageInstanceLeft.Instance Then Return
+                Loader.Output = ModList
+                LocalResourceOnlineLoader.Start((ModList, Cache, Target), IsForceRestart:=True)
+            End Sub)
         Catch ex As Exception
+            If Loader.IsCanceled Then Return
             Logger.Warn(ex, "Mod 列表加载失败")
             Throw
+        Finally
+            Scan?.Dispose()
         End Try
     End Sub
 
     '联网加载 Mod 详情
     Public LocalResourceOnlineLoader As New LoaderTask(Of (ModList As List(Of LocalResourceFile), Cache As JObject, Target As McVersion), Integer)("LocalResourceOnlineLoader", AddressOf LocalResourceOnlineLoad)
     Private Sub LocalResourceOnlineLoad(Loader As LoaderTask(Of (ModList As List(Of LocalResourceFile), Cache As JObject, Target As McVersion), Integer))
+        Dim Input = Loader.Input
+        Dim CurrentTaskThread = Thread.CurrentThread
         Dim Mods As New List(Of LocalResourceFile)
-        Dim Cache As JObject = Loader.Input.Cache
-        Dim ModLoaders = Loader.Input.Target.ModLoaders
+        Dim Cache As JObject = Input.Cache
+        Dim ModLoaders = Input.Target.ModLoaders
+        If Input.ModList.Count > 0 Then PCLCS.WikiEntry.PrepareLookup()
+        If Loader.IsCanceled Then Return
         '读取缓存，获取需要更新的 Mod 列表
-        For Each ModEntry As LocalResourceFile In Loader.Input.ModList
-            If Loader.IsCanceled Then Return
-            Dim CacheKey = ModEntry.ModrinthHash & Loader.Input.Target.VanillaName & ModLoaders
-            If Cache.ContainsKey(CacheKey) Then
-                ModEntry.FromJson(Cache(CacheKey))
-                '如果缓存中的信息在 6 小时以内更新过，则无需重新获取
-                If ModEntry.OnlineDataLoaded AndAlso Date.Now - Cache(CacheKey)("Project")("CacheTime").ToObject(Of Date) < New TimeSpan(6, 0, 0) Then Continue For
-            End If
-            Mods.Add(ModEntry)
-        Next
+        Using UiDiagnostics.Track("Modrinth 本地指纹", Input.ModList.Count)
+            Dim ShaChanges As New Dictionary(Of String, String)
+            Try
+                For Each ModEntry As LocalResourceFile In Input.ModList.ToArray()
+                    If Loader.IsCanceled Then Return
+                    Dim CacheKey = ModEntry.GetModrinthHash(ShaChanges) & Input.Target.VanillaName & ModLoaders
+                    If Cache.ContainsKey(CacheKey) Then
+                        ModEntry.FromJson(Cache(CacheKey))
+                        '如果缓存中的信息在 6 小时以内更新过，则无需重新获取
+                        If ModEntry.OnlineDataLoaded AndAlso Date.Now - Cache(CacheKey)("Project")("CacheTime").ToObject(Of Date) < New TimeSpan(6, 0, 0) Then Continue For
+                    End If
+                    Mods.Add(ModEntry)
+                Next
+            Finally
+                LocalResourceFile.FlushHashes(ShaChanges)
+            End Try
+        End Using
         Logger.Info($"有 {Mods.Where(Function(m) m.Project Is Nothing).Count} 个 Mod 需要联网获取信息，{Mods.Where(Function(m) m.Project IsNot Nothing).Count} 个 Mod 需要更新信息")
         If Not Mods.Any Then Return
+        If Mods.Count < Input.ModList.Count Then
+            RunInUi(
+            Sub()
+                If Not Loader.IsCanceledWithThread(CurrentTaskThread) Then FrmInstanceMod?.MetadataChanged(Input.ModList, Completed:=False)
+            End Sub)
+        End If
         '获取作为检查目标的版本
         '此处不应向下扩展检查的 MC 小版本，例如 Mod 在更新 1.16.5 后，对早期的 1.16.2 版本发布了修补补丁，这会导致 PCL 将 1.16.5 版本的 Mod 降级到 1.16.2
-        Dim TargetMcVersion As McVersion = Loader.Input.Target
+        Dim TargetMcVersion As McVersion = Input.Target
         Dim VanillaVersion = TargetMcVersion.VanillaName
         '开始网络获取
         Logger.Info($"正在检查 Mod 信息的版本：{VanillaVersion}，加载器 {ModLoaders}")
-        Dim EndedThreadCount As Integer = 0, IsFailed As Boolean = False
-        Dim CurrentTaskThread As Thread = Thread.CurrentThread
+        Dim ModrinthFailed As Boolean = False
+        Dim CurseForgeFailed As Boolean = False
+        '两个工作线程各自写入独立字典，待 Join 完成后统一归并，防止多线程竞态与先写后改导致的倒挂更新
+        Dim MrProjects As New Dictionary(Of LocalResourceFile, ResourceProject)
+        Dim MrVersions As New Dictionary(Of LocalResourceFile, ResourceVersion)
+        Dim MrUpdates As New Dictionary(Of LocalResourceFile, (File As ResourceVersion, Changelog As String))
+        Dim CfProjects As New Dictionary(Of LocalResourceFile, ResourceProject)
+        Dim CfVersions As New Dictionary(Of LocalResourceFile, ResourceVersion)
+        Dim CfUpdates As New Dictionary(Of LocalResourceFile, (File As ResourceVersion, Changelog As String))
         '从 Modrinth 获取信息
-        RunInNewThread(
+        Dim ModrinthWorker = RunInNewThread(
         Sub()
             Try
                 '步骤 1：获取 Hash 与对应的工程 ID
@@ -141,18 +189,14 @@ Public Module LocalResourceLoaders
                     If Not ModrinthVersion.ContainsKey(Entry.ModrinthHash) Then Continue For
                     If ModrinthVersion(Entry.ModrinthHash)("files")(0)("hashes")("sha1") <> Entry.ModrinthHash Then Continue For
                     Dim ProjectId = ModrinthVersion(Entry.ModrinthHash)("project_id").ToString
-                    If ResourceProject.Cache.ContainsKey(ProjectId) AndAlso Entry.Project Is Nothing Then Entry.Project = ResourceProject.Cache(ProjectId) '读取已加载的缓存，加快结果出现速度
+                    If ResourceProject.Cache.ContainsKey(ProjectId) Then MrProjects(Entry) = ResourceProject.Cache(ProjectId) '读取已加载的缓存，加快结果出现速度
                     If Not ModrinthMapping.ContainsKey(ProjectId) Then ModrinthMapping(ProjectId) = New List(Of LocalResourceFile)
                     ModrinthMapping(ProjectId).Add(Entry)
                     '记录对应的 ProjectVersion
                     Dim File = ResourceVersion.FromPlatformJson(ModrinthVersion(Entry.ModrinthHash), ResourceTypes.Mod)
                     ModrinthLoaders(Entry) = ModrinthVersion(Entry.ModrinthHash)("loaders").
                         Select(Function(l) l.ToString.Lower).Distinct.OrderBy(Function(l) l).ToList
-                    If Entry.ProjectVersion Is Nothing OrElse Entry.ProjectVersion.ReleaseDate < File.ReleaseDate Then
-                        Entry.ProjectVersion = File
-                    Else
-                        Entry.ProjectVersion.Version = File.Version '使用来自 Modrinth 的版本号
-                    End If
+                    MrVersions(Entry) = File
                 Next
                 If Loader.IsCanceledWithThread(CurrentTaskThread) Then Return
                 Logger.Info($"需要从 Modrinth 获取 {ModrinthMapping.Count} 个本地 Mod 的工程信息")
@@ -163,7 +207,7 @@ Public Module LocalResourceLoaders
                 For Each ProjectJson In ModrinthProject
                     Dim Project As New ResourceProject(ProjectJson)
                     For Each Entry In ModrinthMapping(Project.Id)
-                        Entry.Project = Project
+                        MrProjects(Entry) = Project
                     Next
                 Next
                 Logger.Info($"已从 Modrinth 获取本地 Mod 信息，继续获取更新信息")
@@ -176,42 +220,43 @@ Public Module LocalResourceLoaders
                 Dim ModrinthUpdate As JObject = DlModRequest("https://api.modrinth.com/v2/version_files/update_individual", HttpMethod.Post,
                     $"{{""algorithm"": ""sha1"", ""hashes"": [{UpdateData}]}}", "application/json")
                 For Each Entry In Mods
-                    If Not ModrinthUpdate.ContainsKey(Entry.ModrinthHash) OrElse Entry.ProjectVersion Is Nothing Then Continue For
+                    Dim CurrentFile As ResourceVersion = Nothing
+                    If Not ModrinthUpdate.ContainsKey(Entry.ModrinthHash) OrElse Not MrVersions.TryGetValue(Entry, CurrentFile) Then Continue For
                     Dim UpdateFile = ResourceVersion.FromPlatformJson(ModrinthUpdate(Entry.ModrinthHash), ResourceTypes.Mod)
                     If Not UpdateFile.DownloadAvailable Then Continue For
                     Dim UpdateLoaders = ModrinthUpdate(Entry.ModrinthHash)("loaders").
                         Select(Function(l) l.ToString.Lower).Distinct.OrderBy(Function(l) l).ToList
                     If Not UpdateLoaders.SequenceEqual(ModrinthLoaders(Entry)) Then Continue For
-                    Logger.Trace(Function() $"本地文件 {Entry.ProjectVersion.FileName} 在 Modrinth 上的最新版为 {UpdateFile.FileName}")
-                    If Entry.ProjectVersion.ReleaseDate >= UpdateFile.ReleaseDate OrElse Entry.ProjectVersion.Hash = UpdateFile.Hash Then Continue For
-                    '设置更新日志与更新文件
-                    If Entry.UpdateFile IsNot Nothing AndAlso UpdateFile.Hash = Entry.UpdateFile.Hash Then '合并
-                        Entry.ChangelogUrls.Add($"https://modrinth.com/mod/{ModrinthUpdate(Entry.ModrinthHash)("project_id")}/changelog?g={VanillaVersion}")
-                        UpdateFile.DownloadUrls.AddRange(Entry.UpdateFile.DownloadUrls) '合并下载源
-                        Entry.UpdateFile = UpdateFile '优先使用 Modrinth 的文件
-                    ElseIf Entry.UpdateFile Is Nothing OrElse UpdateFile.ReleaseDate >= Entry.UpdateFile.ReleaseDate Then '替换
-                        Entry.ChangelogUrls = New List(Of String) From {$"https://modrinth.com/mod/{ModrinthUpdate(Entry.ModrinthHash)("project_id")}/changelog?g={VanillaVersion}"}
-                        Entry.UpdateFile = UpdateFile
-                    End If
+                    Logger.Trace(Function() $"本地文件 {CurrentFile.FileName} 在 Modrinth 上的最新版为 {UpdateFile.FileName}")
+                    If Not ResourceVersionComparer.IsNewerUpdate(
+                        CurrentFile.Hash, CurrentFile.ReleaseDate, CurrentFile.Version, CurrentFile.FileName, CurrentFile.Display,
+                        UpdateFile.Hash, UpdateFile.ReleaseDate, UpdateFile.Version, UpdateFile.FileName, UpdateFile.Display,
+                        VanillaVersion, requireNewerDate:=True) Then Continue For
+                    MrUpdates(Entry) = (UpdateFile, $"https://modrinth.com/mod/{ModrinthUpdate(Entry.ModrinthHash)("project_id")}/changelog?g={VanillaVersion}")
                 Next
                 Logger.Info($"从 Modrinth 获取本地 Mod 信息结束")
             Catch ex As Exception
                 Logger.Warn(ex, "从 Modrinth 获取本地 Mod 信息失败")
-                IsFailed = True
-            Finally
-                EndedThreadCount += 1
+                ModrinthFailed = True
             End Try
         End Sub, "Mod List Detail Loader Modrinth")
         '从 CurseForge 获取信息
-        RunInNewThread(
+        Dim CurseForgeWorker = RunInNewThread(
         Sub()
             Try
                 '步骤 1：获取 Hash 与对应的工程 ID
                 Dim Hashes As New List(Of UInteger)
-                For Each Entry In Mods
-                    Hashes.Add(Entry.CurseForgeHash)
-                    If Loader.IsCanceledWithThread(CurrentTaskThread) Then Return
-                Next
+                Using UiDiagnostics.Track("CurseForge 本地指纹", Input.ModList.Count)
+                    Dim FingerprintChanges As New Dictionary(Of String, String)
+                    Try
+                        For Each Entry In Mods
+                            Hashes.Add(Entry.GetCurseForgeHash(FingerprintChanges))
+                            If Loader.IsCanceledWithThread(CurrentTaskThread) Then Return
+                        Next
+                    Finally
+                        LocalResourceFile.FlushHashes(FingerprintChanges)
+                    End Try
+                End Using
                 Dim CurseForgeRaw As JContainer = DlModRequest("https://api.curseforge.com/v1/fingerprints/432", HttpMethod.Post,
                     $"{{""fingerprints"": [{Hashes.Join(",")}]}}", "application/json")("data")("exactMatches")
                 Logger.Info($"从 CurseForge 获取到 {CurseForgeRaw.Count} 个本地 Mod 的对应信息")
@@ -225,12 +270,12 @@ Public Module LocalResourceLoaders
                     Dim Hash As UInteger = Project("file")("fileFingerprint")
                     For Each Entry In Mods
                         If Entry.CurseForgeHash <> Hash Then Continue For
-                        If ResourceProject.Cache.ContainsKey(ProjectId) AndAlso Entry.Project Is Nothing Then Entry.Project = ResourceProject.Cache(ProjectId) '读取已加载的缓存，加快结果出现速度
+                        If ResourceProject.Cache.ContainsKey(ProjectId) Then CfProjects(Entry) = ResourceProject.Cache(ProjectId) '读取已加载的缓存，加快结果出现速度
                         ProjectIdToLocalFiles.AddIntoValueCollection(ProjectId, Entry)
                         '记录对应的 ProjectVersion
                         Dim File = ResourceVersion.FromPlatformJson(Project("file"), ResourceTypes.Mod)
                         CurseForgeLoaders(Entry) = File.ModLoaders
-                        If Entry.ProjectVersion Is Nothing OrElse Entry.ProjectVersion.ReleaseDate < File.ReleaseDate Then Entry.ProjectVersion = File
+                        CfVersions(Entry) = File
                     Next
                 Next
                 If Loader.IsCanceledWithThread(CurrentTaskThread) Then Return
@@ -247,11 +292,7 @@ Public Module LocalResourceLoaders
                     '设置 Entry 中的工程信息
                     Dim Project As New ResourceProject(ProjectJson)
                     For Each LocalFile In ProjectIdToLocalFiles(Project.Id) '倒查防止 CurseForge 返回的内容有漏
-                        If LocalFile.Project?.Platform = ResourcePlatforms.Modrinth Then
-                            LocalFile.Project = LocalFile.Project '再次触发修改事件
-                        Else
-                            LocalFile.Project = Project
-                        End If
+                        CfProjects(LocalFile) = Project
                         '查找可能有版本更新的文件列表
                         Dim LatestFiles = ProjectJson("latestFilesIndexes").Where(
                         Function(Entry)
@@ -291,38 +332,102 @@ Public Module LocalResourceLoaders
                             Logger.Warn($"从 CurseForge 获取到的更新文件 {File.FileName} 加载器为 {File.ModLoaders}，与本地文件 {Entry.File.Name} 的加载器 {CurseForgeLoaders(Entry)} 不一致，已忽略", LogBehavior.None)
                             Continue For
                         End If
-                        If UpdateFiles.ContainsKey(Entry) AndAlso UpdateFiles(Entry).ReleaseDate >= File.ReleaseDate Then Continue For
+                        Dim CurrentFile As ResourceVersion = Nothing
+                        If Not CfVersions.TryGetValue(Entry, CurrentFile) Then Continue For
+                        If Not ResourceVersionComparer.IsNewerUpdate(
+                            CurrentFile.Hash, CurrentFile.ReleaseDate, CurrentFile.Version, CurrentFile.FileName, CurrentFile.Display,
+                            File.Hash, File.ReleaseDate, File.Version, File.FileName, File.Display,
+                            VanillaVersion, requireNewerDate:=True) Then Continue For
+                        Dim Existing As ResourceVersion = Nothing
+                        If UpdateFiles.TryGetValue(Entry, Existing) AndAlso
+                           ResourceVersionComparer.CompareCandidates(
+                               Existing.ReleaseDate, Existing.Version, Existing.FileName, Existing.Display,
+                               File.ReleaseDate, File.Version, File.FileName, File.Display,
+                               VanillaVersion) >= 0 Then Continue For
                         UpdateFiles(Entry) = File
                     Next
                 Next
                 For Each Pair In UpdateFiles
                     Dim Entry As LocalResourceFile = Pair.Key
                     Dim UpdateFile As ResourceVersion = Pair.Value
-                    Logger.Trace(Function() $"本地文件 {Entry.ProjectVersion.FileName} 在 CurseForge 上的最新版为 {UpdateFile.FileName}")
-                    If Entry.ProjectVersion.ReleaseDate >= UpdateFile.ReleaseDate OrElse Entry.ProjectVersion.Hash = UpdateFile.Hash Then Continue For
-                    '设置更新日志与更新文件
-                    If Entry.UpdateFile IsNot Nothing AndAlso UpdateFile.Hash = Entry.UpdateFile.Hash Then '合并
-                        Entry.ChangelogUrls.Add($"https://www.curseforge.com/minecraft/mc-mods/{FileIdToProjectSlug(UpdateFile.Id)}/files/{UpdateFile.Id}")
-                        Entry.UpdateFile.DownloadUrls.AddRange(UpdateFile.DownloadUrls) '合并下载源
-                    ElseIf Entry.UpdateFile Is Nothing OrElse UpdateFile.ReleaseDate > Entry.UpdateFile.ReleaseDate Then '替换
-                        Entry.ChangelogUrls = New List(Of String) From {$"https://www.curseforge.com/minecraft/mc-mods/{FileIdToProjectSlug(UpdateFile.Id)}/files/{UpdateFile.Id}"}
-                        Entry.UpdateFile = UpdateFile
-                    End If
+                    Dim CurrentFile As ResourceVersion = Nothing
+                    If Not CfVersions.TryGetValue(Entry, CurrentFile) Then Continue For
+                    Logger.Trace(Function() $"本地文件 {CurrentFile.FileName} 在 CurseForge 上的最新版为 {UpdateFile.FileName}")
+                    CfUpdates(Entry) = (UpdateFile, $"https://www.curseforge.com/minecraft/mc-mods/{FileIdToProjectSlug(UpdateFile.Id)}/files/{UpdateFile.Id}")
                 Next
 
                 Logger.Info($"从 CurseForge 获取 Mod 更新信息结束")
             Catch ex As Exception
                 Logger.Warn(ex, "从 CurseForge 获取本地 Mod 信息失败")
-                IsFailed = True
-            Finally
-                EndedThreadCount += 1
+                CurseForgeFailed = True
             End Try
         End Sub, "Mod List Detail Loader CurseForge")
         '等待线程结束
-        Do Until EndedThreadCount = 2
-            Thread.Sleep(10)
-            If Loader.IsCanceled Then Return
-        Loop
+        Using UiDiagnostics.Track("等待双平台 Mod 信息", Mods.Count)
+            ModrinthWorker.Join()
+            CurseForgeWorker.Join()
+        End Using
+        If Loader.IsCanceled Then Return
+        '统一归并双平台结果：优先 Modrinth 项目与版本信息，并使用语义版本号防降级/防乒乓
+        Dim IsFailed As Boolean = ModrinthFailed OrElse CurseForgeFailed
+        For Each Entry In Mods
+            Dim MrProj As ResourceProject = Nothing, CfProj As ResourceProject = Nothing
+            MrProjects.TryGetValue(Entry, MrProj)
+            CfProjects.TryGetValue(Entry, CfProj)
+            Dim MrVer As ResourceVersion = Nothing, CfVer As ResourceVersion = Nothing
+            MrVersions.TryGetValue(Entry, MrVer)
+            CfVersions.TryGetValue(Entry, CfVer)
+            Dim MrUpd As (File As ResourceVersion, Changelog As String) = (Nothing, Nothing)
+            Dim CfUpd As (File As ResourceVersion, Changelog As String) = (Nothing, Nothing)
+            MrUpdates.TryGetValue(Entry, MrUpd)
+            CfUpdates.TryGetValue(Entry, CfUpd)
+
+            Dim ChosenVersion = If(MrVer, CfVer)
+            Dim MaxLocalDate As Date = Date.MinValue
+            If MrVer IsNot Nothing AndAlso MrVer.ReleaseDate > MaxLocalDate Then MaxLocalDate = MrVer.ReleaseDate
+            If CfVer IsNot Nothing AndAlso CfVer.ReleaseDate > MaxLocalDate Then MaxLocalDate = CfVer.ReleaseDate
+
+            Dim ValidMr = If(MrUpd.File IsNot Nothing AndAlso IsValidMergedUpdate(MrUpd.File, ChosenVersion, MaxLocalDate, MrVer, CfVer, VanillaVersion), MrUpd, (File:=CType(Nothing, ResourceVersion), Changelog:=CType(Nothing, String)))
+            Dim ValidCf = If(CfUpd.File IsNot Nothing AndAlso IsValidMergedUpdate(CfUpd.File, ChosenVersion, MaxLocalDate, MrVer, CfVer, VanillaVersion), CfUpd, (File:=CType(Nothing, ResourceVersion), Changelog:=CType(Nothing, String)))
+
+            Dim MergedUpdate As ResourceVersion = Nothing
+            Dim MergedChangelogs As New List(Of String)
+            If ValidMr.File IsNot Nothing AndAlso ValidCf.File IsNot Nothing Then
+                If Not String.IsNullOrEmpty(ValidMr.File.Hash) AndAlso String.Equals(ValidMr.File.Hash, ValidCf.File.Hash, StringComparison.OrdinalIgnoreCase) Then
+                    MergedUpdate = ValidMr.File
+                    MergedUpdate.DownloadUrls = ValidMr.File.DownloadUrls.Union(ValidCf.File.DownloadUrls).ToList()
+                    MergedChangelogs.Add(ValidMr.Changelog)
+                    MergedChangelogs.Add(ValidCf.Changelog)
+                ElseIf ResourceVersionComparer.CompareCandidates(
+                    ValidCf.File.ReleaseDate, ValidCf.File.Version, ValidCf.File.FileName, ValidCf.File.Display,
+                    ValidMr.File.ReleaseDate, ValidMr.File.Version, ValidMr.File.FileName, ValidMr.File.Display,
+                    VanillaVersion) > 0 Then
+                    MergedUpdate = ValidCf.File
+                    MergedChangelogs.Add(ValidCf.Changelog)
+                Else
+                    MergedUpdate = ValidMr.File
+                    MergedChangelogs.Add(ValidMr.Changelog)
+                End If
+            ElseIf ValidMr.File IsNot Nothing Then
+                MergedUpdate = ValidMr.File
+                MergedChangelogs.Add(ValidMr.Changelog)
+            ElseIf ValidCf.File IsNot Nothing Then
+                MergedUpdate = ValidCf.File
+                MergedChangelogs.Add(ValidCf.Changelog)
+            End If
+
+            '先写入版本、更新与日志，再赋值 Project（UpdateFile 和 Project 各自触发 OnUpdate，由行控件异步合批刷新）
+            If ChosenVersion IsNot Nothing Then
+                Entry.ProjectVersion = ChosenVersion
+                Entry.ChangelogUrls = MergedChangelogs
+                Entry.UpdateFile = MergedUpdate
+            End If
+            If MrProj IsNot Nothing Then
+                Entry.Project = MrProj
+            ElseIf CfProj IsNot Nothing Then
+                Entry.Project = CfProj
+            End If
+        Next
         '保存缓存
         Mods = Mods.Where(Function(m) m.Project IsNot Nothing).ToList()
         Logger.Info($"联网获取本地 Mod 信息完成，为 {Mods.Count} 个 Mod 更新缓存")
@@ -333,13 +438,20 @@ Public Module LocalResourceLoaders
             Cache(Entry.ModrinthHash & VanillaVersion & ModLoaders) = Entry.ToJson()
         Next
         FileUtils.Write(PathTemp & "Cache\LocalMod.json", Cache.ToString(If(ModeDebug, Newtonsoft.Json.Formatting.Indented, Newtonsoft.Json.Formatting.None)))
-        '刷新边栏
-        If Loader.IsCanceled Then Return
-        If FrmInstanceMod?.Filter = PageInstanceMod.FilterType.CanUpdate Then
-            RunInUi(Sub() FrmInstanceMod?.RefreshUI()) '同步 “可更新” 列表 (#4677)
-        Else
-            RunInUi(Sub() FrmInstanceMod?.RefreshBars())
-        End If
     End Sub
+
+    Friend Function IsValidMergedUpdate(Candidate As ResourceVersion, ChosenLocal As ResourceVersion, MaxLocalDate As Date,
+                                        MrLocal As ResourceVersion, CfLocal As ResourceVersion, VanillaVersion As String) As Boolean
+        If Candidate Is Nothing OrElse ChosenLocal Is Nothing Then Return False
+        '若双平台任一本地匹配记录与候选哈希相同，绝不提示更新（防止同文件跨平台重传）
+        If MrLocal IsNot Nothing AndAlso Not String.IsNullOrEmpty(MrLocal.Hash) AndAlso
+           String.Equals(MrLocal.Hash, Candidate.Hash, StringComparison.OrdinalIgnoreCase) Then Return False
+        If CfLocal IsNot Nothing AndAlso Not String.IsNullOrEmpty(CfLocal.Hash) AndAlso
+           String.Equals(CfLocal.Hash, Candidate.Hash, StringComparison.OrdinalIgnoreCase) Then Return False
+        Return ResourceVersionComparer.IsNewerUpdate(
+            ChosenLocal.Hash, MaxLocalDate, ChosenLocal.Version, ChosenLocal.FileName, ChosenLocal.Display,
+            Candidate.Hash, Candidate.ReleaseDate, Candidate.Version, Candidate.FileName, Candidate.Display,
+            VanillaVersion, requireNewerDate:=False)
+    End Function
 
 End Module

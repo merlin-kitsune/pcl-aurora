@@ -408,6 +408,7 @@ Public Class PageSelectLeft
             Return
         End If
         '更换
+        PageInstanceLeft.CancelPendingOpen()
         McFolderSelected = CType(sender.Tag, McFolder).Location
         McFolderListLoader.Start(IsForceRestart:=True)
         LoaderFolderRun(McInstanceListLoader, McFolderSelected, LoaderFolderRunType.RunOnUpdated, MaxDepth:=1, ExtraPath:="versions\") '刷新版本列表

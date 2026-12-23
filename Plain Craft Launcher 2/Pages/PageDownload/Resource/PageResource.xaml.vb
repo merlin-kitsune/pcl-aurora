@@ -64,14 +64,29 @@ Public Class PageResource
 
 #Region "加载"
 
-    ''' <summary>
-    ''' 在切换到页面时，应自动将筛选项设置为与该目标 MC 版本和加载器相同。
-    ''' </summary>
-    Public Shared TargetInstance As McInstance = Nothing
-    ''' <summary>
-    ''' 在切换到该页面时自动设置的搜索框内的内容。
-    ''' </summary>
-    Public Shared TargetName As String = Nothing
+    Friend NotInheritable Class InstanceDownload
+        Public ReadOnly Instance As McInstance
+        Public ReadOnly Kind As ResourceTypes
+        Public SearchName As String
+        Private ReadOnly ManagedFolder As String
+
+        Public Sub New(Target As McInstance, Category As ResourceTypes, Query As String, Folder As String)
+            ManagedFolder = Folder
+            Instance = Target
+            Kind = Category
+            SearchName = Query
+        End Sub
+
+        Public Function ForProject(Types As ResourceTypes) As InstanceDownload
+            Return If(Types.HasFlagF(Kind), Me, Nothing)
+        End Function
+
+        '只在此次实例管理打开的下载列表中使用，不污染用户手选的保存目录。
+        Public Function PackDestination(Category As ResourceTypes) As String
+            If Category <> Kind OrElse (Kind <> ResourceTypes.ResourcePack AndAlso Kind <> ResourceTypes.Shader) Then Return Nothing
+            Return VerifiedPackFolder(Instance, Kind, ManagedFolder) & "\"
+        End Function
+    End Class
 
     '在点击 MyResourceItem 时会获取 Loader 的输入，以使资源详情页面可以应用相同的筛选项
     Public Loader As LoaderTask(Of ResourceSearcher.SearchRequest, Integer) = ResourceSearcher.GetLoader(AddressOf LoaderInput)
@@ -79,7 +94,9 @@ Public Class PageResource
     Private Sub PageResource_Loaded(sender As Object, e As EventArgs) Handles Me.Loaded
         Static IsFirstLoaded As Boolean = False
         '不知道从 Initialized 改成 Loaded 会不会有问题，但用 Initialized 会导致初始的筛选器修改被覆盖回默认值
-        If TargetInstance IsNot Nothing Then
+        Dim Target = FrmMain?.PageCurrent?.DownloadTarget
+        If Target IsNot Nothing AndAlso Target.Kind = PageType AndAlso Target.SearchName IsNot Nothing Then
+            Dim TargetInstance = Target.Instance
             '设置目标
             ResetFilter() '重置筛选器
             TextSearchVersion.Text = TargetInstance.Version.VanillaName
@@ -90,18 +107,17 @@ Public Class PageResource
                 Next
                 Return ComboSearchLoader.Items(0)
             End Function
-            If TargetInstance.Version.ModLoaders.HasFlagF(ModLoaders.Forge) Then
-                ComboSearchLoader.SelectedItem = GetTargetItemByName("Forge")
-            ElseIf TargetInstance.Version.ModLoaders.HasFlagF(ModLoaders.Fabric) Then
-                ComboSearchLoader.SelectedItem = GetTargetItemByName("Fabric")
-            ElseIf TargetInstance.Version.ModLoaders.HasFlagF(ModLoaders.NeoForge) Then
-                ComboSearchLoader.SelectedItem = GetTargetItemByName("NeoForge")
+            If PageType = ResourceTypes.Mod Then
+                If TargetInstance.Version.ModLoaders.HasFlagF(ModLoaders.Forge) Then
+                    ComboSearchLoader.SelectedItem = GetTargetItemByName("Forge")
+                ElseIf TargetInstance.Version.ModLoaders.HasFlagF(ModLoaders.Fabric) Then
+                    ComboSearchLoader.SelectedItem = GetTargetItemByName("Fabric")
+                ElseIf TargetInstance.Version.ModLoaders.HasFlagF(ModLoaders.NeoForge) Then
+                    ComboSearchLoader.SelectedItem = GetTargetItemByName("NeoForge")
+                End If
             End If
-            TargetInstance = Nothing
-            If TargetName IsNot Nothing Then
-                TextSearchName.Text = TargetName
-                TargetName = Nothing
-            End If
+            TextSearchName.Text = Target.SearchName
+            Target.SearchName = Nothing
             '如果已经完成请求，则重新开始
             If IsFirstLoaded Then StartNewSearch()
             ScrollToHome()

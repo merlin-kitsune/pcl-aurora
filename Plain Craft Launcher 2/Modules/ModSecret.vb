@@ -11,15 +11,13 @@ Friend Module ModSecret
     Public Const VersionBranchMain As String = "OpenSource"
     '与原版 PCL 共用注册表，以便读取同一份设置与微软登录信息
     Public Const RegFolder As String = "PCL"
-    '用于微软登录的 ClientId
-    '本地修改：从官方发行版二进制中提取（device code 流程里硬编码的 client_id）
-    Public OAuthClientId As String = If(Environment.GetEnvironmentVariable("PCL_MS_CLIENT_ID"), "fe72edc2-3a6f-4280-90e8-e2beb64ce7e1")
-    'CurseForge API Key
-    '本地修改：从官方发行版二进制中提取（Base64 存储，避免明文入库）；环境变量优先
-    Public CurseForgeAPIKey As String = If(Environment.GetEnvironmentVariable("PCL_CURSEFORGE_API_KEY"),
-                                            System.Text.Encoding.UTF8.GetString(System.Convert.FromBase64String("JDJhJDEwJDdXV1YxV0VMY3dYOFhwN2Q2OE1Icy41Z3JUeVpWYTZTeW55ZVN5TWgxcnNFODluSWEwOXpP")))
-    '用于匿名数据收集的腾讯云日志服务上报 URL，形如 https://{region}.cls.tencentcs.com/track?topic_id={topic_id}
-    Public Const ClsBaseUrl As String = ""
+    '运行时环境变量优先于构建配置。
+    Public ReadOnly OAuthClientId As String = If(Environment.GetEnvironmentVariable("PCL_MS_CLIENT_ID"), AuroraBuild.MicrosoftClientId)
+    Private ReadOnly DefaultCurseForgeAPIKey As String = If(String.IsNullOrEmpty(AuroraBuild.CurseForgeKey),
+                                                            System.Text.Encoding.UTF8.GetString(System.Convert.FromBase64String(ModBase.PclCurseForgeKeyBase64)),
+                                                            AuroraBuild.CurseForgeKey)
+    'CurseForge API Key（默认沿用原版 PCL 密钥，运行时环境变量 PCL_CURSEFORGE_API_KEY 优先）
+    Public ReadOnly CurseForgeAPIKey As String = If(Environment.GetEnvironmentVariable("PCL_CURSEFORGE_API_KEY"), DefaultCurseForgeAPIKey)
 
 #Region "网络鉴权"
 
@@ -329,7 +327,7 @@ Friend Module ModSecret
         Using Client As New System.Net.Http.HttpClient(Handler)
             Client.Timeout = TimeSpan.FromSeconds(20)
             Using Req As New System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Get,
-                                                               "https://gh-proxy.com/https://api.github.com/repos/merlin-kitsune/pcl-reborn/releases/latest")
+                                                               "https://gh-proxy.com/https://api.github.com/repos/merlin-kitsune/pcl-aurora/releases/latest")
                 Req.Headers.Add("User-Agent", $"PCL2/{VersionBaseName}")
                 Req.Headers.Add("Accept", "application/vnd.github+json")
                 Using Resp As System.Net.Http.HttpResponseMessage = Client.SendAsync(Req).Result
@@ -374,7 +372,7 @@ Friend Module ModSecret
         Using Client As New System.Net.Http.HttpClient(Handler)
             Client.Timeout = TimeSpan.FromSeconds(20)
             Using Req As New System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Get,
-                                                               "https://github.com/merlin-kitsune/pcl-reborn/releases/latest")
+                                                               "https://github.com/merlin-kitsune/pcl-aurora/releases/latest")
                 Req.Headers.Add("User-Agent", $"PCL2/{VersionBaseName}")
                 Using Resp As System.Net.Http.HttpResponseMessage =
                         Client.SendAsync(Req, System.Net.Http.HttpCompletionOption.ResponseHeadersRead).Result
@@ -394,7 +392,10 @@ Friend Module ModSecret
     ''' </summary>
     Private Function GetReleaseDownloadUrl(Tag As String) As String
         Dim VersionTag As String = Tag.TrimStart("v"c, "V"c)
-        Return $"https://github.com/merlin-kitsune/pcl-reborn/releases/download/{Uri.EscapeDataString(Tag)}/PCL2-Reborn-{Uri.EscapeDataString(VersionTag)}.zip"
+        '旧版本的已发布附件仍沿用原来的文件名。
+        Dim Parsed As Version = Nothing
+        Dim Brand = If(Version.TryParse(VersionTag, Parsed) AndAlso Parsed < New Version(2, 100), "Reborn", "Aurora")
+        Return $"https://github.com/merlin-kitsune/pcl-aurora/releases/download/{Uri.EscapeDataString(Tag)}/PCL2-{Brand}-{Uri.EscapeDataString(VersionTag)}.zip"
     End Function
 
     Private Function GetGhProxyUrl(Url As String) As String
@@ -521,8 +522,8 @@ Friend Module ModSecret
         Dim ZipPath As String = PathTemp & "LatestPCL.zip"
         Dim Target As String = PathTemp & "Latest.exe"
         '本地修改：优先走 gh-proxy 通道，GitHub 原始链接作为镜像失效时的备用手段
-        Dim CdnUrl As String = "https://gh-proxy.com/https://raw.githubusercontent.com/merlin-kitsune/pcl-reborn/main/" & Uri.EscapeDataString("最新正式版.zip")
-        Dim RawUrl As String = "https://raw.githubusercontent.com/merlin-kitsune/pcl-reborn/main/" & Uri.EscapeDataString("最新正式版.zip")
+        Dim CdnUrl As String = "https://gh-proxy.com/https://raw.githubusercontent.com/merlin-kitsune/pcl-aurora/main/" & Uri.EscapeDataString("最新正式版.zip")
+        Dim RawUrl As String = "https://raw.githubusercontent.com/merlin-kitsune/pcl-aurora/main/" & Uri.EscapeDataString("最新正式版.zip")
         Try
             NetDownloadByLoader(CdnUrl, ZipPath, LoaderToSyncProgress)
         Catch ex As Exception

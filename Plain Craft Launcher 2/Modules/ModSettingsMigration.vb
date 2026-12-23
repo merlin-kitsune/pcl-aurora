@@ -71,7 +71,7 @@ Friend Module ModSettingsMigration
                     If RegistryUtils.Has(destPath, name) Then Continue For
                     Dim raw As String = ReadStringValue(sourceKey, name)
                     If raw Is Nothing Then Continue For
-                    Dim expected As String
+                    Dim expected As String = Nothing
                     Dim valueToWrite As String
                     If entry.Encrypted Then
                         If Not TryDecrypt(raw, LegacyIdentify, expected) Then
@@ -158,7 +158,7 @@ Friend Module ModSettingsMigration
         End If
         Dim sourceRaw As String = ReadStringValue(sourceKey, "LoginMsJson")
         If sourceRaw Is Nothing Then Return True
-        Dim sourcePlain As String
+        Dim sourcePlain As String = Nothing
         If Not TryDecrypt(sourceRaw, LegacyIdentify, sourcePlain) Then
             Logger.Warn("迁移旧版 Reborn 设置失败：无法解密 LoginMsJson")
             Return False
@@ -180,7 +180,7 @@ Friend Module ModSettingsMigration
                 Logger.Warn("迁移旧版 Reborn 设置失败：目标 LoginMsJson 不是字符串")
                 Return False
             End If
-            Dim destPlain As String
+            Dim destPlain As String = Nothing
             If Not TryDecrypt(destRaw, identify, destPlain) Then
                 Logger.Warn("迁移旧版 Reborn 设置失败：无法解密目标 LoginMsJson")
                 Return False
@@ -210,7 +210,7 @@ Friend Module ModSettingsMigration
         Dim rawObject As Object = RegistryUtils.TryRead(destPath, "LoginMsJson", Nothing)
         Dim raw As String = TryCast(rawObject, String)
         If raw Is Nothing Then Return False
-        Dim plain As String
+        Dim plain As String = Nothing
         If Not TryDecrypt(raw, identify, plain) Then Return False
         Dim actual As JObject
         Try
@@ -231,7 +231,7 @@ Friend Module ModSettingsMigration
         For Each name As String In CacheNames
             Dim raw As String = ReadStringValue(sourceKey, name)
             If raw Is Nothing Then Continue For
-            Dim plain As String
+            Dim plain As String = Nothing
             If Not TryDecrypt(raw, LegacyIdentify, plain) Then
                 Logger.Warn($"迁移旧版 Reborn 设置失败：无法解密缓存 {name}")
                 Return CacheState.Failed
@@ -246,7 +246,7 @@ Friend Module ModSettingsMigration
             If rawObject Is Nothing Then Continue For
             Dim raw As String = TryCast(rawObject, String)
             If String.IsNullOrEmpty(raw) Then Continue For
-            Dim plain As String
+            Dim plain As String = Nothing
             If Not TryDecrypt(raw, identify, plain) Then
                 Logger.Warn($"迁移旧版 Reborn 设置失败：无法解密目标缓存 {name}")
                 Return CacheState.Failed
@@ -264,7 +264,7 @@ Friend Module ModSettingsMigration
         For Each name As String In CacheNames
             Dim rawObject As Object = RegistryUtils.TryRead(destPath, name, Nothing)
             Dim raw As String = TryCast(rawObject, String)
-            Dim plain As String
+            Dim plain As String = Nothing
             If raw Is Nothing OrElse Not TryDecrypt(raw, identify, plain) OrElse plain <> sourceValues(name) Then
                 Logger.Warn($"迁移旧版 Reborn 缓存后回读校验失败：{name}")
                 Return CacheState.Failed
@@ -297,7 +297,7 @@ Friend Module ModSettingsMigration
         Dim raw As String = TryCast(rawObject, String)
         If raw Is Nothing Then Return False
         If Not item.Encrypted Then Return raw = item.Expected
-        Dim plain As String
+        Dim plain As String = Nothing
         Return TryDecrypt(raw, identify, plain) AndAlso plain = item.Expected
     End Function
 

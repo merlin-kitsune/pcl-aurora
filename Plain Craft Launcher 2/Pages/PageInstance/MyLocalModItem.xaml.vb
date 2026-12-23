@@ -66,7 +66,9 @@ Public Class MyLocalModItem
             Return Tag
         End Get
         Set(value As LocalResourceFile)
+            If IsLoaded Then RemoveHandler Entry.OnUpdate, AddressOf QueueRefresh
             Tag = value
+            If IsLoaded Then RowLoaded()
         End Set
     End Property
 
@@ -97,47 +99,33 @@ Public Class MyLocalModItem
     End Sub
 
     '滑动选中
-    Private Shared SwipeStart As Integer, SwipeEnd As Integer
-    Private Shared _Swiping As Boolean = False
-    Private Shared Property Swiping As Boolean
-        Get
-            Return _Swiping
-        End Get
-        Set(value As Boolean)
-            _Swiping = value
-            FrmInstanceMod.CardSelect.IsHitTestVisible = Not value
-        End Set
-    End Property
-    Private Shared SwipToState As Boolean '被滑动到的目标应将 Checked 改为此值
+    Friend OwnerPage As PageInstanceResources
     Private Sub Button_MouseSwipeStart(sender As Object, e As Object) Handles Me.MouseLeftButtonDown
-        If Parent Is Nothing Then Return 'Mod 可能已被删除（#3824）
+        If Parent Is Nothing OrElse OwnerPage Is Nothing Then Return 'Mod 可能已被删除（#3824）
         '开始滑动
-        Dim Index = CType(Parent, StackPanel).Children.IndexOf(Me)
-        SwipeStart = Index
-        SwipeEnd = Index
-        Swiping = True
-        SwipToState = Not Checked
+        Dim Index = OwnerPage.RowIndex(Entry)
+        If Index < 0 Then Return
+        OwnerPage.SwipeStart = Index
+        OwnerPage.SwipeEnd = Index
+        OwnerPage.IsSwiping = True
+        OwnerPage.CardSelect.IsHitTestVisible = False
+        OwnerPage.SwipeToState = Not Checked
     End Sub
     Private Sub Button_MouseSwipe(sender As Object, e As Object) Handles Me.MouseEnter, Me.MouseLeave, Me.MouseLeftButtonUp
-        If Parent Is Nothing Then Return 'Mod 可能已被删除（#3824）
+        If Parent Is Nothing OrElse OwnerPage Is Nothing Then Return 'Mod 可能已被删除（#3824）
         '结束滑动
         If Mouse.LeftButton <> MouseButtonState.Pressed OrElse
            TypeOf Mouse.DirectlyOver IsNot MyLocalModItem Then '#5771
-            Swiping = False
+            OwnerPage.IsSwiping = False
+            OwnerPage.CardSelect.IsHitTestVisible = True
             Return
         End If
         '计算滑动范围
-        Dim Elements = CType(Parent, StackPanel).Children
-        Dim Index As Integer = Elements.IndexOf(Me)
-        SwipeStart = Math.Min(SwipeStart, Index).Clamp(0, Elements.Count - 1)
-        SwipeEnd = Math.Max(SwipeEnd, Index).Clamp(0, Elements.Count - 1)
-        '勾选所有范围中的项
-        If SwipeStart = SwipeEnd Then Return
-        For i = SwipeStart To SwipeEnd
-            Dim Item As MyLocalModItem = Elements(i)
-            Item.InitLate(Item, e)
-            Item.Checked = SwipToState
-        Next
+        Dim Index = OwnerPage.RowIndex(Entry)
+        If Index < 0 OrElse Not OwnerPage.IsSwiping Then Return
+        OwnerPage.SwipeStart = Math.Min(OwnerPage.SwipeStart, Index)
+        OwnerPage.SwipeEnd = Math.Max(OwnerPage.SwipeEnd, Index)
+        If OwnerPage.SwipeStart <> OwnerPage.SwipeEnd Then OwnerPage.SwipeSelect(OwnerPage.SwipeStart, OwnerPage.SwipeEnd, OwnerPage.SwipeToState)
     End Sub
 
     '勾选状态
@@ -295,8 +283,9 @@ Public Class MyLocalModItem
 #End Region
 
     Private Function GetUpdateCompareDescription() As String
-        Dim CurrentName = If(Entry.ProjectVersion.Version, Entry.ProjectVersion.Display).Replace(".jar", "")
-        Dim NewestName = If(Entry.UpdateFile.Version, Entry.UpdateFile.Display).Replace(".jar", "")
+        Dim Extension = If(TypeOf Entry Is LocalPack, ".zip", ".jar")
+        Dim CurrentName = If(Entry.ProjectVersion.Version, Entry.ProjectVersion.Display).Replace(Extension, "")
+        Dim NewestName = If(Entry.UpdateFile.Version, Entry.UpdateFile.Display).Replace(Extension, "")
         '简化名称对比
         Dim CurrentSegs = CurrentName.Split("-_+ ".ToCharArray).ToList()
         Dim NewestSegs = NewestName.Split("-_+ ".ToCharArray).ToList()
@@ -310,23 +299,30 @@ Public Class MyLocalModItem
         If Shortened AndAlso CurrentSegs.Any() AndAlso NewestSegs.Any() Then
             CurrentName = CurrentSegs.Join("-")
             NewestName = NewestSegs.Join("-")
-            Entry._Version = CurrentName '使用网络信息作为显示的版本号
+            If Not TypeOf Entry Is LocalPack Then Entry._Version = CurrentName '使用网络信息作为显示的版本号
         End If
         Return $"当前版本：{CurrentName}（{StringUtils.FormatTimeSpan(Entry.ProjectVersion.ReleaseDate - Date.Now, False)}）{vbCrLf}最新版本：{NewestName}（{StringUtils.FormatTimeSpan(Entry.UpdateFile.ReleaseDate - Date.Now, False)}）"
     End Function
 
-    '懒加载
-    Public Sub New()
-        InitializeComponent()
-        LazyLoadBehavior.OnFirstEnterScrollViewerViewport(Me, AddressOf FirstEnterScrollViewerViewport)
-    End Sub
-    Private HasEnteredViewport As Boolean = False
-    Private Sub FirstEnterScrollViewerViewport()
-        HasEnteredViewport = True
+    '只订阅视口中的行。多次元数据变更合并到同一个低优先级回调。
+    Private RefreshPending As Integer
+    Private Sub RowLoaded() Handles Me.Loaded
+        AddHandler Entry.OnUpdate, AddressOf QueueRefresh
         Refresh()
     End Sub
+    Private Sub RowUnloaded() Handles Me.Unloaded
+        RemoveHandler Entry.OnUpdate, AddressOf QueueRefresh
+        PathLogo.ClearIcon() '失效旧行的图片回调，重新加载时由 Refresh 设置
+    End Sub
+    Private Sub QueueRefresh(Sender As LocalResourceFile)
+        If Interlocked.Exchange(RefreshPending, 1) <> 0 Then Return
+        Dispatcher.InvokeAsync(
+        Sub()
+            Interlocked.Exchange(RefreshPending, 0)
+            If IsLoaded Then Refresh()
+        End Sub, System.Windows.Threading.DispatcherPriority.Background)
+    End Sub
     Public Sub Refresh()
-        If Not HasEnteredViewport Then Return '避免在未显示时因为资源更新而加载内容
         '更新
         If Entry.HasUpdate Then
             BtnUpdate.Visibility = Visibility.Visible
@@ -337,7 +333,15 @@ Public Class MyLocalModItem
         '标题与描述
         Dim DescFileName As String = PathUtils.GetFileNameWithoutExtension(Entry.EnabledName)
         Dim NewDescription As String
-        If Settings.Get(Of Integer)("ToolModLocalNameStyle") = 1 Then
+        Dim Pack = TryCast(Entry, LocalPack)
+        If Pack IsNot Nothing Then
+            Title = Pack.DisplayName(OwnerPage.Kind)
+            SubTitle = ""
+            NewDescription = Pack.File.Name
+            Dim Labels = Pack.DisplayTags()
+            Tags = Labels.Take(3).ToList()
+            ToolTip = If(Labels.Any(), String.Join(" · ", Labels) & vbCrLf, "") & Pack.Details()
+        ElseIf Settings.Get(Of Integer)("ToolModLocalNameStyle") = 1 Then
             '标题显示文件名，详情显示译名
             '标题
             Title = DescFileName
@@ -365,9 +369,9 @@ Public Class MyLocalModItem
             '描述
             NewDescription = DescFileName
         End If
-        If Entry.Project IsNot Nothing Then
+        If Pack Is Nothing AndAlso Entry.Project IsNot Nothing Then
             NewDescription += ": " & Entry.Project.Description.ReplaceLineEndings("")
-        ElseIf Entry.Description IsNot Nothing Then
+        ElseIf Pack Is Nothing AndAlso Entry.Description IsNot Nothing Then
             NewDescription += ": " & Entry.Description.ReplaceLineEndings("")
         End If
         Description = NewDescription
@@ -377,7 +381,14 @@ Public Class MyLocalModItem
             LabTitle.SetResourceReference(TextBlock.ForegroundProperty, If(Entry.IsEnabled, "ColorBrush1", "ColorBrushGray4"))
         End If
         '主 Logo
-        If Entry.Project IsNot Nothing Then
+        If Pack IsNot Nothing Then
+            Dim Url = If(String.IsNullOrWhiteSpace(Pack.Project?.LogoUrl), Pack.OtherProject?.LogoUrl, Pack.Project.LogoUrl)
+            If Pack.Icon Is Nothing Then
+                PathLogo.Source = PathImage & "Icons/NoIcon.png"
+            Else
+                PathLogo.SetPackIcon(Url, Pack.Icon)
+            End If
+        ElseIf Entry.Project IsNot Nothing Then
             Entry.Project.ApplyLogoToMyImage(PathLogo)
         Else
             PathLogo.Source = PathImage & "Icons/NoIcon.png"
@@ -405,7 +416,7 @@ Public Class MyLocalModItem
             ImgState.Source = New MyBitmap(PathImage & $"Icons/Disabled.png")
         End If
         '标签
-        If Entry.Project IsNot Nothing Then Tags = Entry.Project.Tags
+        If Pack Is Nothing Then Tags = If(Entry.Project?.Tags, New List(Of String))
     End Sub
 
     Public Sub RefreshColor(sender As Object, e As EventArgs) Handles Me.MouseEnter, Me.MouseLeave, Me.MouseLeftButtonDown, Me.MouseLeftButtonUp, Me.Changed
@@ -457,9 +468,10 @@ Public Class MyLocalModItem
     '显示更新日志
     Private Sub BtnUpdate_PreviewMouseRightButtonUp(sender As Object, e As MouseButtonEventArgs) Handles BtnUpdate.PreviewMouseRightButtonUp
         e.Handled = True
-        ShowUpdateLog()
+        ShowUpdateLog(Entry)
     End Sub
-    Private Sub ShowUpdateLog()
+    Friend Shared Sub ShowUpdateLog(Entry As LocalResourceFile)
+        If Not Entry.ChangelogUrls.Any() Then Return
         Dim CurseForgeUrl As String = Entry.ChangelogUrls.FirstOrDefault(Function(x) x.Contains("curseforge.com"))
         Dim ModrinthUrl As String = Entry.ChangelogUrls.FirstOrDefault(Function(x) x.Contains("modrinth.com"))
         If CurseForgeUrl Is Nothing OrElse ModrinthUrl Is Nothing Then
@@ -476,11 +488,17 @@ Public Class MyLocalModItem
 
     '触发更新
     Private Sub BtnUpdate_Click(sender As Object, e As EventArgs) Handles BtnUpdate.Click
-        Select Case MyMsgBox($"是否要更新 {Entry.Display}？{vbCrLf}{vbCrLf}{GetUpdateCompareDescription()}", "Mod 更新确认", "更新", "查看更新日志", "取消")
+        Dim Item = Entry
+        If Not Item.HasUpdate Then Return
+        Dim Pack = TryCast(Item, LocalPack)
+        Dim Name = If(Pack?.DisplayName(OwnerPage.Kind), Item.Display)
+        Dim Message = $"是否要更新 {Name}？{vbCrLf}{vbCrLf}{GetUpdateCompareDescription()}"
+        If Pack IsNot Nothing Then Message &= OwnerPage.SharedFolderWarning()
+        Select Case MyMsgBox(Message, If(Pack Is Nothing, "Mod 更新确认", OwnerPage.ResourceName & "更新确认"), "更新", "查看更新日志", "取消")
             Case 1 '更新
-                FrmInstanceMod.UpdateMods({Entry})
+                If Item Is Entry AndAlso OwnerPage.RowIndex(Item) >= 0 Then OwnerPage.UpdateMods({Item}, Confirmed:=True)
             Case 2 '查看更新日志
-                ShowUpdateLog()
+                ShowUpdateLog(Item)
             Case 3 '取消
         End Select
     End Sub

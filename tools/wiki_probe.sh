@@ -71,11 +71,11 @@ probe_one() {
   local platform=$1 slug=$2 body http title status
   body=$(mktemp) || return 1
   if [ "$platform" = 'mr' ]; then
-    http=$(curl -sS --max-time 30 --retry 1 -H 'User-Agent: pcl-reborn-wiki/1.0' -o "$body" -w '%{http_code}' \
+    http=$(curl -sS --max-time 30 --retry 1 -H 'User-Agent: pcl-aurora-wiki/1.0' -o "$body" -w '%{http_code}' \
       "https://api.modrinth.com/v2/project/$slug" 2>/dev/null) || http='000'
     sleep "$MR_DELAY"
   else
-    http=$(curl -sS --max-time 30 --retry 1 -H 'User-Agent: pcl-reborn-wiki/1.0' -o "$body" -w '%{http_code}' \
+    http=$(curl -sS --max-time 30 --retry 1 -H 'User-Agent: pcl-aurora-wiki/1.0' -o "$body" -w '%{http_code}' \
       "https://api.cfwidget.com/minecraft/mc-mods/$slug" 2>/dev/null) || http='000'
     sleep "$CF_DELAY"
   fi
