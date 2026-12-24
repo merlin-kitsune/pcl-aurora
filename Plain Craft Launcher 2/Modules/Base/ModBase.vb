@@ -6,12 +6,12 @@ Public Module ModBase
 #Region "声明"
 
     '下列版本信息由更新器自动修改
-    Public Const VersionBaseName As String = "2.100.0.0" '显示用版本名
+    Public Const VersionBaseName As String = "2.100.1.0" '显示用版本名
     Public Const CommitHash As String = AuroraBuild.Revision 'Commit Hash，由 GitHub Workflow 自动替换
 #If RELEASE Then
-    Public Const VersionCode As Integer = 425 '正式版
+    Public Const VersionCode As Integer = 427 '正式版
 #Else
-    Public Const VersionCode As Integer = 426 '快照版
+    Public Const VersionCode As Integer = 428 '快照版
 #End If
 
     '沿用 PCL 的公开微软登录应用标识，允许构建时覆盖。

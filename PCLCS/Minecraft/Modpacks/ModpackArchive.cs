@@ -192,39 +192,102 @@ public static class ModpackArchive {
 
     public static bool VerifyHash(string file, string hash) => Matches(file, hash);
 
+    public static bool IsZipFile(string file) {
+        if (!File.Exists(file)) return false;
+        var info = new FileInfo(file);
+        if (info.Length < 4) return false;
+        using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        var magic = new byte[4];
+        int got = 0;
+        while (got < 4) {
+            int n = stream.Read(magic, got, 4 - got);
+            if (n <= 0) return false;
+            got += n;
+        }
+        return IsZipMagic(magic, 4);
+    }
+
+    internal static bool IsZipMagic(byte[] header, int length) =>
+        header != null && length >= 4 && header[0] == 0x50 && header[1] == 0x4B &&
+        ((header[2] == 0x03 && header[3] == 0x04) || (header[2] == 0x05 && header[3] == 0x06));
+
     public static bool ValidUrl(string? url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" && string.IsNullOrEmpty(uri.UserInfo);
 
     // 玩家提供的直链可以带临时签名。只记录最终主机，不把地址写进日志或安装记录。
-    public static string Download(string address, string destination, CancellationToken token) {
+    public static string Download(string address, string destination, CancellationToken token) =>
+        Download(address, destination, token, null);
+
+    public static string Download(string address, string destination, CancellationToken token, Action<double>? onProgress) {
         if (!ValidUrl(address)) throw new InvalidDataException("请提供 HTTP 或 HTTPS 整合包直链。");
         var url = new Uri(address);
-        for (int hop = 0; hop <= 5; hop++) {
-            token.ThrowIfCancellationRequested();
-            var request = System.Net.WebRequest.CreateHttp(url);
-            request.AllowAutoRedirect = false;
-            request.Timeout = request.ReadWriteTimeout = 30000;
-            using var cancel = token.Register(request.Abort);
-            using var response = (System.Net.HttpWebResponse)request.GetResponse();
-            if ((int)response.StatusCode is >= 300 and < 400) {
-                if (!Uri.TryCreate(url, response.Headers["Location"], out var next) || !ValidUrl(next.AbsoluteUri) ||
-                    (url.Scheme == "https" && next.Scheme != "https")) throw new IOException("整合包直链重定向无效。");
-                url = next;
-                continue;
-            }
-            if (response.StatusCode != System.Net.HttpStatusCode.OK) throw new IOException("整合包直链下载失败。");
-            using var input = response.GetResponseStream();
-            using var output = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-            var buffer = new byte[65536];
-            int n;
-            while ((n = input.Read(buffer, 0, buffer.Length)) > 0) {
+        bool created = false;
+        try {
+            for (int hop = 0; hop <= 10; hop++) {
                 token.ThrowIfCancellationRequested();
-                if (output.Length + n > (8L << 30)) throw new IOException("整合包直链文件超过 8 GB。");
-                output.Write(buffer, 0, n);
+                var request = System.Net.WebRequest.CreateHttp(url);
+                request.AllowAutoRedirect = false;
+                request.Timeout = request.ReadWriteTimeout = 30000;
+                request.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) PCL-Aurora";
+                request.Accept = "*/*";
+                using var cancel = token.Register(request.Abort);
+                System.Net.HttpWebResponse response;
+                try {
+                    response = (System.Net.HttpWebResponse)request.GetResponse();
+                } catch (System.Net.WebException ex) when (ex.Response is System.Net.HttpWebResponse errResp) {
+                    int code = (int)errResp.StatusCode;
+                    if (code is >= 300 and < 400) {
+                        response = errResp;
+                    } else {
+                        string desc = errResp.StatusDescription ?? "";
+                        errResp.Dispose();
+                        throw new IOException($"整合包下载失败（HTTP {code} {desc}）。".TrimEnd(), ex);
+                    }
+                }
+                using (response) {
+                    if ((int)response.StatusCode is >= 300 and < 400) {
+                        if (!Uri.TryCreate(url, response.Headers["Location"], out var next) || !ValidUrl(next.AbsoluteUri) ||
+                            (url.Scheme == "https" && next.Scheme != "https")) throw new IOException("整合包直链重定向无效。");
+                        url = next;
+                        continue;
+                    }
+                    if (response.StatusCode != System.Net.HttpStatusCode.OK)
+                        throw new IOException($"整合包下载失败（HTTP {(int)response.StatusCode} {response.StatusDescription}）。".TrimEnd());
+                    long totalLength = response.ContentLength;
+                    using var input = response.GetResponseStream();
+                    using var output = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                    created = true;
+                    var buffer = new byte[65536];
+                    var head = new byte[4];
+                    int headRead = 0;
+                    int n;
+                    while ((n = input.Read(buffer, 0, buffer.Length)) > 0) {
+                        token.ThrowIfCancellationRequested();
+                        if (headRead < 4) {
+                            int copy = Math.Min(4 - headRead, n);
+                            Array.Copy(buffer, 0, head, headRead, copy);
+                            headRead += copy;
+                            if (headRead == 4 && !IsZipMagic(head, 4)) {
+                                throw new InvalidDataException("下载的内容不是有效的 ZIP 或 MRPACK 整合包文件，请检查地址是否指向网页或错误页。");
+                            }
+                        }
+                        if (output.Length + n > (8L << 30)) throw new IOException("整合包直链文件超过 8 GB。");
+                        output.Write(buffer, 0, n);
+                        if (totalLength > 0) onProgress?.Invoke((double)output.Length / totalLength);
+                    }
+                    if (headRead < 4 || !IsZipMagic(head, headRead)) {
+                        throw new InvalidDataException("下载的内容不是有效的 ZIP 或 MRPACK 整合包文件，请检查地址是否指向网页或错误页。");
+                    }
+                    return url.Host;
+                }
             }
-            return url.Host;
+            throw new IOException("整合包直链重定向次数过多。");
+        } catch {
+            if (created) {
+                try { if (File.Exists(destination)) File.Delete(destination); } catch { }
+            }
+            throw;
         }
-        throw new IOException("整合包直链重定向次数过多。");
     }
 
     private static void Add(Dictionary<string, ModpackFile> files, ModpackFile file) {

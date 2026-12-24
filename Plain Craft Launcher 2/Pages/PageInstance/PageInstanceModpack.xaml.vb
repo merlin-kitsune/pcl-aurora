@@ -370,7 +370,10 @@ Public Class PageInstanceModpack
             Return
         Catch ex As Exception
             Logger.Warn(ex, "检查第三方整合包更新失败", LogBehavior.None)
-            LabCheck.Text = "检查更新失败，请稍后重试。" & If(Entry.Feed Is Nothing, "", $"上次成功于 {Entry.Checked:g}")
+            Dim Reason = ex.Message.ReplaceLineEndings(" ").Trim()
+            If Reason.Length > 80 Then Reason = Reason.Substring(0, 80) & "…"
+            LabCheck.Text = If(String.IsNullOrEmpty(Reason), "检查更新失败，请稍后重试。", "检查更新失败：" & Reason)
+            LabCheck.ToolTip = ex.Message & If(Entry.Feed Is Nothing, "", $"{vbCrLf}上次成功于 {Entry.Checked:g}")
         Finally
             If Not Token.IsCancellationRequested AndAlso Pack Is Info Then BtnCheck.IsEnabled = True
         End Try
@@ -378,25 +381,60 @@ Public Class PageInstanceModpack
 
     Private Sub ShowCustomFeed(Pack As ModpackInfo, Feed As ModpackFeedResult)
         ComboVersion.Items.Clear()
+        LabCheck.ToolTip = Nothing
         If Feed.Kind = ModpackFeedKind.DirectArchive Then
             Dim Direct = Feed.Releases.FirstOrDefault()
             If Direct IsNot Nothing Then
                 Dim DatePart = If(Direct.ReleaseDate > DateTime.MinValue, $"  ·  {Direct.ReleaseDate:yyyy-MM-dd}", "")
-                ComboVersion.Items.Add(New MyComboBoxItem With {.Content = $"直链  ·  {Direct.Display}{DatePart}", .Tag = Direct, .ToolTip = Direct.DownloadUrl})
+                If Not String.IsNullOrWhiteSpace(Direct.Version) Then
+                    Dim Rel = ModpackUpdateFeed.CompareVersion(Direct.Version, Pack.DisplayVersion, Pack.Game)
+                    Dim Prefix = If(Rel = ModpackVersionRelation.Upgrade, "推荐",
+                        If(Rel = ModpackVersionRelation.Same, "当前",
+                           If(Rel = ModpackVersionRelation.Downgrade, "旧版", "直链")))
+                    Dim Tip = Direct.DownloadUrl & If(Not String.IsNullOrWhiteSpace(Direct.EnvironmentName), vbCrLf & Direct.EnvironmentName, "")
+                    ComboVersion.Items.Add(New MyComboBoxItem With {.Content = $"{Prefix}  ·  {Direct.Display}{DatePart}", .Tag = Direct, .ToolTip = Tip})
+                    Select Case Rel
+                        Case ModpackVersionRelation.Upgrade
+                            LabCheck.Text = "发现新版本  " & Direct.Version
+                        Case ModpackVersionRelation.Same
+                            LabCheck.Text = $"已是最新版本（{Direct.Version}）"
+                        Case ModpackVersionRelation.Downgrade
+                            LabCheck.Text = $"远端版本较旧（{Direct.Version}）"
+                        Case Else
+                            Dim SameMeta = (Not String.IsNullOrEmpty(Feed.ETag) AndAlso String.Equals(Feed.ETag, Pack.RemoteETag, StringComparison.Ordinal)) OrElse
+                                           (Feed.LastModifiedUtc.HasValue AndAlso Pack.RemoteLastModifiedUtc.HasValue AndAlso Feed.LastModifiedUtc.Value = Pack.RemoteLastModifiedUtc.Value)
+                            LabCheck.Text = If(SameMeta, "直链未检测到变更", "直链更新源，可下载预览")
+                    End Select
+                    BtnOnline.Text = If(Rel = ModpackVersionRelation.Upgrade, "下载并更新", "下载并预览")
+                Else
+                    ComboVersion.Items.Add(New MyComboBoxItem With {.Content = $"直链  ·  {Direct.Display}{DatePart}", .Tag = Direct, .ToolTip = Direct.DownloadUrl})
+                    Dim HasLocalMeta = Not String.IsNullOrEmpty(Pack.RemoteETag) OrElse Pack.RemoteLastModifiedUtc.HasValue
+                    Dim SameEtag = Not String.IsNullOrEmpty(Feed.ETag) AndAlso String.Equals(Feed.ETag, Pack.RemoteETag, StringComparison.Ordinal)
+                    Dim SameLm = Feed.LastModifiedUtc.HasValue AndAlso Pack.RemoteLastModifiedUtc.HasValue AndAlso Feed.LastModifiedUtc.Value = Pack.RemoteLastModifiedUtc.Value
+                    If HasLocalMeta AndAlso (SameEtag OrElse SameLm) Then
+                        LabCheck.Text = "直链未检测到变更（可下载验证）"
+                    ElseIf HasLocalMeta AndAlso (Not String.IsNullOrEmpty(Feed.ETag) OrElse Feed.LastModifiedUtc.HasValue) Then
+                        LabCheck.Text = "检测到远端直链已更新"
+                    Else
+                        LabCheck.Text = "直链更新源，可下载预览"
+                    End If
+                    BtnOnline.Text = "下载并预览"
+                End If
                 ComboVersion.SelectedIndex = 0
                 PanVersions.Visibility = Visibility.Visible
-                BtnOnline.Text = "下载并预览"
                 UpdateLogButton()
             Else
                 PanVersions.Visibility = Visibility.Collapsed
+                LabCheck.Text = "直链更新源，可下载预览"
             End If
-            LabCheck.Text = "直链更新源，可下载预览"
             Return
         End If
         Dim Recommended = ModpackUpdateFeed.FindRecommendedUpdate(Pack, Feed.Releases)
         For Each Release In Feed.Releases
+            Dim Rel = ModpackUpdateFeed.CompareVersion(Release.Version, Pack.DisplayVersion, Pack.Game)
             Dim Prefix = If(Release Is Recommended, "推荐",
-                If(String.Equals(Release.Version, Pack.DisplayVersion, StringComparison.OrdinalIgnoreCase), "当前", Release.ReleaseTypeDisplay))
+                If(Rel = ModpackVersionRelation.Same, "当前",
+                   If(Rel = ModpackVersionRelation.Downgrade, "旧版", Release.ReleaseTypeDisplay)))
             Dim DatePart = If(Release.ReleaseDate > DateTime.MinValue, $"  ·  {Release.ReleaseDate:yyyy-MM-dd}", "")
             Dim Caption = $"{Prefix}  ·  {Release.Display}{DatePart}"
             ComboVersion.Items.Add(New MyComboBoxItem With {.Content = Caption, .Tag = Release, .ToolTip = Caption & vbCrLf & Release.FileName})
@@ -406,7 +444,7 @@ Public Class PageInstanceModpack
         LabCheck.Text = If(Feed.Releases.Count = 0, "暂无可用版本",
             If(Recommended Is Nothing, "已是最新版本", "发现新版本  " & Recommended.Display))
         If Feed.Releases.Count > 0 Then
-            Dim Picked = If(Recommended, Feed.Releases.FirstOrDefault(Function(r) String.Equals(r.Version, Pack.DisplayVersion, StringComparison.OrdinalIgnoreCase)))
+            Dim Picked = If(Recommended, Feed.Releases.FirstOrDefault(Function(r) ModpackUpdateFeed.IsSameVersion(r.Version, Pack.DisplayVersion, Pack.Game)))
             ComboVersion.SelectedIndex = If(Picked Is Nothing, 0, Feed.Releases.IndexOf(Picked))
         End If
         UpdateLogButton()
@@ -427,9 +465,22 @@ Public Class PageInstanceModpack
     Private Sub ShowVersions(Source As ModpackSource, Files As List(Of ResourceVersion))
         ComboVersion.Items.Clear()
         Dim Current = Files.FirstOrDefault(Function(f) f.Id = Source.Release)
-        Dim Latest = Files.FirstOrDefault(Function(f) f.ReleaseType = ResourceVersion.ReleaseTypes.Release AndAlso Current IsNot Nothing AndAlso f.ReleaseDate > Current.ReleaseDate)
+        Dim CurrentVer = If(Current Is Nothing, Info?.DisplayVersion, If(Current.Version, Current.Display))
+        Dim Latest = Files.FirstOrDefault(
+            Function(f)
+                If f.ReleaseType <> ResourceVersion.ReleaseTypes.Release OrElse f Is Current Then Return False
+                Dim Rel = ModpackUpdateFeed.CompareVersion(If(f.Version, f.Display), CurrentVer, Info?.Game)
+                If Rel = ModpackVersionRelation.Upgrade Then Return True
+                If Rel = ModpackVersionRelation.Unknown AndAlso Current IsNot Nothing Then Return f.ReleaseDate > Current.ReleaseDate
+                Return False
+            End Function)
         For Each Release In Files
-            Dim Prefix = If(Release Is Current, "当前", If(Release Is Latest, "推荐", If(Current IsNot Nothing AndAlso Release.ReleaseDate < Current.ReleaseDate, "旧版", Release.ReleaseTypeDisplay)))
+            Dim Rel = If(Current Is Nothing AndAlso String.IsNullOrEmpty(CurrentVer), ModpackVersionRelation.Unknown,
+                         ModpackUpdateFeed.CompareVersion(If(Release.Version, Release.Display), CurrentVer, Info?.Game))
+            Dim Prefix = If(Release Is Current, "当前",
+                If(Release Is Latest, "推荐",
+                   If(Rel = ModpackVersionRelation.Downgrade OrElse (Rel = ModpackVersionRelation.Unknown AndAlso Current IsNot Nothing AndAlso Release.ReleaseDate < Current.ReleaseDate),
+                      "旧版", Release.ReleaseTypeDisplay)))
             Dim Caption = $"{Prefix}  ·  {Release.Display}  ·  {Release.ReleaseDate:yyyy-MM-dd}"
             ComboVersion.Items.Add(New MyComboBoxItem With {.Content = Caption, .Tag = Release, .ToolTip = Caption & vbCrLf & Release.FileName & " / " & Release.Id})
         Next
@@ -455,7 +506,11 @@ Public Class PageInstanceModpack
                 End If
                 Return
             End If
-            ModpackManager.Start(Instance, Custom.DownloadUrl, ExpectedArchiveHash:=Custom.Hash)
+            ModpackManager.Start(Instance, Custom.DownloadUrl,
+                ExpectedArchiveHash:=Custom.Hash,
+                ExpectedVersion:=If(String.IsNullOrWhiteSpace(Custom.Version), Nothing, Custom.Version),
+                RemoteETag:=Custom.RemoteETag,
+                RemoteLastModifiedUtc:=Custom.RemoteLastModifiedUtc)
             Return
         End If
         If Info?.Source Is Nothing Then Return
@@ -470,17 +525,50 @@ Public Class PageInstanceModpack
         End If
         Dim NextSource As New ModpackSource With {.Platform = Source.Platform, .Project = Source.Project, .Title = Source.Title,
             .Website = Source.Website, .Release = Release.Id, .Version = If(Release.Version, Release.Display)}
-        ModpackManager.Start(Instance, Nothing, NextSource, Release)
+        ModpackManager.Start(Instance, Nothing, NextSource, Release, ExpectedVersion:=If(Release.Version, Release.Display))
     End Sub
 
-    Private Sub ChooseUrl() Handles BtnUrl.Click
-        Dim Value = MyMsgBoxInput("从网址更新", "输入可信的 ZIP 或 MRPACK 直链。会先下载整合包，再预览变更。", HintText:="https://", Button1:="下载并预览", LogResult:=False)
+    Private Async Sub ChooseUrl() Handles BtnUrl.Click
+        Dim Value = MyMsgBoxInput("从网址更新", "输入可信的整合包直链（.mrpack / .zip）、JSON 更新清单或 GitHub Releases 地址。", HintText:="https://", Button1:="解析并更新", LogResult:=False)
         If String.IsNullOrWhiteSpace(Value) Then Return
-        If Not ModpackArchive.ValidUrl(Value.Trim()) Then
-            Hint("请输入不含账号密码的 HTTP 或 HTTPS 直链。", HintType.Red)
+        Dim Trimmed = Value.Trim()
+        If Not ModpackArchive.ValidUrl(Trimmed) Then
+            Hint("请输入不含账号密码的 HTTP 或 HTTPS 地址。", HintType.Red)
             Return
         End If
-        If Instance Is PageInstanceLeft.Instance Then ModpackManager.Start(Instance, Value.Trim())
+        Dim Target = Instance
+        If Target Is Nothing OrElse Target IsNot PageInstanceLeft.Instance Then Return
+        BtnUrl.IsEnabled = False
+        Hint("正在解析更新地址…")
+        Try
+            Dim Feed = Await Task.Run(Function() ModpackUpdateFeed.Fetch(Trimmed, CancellationToken.None))
+            If Target IsNot PageInstanceLeft.Instance Then Return
+            If Feed.Kind = ModpackFeedKind.DirectArchive Then
+                Dim Direct = Feed.Releases.FirstOrDefault()
+                If Direct Is Nothing Then
+                    Hint("未找到可下载的整合包直链。", HintType.Red)
+                    Return
+                End If
+                ModpackManager.Start(Target, Direct.DownloadUrl,
+                    ExpectedVersion:=If(String.IsNullOrWhiteSpace(Direct.Version), Nothing, Direct.Version),
+                    RemoteETag:=Feed.ETag,
+                    RemoteLastModifiedUtc:=Feed.LastModifiedUtc)
+            Else
+                Dim Picked = If(If(Info Is Nothing, Nothing, ModpackUpdateFeed.FindRecommendedUpdate(Info, Feed.Releases)), Feed.Releases.FirstOrDefault())
+                If Picked Is Nothing Then
+                    Hint("更新源中未找到可用版本。", HintType.Red)
+                    Return
+                End If
+                ModpackManager.Start(Target, Picked.DownloadUrl,
+                    ExpectedArchiveHash:=Picked.Hash,
+                    ExpectedVersion:=If(String.IsNullOrWhiteSpace(Picked.Version), Nothing, Picked.Version))
+            End If
+        Catch ex As Exception
+            Logger.Warn(ex, "解析第三方整合包更新地址失败", LogBehavior.None)
+            Hint("无法从该网址更新：" & ex.Message, HintType.Red)
+        Finally
+            BtnUrl.IsEnabled = True
+        End Try
     End Sub
 
     Private Sub ChooseFile() Handles BtnFile.Click

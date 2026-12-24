@@ -306,13 +306,54 @@ class Local(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
 
+    def reply_range(self, payload, content_type, etag=None, last_modified="Wed, 05 Feb 2025 00:00:00 GMT"):
+        hdr = self.headers.get("Range")
+        if hdr and hdr.startswith("bytes="):
+            spec = hdr[6:].split(",")[0].strip()
+            s_part, _, e_part = spec.partition("-")
+            if s_part == "":
+                count = int(e_part)
+                start = max(0, len(payload) - count)
+                end = len(payload) - 1
+            else:
+                start = int(s_part)
+                end = len(payload) - 1 if e_part == "" else min(len(payload) - 1, int(e_part))
+            chunk = payload[start:end + 1]
+            self.send_response(206)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Range", f"bytes {start}-{end}/{len(payload)}")
+            self.send_header("Content-Length", str(len(chunk)))
+            if etag:
+                self.send_header("ETag", etag)
+            if last_modified:
+                self.send_header("Last-Modified", last_modified)
+            self.end_headers()
+            self.wfile.write(chunk)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(len(payload)))
+        if etag:
+            self.send_header("ETag", etag)
+        if last_modified:
+            self.send_header("Last-Modified", last_modified)
+        self.end_headers()
+        self.wfile.write(payload)
+
     def do_HEAD(self):
         key = self.path.split("?")[0].strip("/")
+        if key == "head-403/v2.mrpack":
+            self.send_error(403)
+            return
         if key in ("v1.mrpack", "v2.mrpack"):
             raw = Path(key).read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Accept-Ranges", "bytes")
             self.send_header("Content-Length", str(len(raw)))
+            self.send_header("ETag", f'"{key}-etag"')
             self.send_header("Last-Modified", "Wed, 05 Feb 2025 00:00:00 GMT")
             self.end_headers()
             return
@@ -341,8 +382,17 @@ class Local(BaseHTTPRequestHandler):
                          fileDate="2025-02-02T00:00:00Z", releaseType=1, gameVersions=["1.21.4", "Forge"],
                          downloadCount=1, hashes=[dict(algo=1, value="a"*40)], dependencies=[], isServerPack=False)]
             return self.reply(json.dumps(dict(data=data, pagination=dict(totalCount=1))).encode(), "application/json")
+        if key == "redirect-308/v2.mrpack":
+            self.send_response(308)
+            self.send_header("Location", base + "/v2.mrpack")
+            self.end_headers()
+            return
+        if key == "head-403/v2.mrpack":
+            return self.reply_range(Path("v2.mrpack").read_bytes(), "application/octet-stream", etag='"head403-etag"')
+        if key == "html-error.zip":
+            return self.reply(b"<html><body>404 Not Found</body></html>", "text/html")
         if key in ("v1.mrpack", "v2.mrpack"):
-            return self.reply(Path(key).read_bytes(), "application/octet-stream")
+            return self.reply_range(Path(key).read_bytes(), "application/octet-stream", etag=f'"{key}-etag"')
         if key == "custom-feed.json":
             v2_raw = Path("v2.mrpack").read_bytes()
             payload = dict(versions=[

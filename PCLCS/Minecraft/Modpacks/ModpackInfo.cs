@@ -53,6 +53,8 @@ public sealed class ModpackInfo {
     public string ArchiveHash { get; set; } = "";
     public string? OriginHost { get; set; }
     public string? CustomUpdateUrl { get; set; }
+    public string? RemoteETag { get; set; }
+    public DateTime? RemoteLastModifiedUtc { get; set; }
     public DateTime InstalledUtc { get; set; } = DateTime.UtcNow;
     public ModpackSource? Source { get; set; }
     public List<ModpackFile> Files { get; set; } = [];

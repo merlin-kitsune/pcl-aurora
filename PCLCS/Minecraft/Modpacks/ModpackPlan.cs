@@ -10,6 +10,10 @@ public sealed class ModpackPlan {
     public ModpackInfo Target { get; }
     public bool RuntimeChanged { get; }
     public string Environment { get; }
+    public ModpackVersionRelation VersionRelation { get; }
+    public bool IsIdenticalArchive { get; }
+    public bool HasEffectiveChanges => RuntimeChanged || Edits.Count > 0;
+    public bool IsNoOpSameVersion => (IsIdenticalArchive || VersionRelation == ModpackVersionRelation.Same) && !HasEffectiveChanges;
     public List<ModpackRow> Rows { get; } = [];
     public List<string> Risks { get; } = [];
     public bool HighRisk => Risks.Count > 0;
@@ -80,7 +84,7 @@ public sealed class ModpackPlan {
     private readonly Dictionary<string, string?> observed = new(StringComparer.OrdinalIgnoreCase);
     private readonly StringComparer comparer = StringComparer.OrdinalIgnoreCase;
 
-    private ModpackPlan(string root, ModpackInfo target, string environment) {
+    private ModpackPlan(string root, ModpackInfo target, string environment, string? expectedVersion = null) {
         Root = PackDirectory.Resolve(root) ?? throw new IOException("实例目录不存在。");
         RecordHash = HashFile(At(Root, ModpackInfo.RecordPath)) ?? throw new InvalidOperationException("请先关联已安装的旧版整合包。");
         Current = ModpackInfo.Load(Root) ?? throw new InvalidOperationException("缺少旧版安装清单。");
@@ -91,6 +95,15 @@ public sealed class ModpackPlan {
             target.CustomUpdateUrl = Current.CustomUpdateUrl;
         if (string.IsNullOrWhiteSpace(target.Author) && !string.IsNullOrWhiteSpace(Current.Author))
             target.Author = Current.Author;
+        IsIdenticalArchive = !string.IsNullOrEmpty(Current.ArchiveHash) && !string.IsNullOrEmpty(target.ArchiveHash) &&
+            string.Equals(Current.ArchiveHash, target.ArchiveHash, StringComparison.OrdinalIgnoreCase);
+        VersionRelation = ModpackUpdateFeed.CompareVersion(target.DisplayVersion, Current.DisplayVersion, target.Game);
+        if (VersionRelation == ModpackVersionRelation.Downgrade)
+            Risks.Add($"整合包版本将降级：{Current.DisplayVersion} → {target.DisplayVersion}");
+        string actualVersion = !string.IsNullOrWhiteSpace(target.Version) ? target.Version : target.DisplayVersion;
+        if (!string.IsNullOrWhiteSpace(expectedVersion) &&
+            !ModpackUpdateFeed.IsSameVersion(actualVersion, expectedVersion, target.Game))
+            Risks.Add($"更新源声明版本（{expectedVersion}）与包内实际版本（{actualVersion}）不一致");
         if ((target.Source == null || Current.Source == null) && !string.Equals(Current.Name, target.Name, StringComparison.OrdinalIgnoreCase))
             Risks.Add("本地整合包名称不同，请确认这是同一项目的新版");
         Environment = environment;
@@ -105,8 +118,9 @@ public sealed class ModpackPlan {
     }
 
     public static ModpackPlan Create(string root, ModpackInfo target, string environment,
-        Func<string, bool> optional, Func<string, bool> useNew, CancellationToken token) {
-        var plan = new ModpackPlan(root, target, environment);
+        Func<string, bool> optional, Func<string, bool> useNew, CancellationToken token,
+        string? expectedVersion = null) {
+        var plan = new ModpackPlan(root, target, environment, expectedVersion);
         plan.Compare(optional, useNew, token);
         return plan;
     }

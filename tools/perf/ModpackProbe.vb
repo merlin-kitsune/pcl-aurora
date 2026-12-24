@@ -342,7 +342,49 @@ Friend Module ModpackProbe
         Verify(GhRec IsNot Nothing AndAlso GhRec.Version = "v2.0.0", "github prefers stable release over prerelease")
 
         Dim DirectFeed = Await Task.Run(Function() ModpackUpdateFeed.Fetch(Server & "/v2.mrpack", Token))
-        Verify(DirectFeed.Kind = ModpackFeedKind.DirectArchive AndAlso DirectFeed.Releases.Single().IsDirectArchive, "direct archive feed")
+        Verify(DirectFeed.Kind = ModpackFeedKind.DirectArchive AndAlso DirectFeed.Releases.Single().IsDirectArchive AndAlso
+               DirectFeed.Releases.Single().Version = "v2" AndAlso DirectFeed.Releases.Single().PackName = "星空之旅" AndAlso
+               DirectFeed.ETag = """v2.mrpack-etag""", "direct archive feed with range peek")
+
+        'R1: GitHub blob/tag 规范化、HEAD 403 预签名回退、308 重定向与 HTML 错误页拦截
+        Verify(ModpackUpdateFeed.NormalizeUrl("https://github.com/owner/repo/releases/tag/v1.2.3") = "https://api.github.com/repos/owner/repo/releases/tags/v1.2.3", "normalize github tag url")
+        Verify(ModpackUpdateFeed.NormalizeUrl("https://github.com/owner/repo/blob/main/feed.json") = "https://raw.githubusercontent.com/owner/repo/main/feed.json", "normalize github blob url")
+        Dim Head403Feed = Await Task.Run(Function() ModpackUpdateFeed.Fetch(Server & "/head-403/v2.mrpack", Token))
+        Verify(Head403Feed.Kind = ModpackFeedKind.DirectArchive AndAlso Head403Feed.Releases.Single().Version = "v2" AndAlso
+               Head403Feed.ETag = """head403-etag""", "HEAD 403 fallback with range peek")
+        Dim Redir308Path = Home & "redir308.mrpack"
+        Dim RedirHost = Await Task.Run(Function() ModpackArchive.Download(Server & "/redirect-308/v2.mrpack", Redir308Path, Token))
+        Verify(RedirHost = "127.0.0.1" AndAlso ModpackArchive.IsZipFile(Redir308Path), "308 redirect download")
+        Dim HtmlDest = Home & "html-err.zip"
+        Try
+            Await Task.Run(Function() ModpackArchive.Download(Server & "/html-error.zip", HtmlDest, Token))
+            Throw New Exception("html error page should be rejected")
+        Catch ex As InvalidDataException
+        End Try
+        Verify(Not File.Exists(HtmlDest), "rejected non-zip partial file deleted")
+
+        'R2: 语义版本比较（含 Dev- 前缀、v 前缀、单数字）与 ModpackPlan 版本验证
+        Verify(ModpackUpdateFeed.CompareVersion("Dev-1.0.2", "Dev-1.0.1", "1.21.1") = ModpackVersionRelation.Upgrade, "Dev-1.0.2 > Dev-1.0.1")
+        Verify(ModpackUpdateFeed.CompareVersion("Dev-1.0.2", "1.0.2", "1.21.1") = ModpackVersionRelation.Downgrade, "Dev-1.0.2 < 1.0.2")
+        Verify(ModpackUpdateFeed.CompareVersion("v1.0.0", "1.0.0", "1.21.1") = ModpackVersionRelation.Same, "v1.0.0 == 1.0.0")
+        Verify(ModpackUpdateFeed.CompareVersion("2.0.0", "1.5.0", "1.21.1") = ModpackVersionRelation.Upgrade, "2.0.0 > 1.5.0")
+        Verify(ModpackUpdateFeed.CompareVersion("v1", "v2", "1.21.1") = ModpackVersionRelation.Downgrade, "v1 < v2")
+        Dim DirectRec = ModpackUpdateFeed.FindRecommendedUpdate(New ModpackInfo With {.Name = "星空之旅", .Version = "v1", .Game = "1.21.1"}, DirectFeed.Releases)
+        Verify(DirectRec IsNot Nothing AndAlso DirectRec.Version = "v2", "direct feed with peeked version recommends upgrade")
+        Dim UnknownDirect = New List(Of ModpackRemoteRelease) From {New ModpackRemoteRelease With {.Id = "direct", .Version = "custom-build", .IsDirectArchive = True, .ReleaseDate = DateTime.MinValue}}
+        Verify(ModpackUpdateFeed.FindRecommendedUpdate(New ModpackInfo With {.Name = "星空之旅", .Version = "other-build", .Game = "1.21.1"}, UnknownDirect) Is Nothing, "unknown direct version without date not false-positive")
+
+        Dim CheckRoot = Home & "game\versions\ver-check\"
+        Directory.CreateDirectory(CheckRoot)
+        ReadPack("v2").Associate(CheckRoot, True, Token)
+        Dim SamePlan = ModpackPlan.Create(CheckRoot, ReadPack("v2"), "1.21.1 · 原版", Function(p) True, Function(p) True, Token)
+        Verify(SamePlan.IsIdenticalArchive AndAlso SamePlan.IsNoOpSameVersion, "identical archive no-op")
+        Dim DownPlan = ModpackPlan.Create(CheckRoot, ReadPack("v1"), "1.21.1 · 原版", Function(p) True, Function(p) True, Token)
+        Verify(DownPlan.VersionRelation = ModpackVersionRelation.Downgrade AndAlso DownPlan.HighRisk AndAlso
+               DownPlan.Risks.Any(Function(r) r.Contains("降级")), "downgrade high risk")
+        Dim MismatchPlan = ModpackPlan.Create(CheckRoot, ReadPack("v2"), "1.21.1 · 原版", Function(p) True, Function(p) True, Token, expectedVersion:="9.9.9")
+        Verify(MismatchPlan.HighRisk AndAlso MismatchPlan.Risks.Any(Function(r) r.Contains("不一致")), "declared version mismatch high risk")
+        Directory.Delete(CheckRoot, True)
 
         '单对象 JSON 清单解析测试（含相对路径、sha512+sha1 双哈希匹配）
         Dim SingleJson = "{""version"":""3.0.0"",""downloadUrl"":""packs/v3.mrpack"",""notes"":""hi"",""sha512"":""" & New String("a"c, 128) & """,""sha1"":""" & New String("b"c, 40) & """}"
