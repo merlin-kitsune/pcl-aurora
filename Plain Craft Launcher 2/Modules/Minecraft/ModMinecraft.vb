@@ -763,6 +763,24 @@ ExitDataLoad:
                     WriteIni(PathVersion & "PCL\Setup.ini", "VersionNeoForge", If(Version.ModLoaders.HasFlagF(ModLoaders.NeoForge), Version.ModLoaderVersions(ModLoaders.NeoForge), Nothing))
                     WriteIni(PathVersion & "PCL\Setup.ini", "VersionVanillaName", Version.VanillaName)
                     WriteIni(PathVersion & "PCL\Setup.ini", "VersionVanilla", Version.Vanilla.ToString)
+                    'Version 里有，但配置里没有 manifest 时，从版本 JSON 初始化一个（例如从其他启动器导入的版本）
+                    Try
+                        If Configs.McInstallManifest.Get(Config) Is Nothing Then
+                            Dim VersionInfo As New McVersion(Name, JsonObject, JsonVersion)
+                            '无法确定时不创建 manifest
+                            If Not VersionInfo.Reliable OrElse String.IsNullOrWhiteSpace(VersionInfo.VanillaName) OrElse VersionInfo.VanillaName = "Unknown" OrElse VersionInfo.VanillaName = "Old" Then Exit Try
+                            If VersionInfo.ModLoaderVersions.Values.Any(Function(Value) String.IsNullOrWhiteSpace(Value) OrElse Value = "未知版本") Then Exit Try
+                            If VersionInfo.OptiFine IsNot Nothing AndAlso (VersionInfo.OptiFine = "" OrElse VersionInfo.OptiFine = "未知版本") Then Exit Try
+                            '整理和保存 manifest
+                            Dim OptiFine As JObject = Nothing
+                            If VersionInfo.OptiFine IsNot Nothing Then OptiFine = New JObject From {{"InstanceName", $"{VersionInfo.VanillaName}-OptiFine_HD_U_{VersionInfo.OptiFine}"}} '根据版本号补全 InstanceName
+                            Dim Components As New McComponents(VersionInfo.VanillaName, New Dictionary(Of ModLoaders, String)(VersionInfo.ModLoaderVersions), OptiFine)
+                            Configs.McInstallManifest.Set(New McInstallManifest(Versions.McInstallManifestVersion, Components, Date.UtcNow, {}), Config)
+                            Config.Save()
+                        End If
+                    Catch ex As Exception
+                        Logger.Warn(ex, $"创建 manifest 失败（{Name}）")
+                    End Try
                 End If
             Catch ex As Exception
                 Info = ex.GetDisplay(False)
@@ -1216,10 +1234,15 @@ OnLoaded:
 
 #Region "循环加载每个版本的信息"
         For Each VersionFolderInfo As DirectoryInfo In DirectoryUtils.GetInfo(Folder & "versions").GetDirectories
-            If Not VersionFolderInfo.Exists OrElse Not VersionFolderInfo.EnumerateFiles.Any Then
-                Logger.Info($"跳过空文件夹：{VersionFolderInfo.FullName}")
+            Try
+                If Not VersionFolderInfo.Exists OrElse Not VersionFolderInfo.EnumerateFiles.Any Then
+                    Logger.Info($"跳过空文件夹：{VersionFolderInfo.FullName}")
+                    Continue For
+                End If
+            Catch ex As DirectoryNotFoundException '#9499
+                Logger.Info($"跳过已被删除的文件夹：{VersionFolderInfo.FullName}")
                 Continue For
-            End If
+            End Try
             If (VersionFolderInfo.Name = "cache" OrElse VersionFolderInfo.Name = "BLClient" OrElse VersionFolderInfo.Name = "PCL") AndAlso
                 Not FileUtils.Exists(VersionFolderInfo.FullName & "\" & VersionFolderInfo.Name & ".json") Then
                 Logger.Info($"跳过可能不是版本文件夹的项目：{VersionFolderInfo.FullName}")

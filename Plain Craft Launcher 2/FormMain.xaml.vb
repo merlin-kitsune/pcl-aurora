@@ -11,6 +11,17 @@ Public Class FormMain
         Dim FeatureList As New List(Of KeyValuePair(Of Integer, String))
         '统计更新日志条目
         If BuildType = BuildTypes.Release Then
+            If LastVersion < 427 Then 'Release 2.100.1.0
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "新增：地图下载"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(3, "新增：第三方资源简介自动翻译为中文（MCIM，支持悬停双语对比与设置开关）"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(3, "修复：整合包第三方更新下载不工作，补齐远程 Range 探测与版本验证机制"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(2, "优化：弹窗文字支持直接选中复制，安装整合包重名自动编号并显示输入框校验提示"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(2, "优化：兼容相互支持的 OptiFine 与 NeoForge，自动下载 Java 失败时显示提示"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(1, "安全：正版登录默认开启 SSL 证书验证，敏感设置修改增加安全确认弹窗"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(1, "修复：合并上游 PCL 2.99.2.0 多项稳定性与兼容性修复（保留自有 FreeType 2.15.0 防护）"))
+                FeatureCount += 10
+                BugCount += 14
+            End If
             If LastVersion < 425 Then 'Release 2.100.0.0
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(24, "项目更名为 PCL Aurora，继续沿用原有设置与账号，恢复原本 CurseForge 连接方式"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(23, "新增常驻「整合包」管理页：支持自建版本转整合包、第三方更新源（支持分发继承）、差异更新与回滚，并对齐 Mod 中文名显示"))
@@ -1277,6 +1288,7 @@ Public Class FormMain
         DownloadDataPack = 4
         DownloadResourcePack = 5
         DownloadShader = 6
+        DownloadMap = 7
         SetupLaunch = 0
         SetupUI = 1
         SetupSystem = 2

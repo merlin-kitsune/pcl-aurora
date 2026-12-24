@@ -324,15 +324,14 @@ Public Class PageDownloadResourceDetail
 
             '获取版本名
             Dim PackName As String = Project.TranslatedName.Replace(".zip", "").Replace(".rar", "").Replace(".mrpack", "").Replace("\", "＼").Replace("/", "／").Replace("|", "｜").Replace(":", "：").Replace("<", "＜").Replace(">", "＞").Replace("*", "＊").Replace("?", "？").Replace("""", "").Replace("： ", "：")
-            Dim Validate As New ValidateFolderName(McFolderSelected & "versions")
-            If Validate.Validate(PackName) <> "" Then PackName = ""
-            Dim InstanceName As String = MyMsgBoxInput("输入版本名称", "", PackName, New Collection(Of Validate) From {Validate})
-            If String.IsNullOrEmpty(InstanceName) Then Return
+            Dim InstanceName As String = GetModpackInstanceName(PackName, AlwaysAsk:=True)
 
             Await StartPackDownload(File, Source, InstanceName, ResourceItem.PathLogo.FileSource, LoaderName)
             FrmMain.BtnExtraDownload.ShowRefresh()
             FrmMain.PageChange(FormMain.PageType.TaskManager)
 
+        Catch ex As OperationCanceledException
+            Return
         Catch ex As Exception
             Logger.Error(ex, "下载资源整合包失败")
         End Try
@@ -398,6 +397,7 @@ Public Class PageDownloadResourceDetail
                     Case ResourceTypes.Mod : Desc = "Mod "
                     Case ResourceTypes.ResourcePack : Desc = "资源包"
                     Case ResourceTypes.Shader : Desc = "光影包"
+                    Case ResourceTypes.Map : Desc = "地图"
                     Case ResourceTypes.DataPack : Desc = "数据包"
                 End Select
                 '确认默认保存位置
@@ -408,6 +408,7 @@ Public Class PageDownloadResourceDetail
                         Case ResourceTypes.Mod : SubFolder = "mods\"
                         Case ResourceTypes.ResourcePack : SubFolder = "resourcepacks\"
                         Case ResourceTypes.Shader : SubFolder = "shaderpacks\"
+                        Case ResourceTypes.Map : SubFolder = "saves\"
                         Case ResourceTypes.DataPack : SubFolder = "" '导航到版本根目录
                     End Select
                     Dim IsInstanceSuitable As Func(Of McInstance, Boolean) = Nothing
@@ -582,7 +583,7 @@ Public Class PageDownloadResourceDetail
             Dim Loader As New LoaderCombo(Of Integer)(LoaderName, Loaders) With {.OnStateChanged =
             Sub(MyLoader)
                 LoaderStateChangedHintOnly(MyLoader)
-                If MyLoader.State = LoadState.Finished AndAlso File.ResourceType = ResourceTypes.ModPack Then OpenExplorer(Target)
+                If MyLoader.State = LoadState.Finished AndAlso (File.ResourceType = ResourceTypes.ModPack OrElse File.ResourceType = ResourceTypes.Map) Then OpenExplorer(Target)
             End Sub}
             Dim Key = Path.Combine(ModpackManager.InstallationKey(Path.GetDirectoryName(Target)), Path.GetFileName(Target))
             If Not SavingFiles.TryAdd(Key, 0) Then

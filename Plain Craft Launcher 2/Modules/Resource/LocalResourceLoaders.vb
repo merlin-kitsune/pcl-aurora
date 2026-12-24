@@ -137,6 +137,10 @@ Public Module LocalResourceLoaders
             Try
                 For Each ModEntry As LocalResourceFile In Input.ModList.ToArray()
                     If Loader.IsCanceled Then Return
+                    If ModEntry.File.Length > Integer.MaxValue Then '#8976
+                        Logger.Info($"文件过大，跳过联网获取 Mod 信息：{ModEntry.File.Name}")
+                        Continue For
+                    End If
                     Dim CacheKey = ModEntry.GetModrinthHash(ShaChanges) & Input.Target.VanillaName & ModLoaders
                     If Cache.ContainsKey(CacheKey) Then
                         ModEntry.FromJson(Cache(CacheKey))

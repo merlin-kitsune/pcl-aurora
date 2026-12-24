@@ -2,14 +2,15 @@ namespace MeloongCore.Tests;
 public class FileUtilsTest : TestWithFolder {
 
     [Test]
-    public async Task 文件可用性_只读与占用() {
+    public async Task 文件可用性_不存在只读与占用() {
         string path = Path.Combine(tempFolder, "available.txt");
-        await Assert.That(FileUtils.IsAvailable(path)).IsTrue();
+        await Assert.That(FileUtils.IsAvailable(path)).IsFalse();
         FileUtils.Write(path, "test");
+        await Assert.That(FileUtils.IsAvailable(path)).IsTrue();
         string apiPath = PathUtils.ForApi(path);
         File.SetAttributes(apiPath, FileAttributes.ReadOnly);
         try {
-            await Assert.That(FileUtils.IsAvailable(path)).IsTrue();
+            await Assert.That(FileUtils.IsAvailable(path)).IsFalse();
             await Assert.That((File.GetAttributes(apiPath) & FileAttributes.ReadOnly) != 0).IsTrue();
         } finally {
             File.SetAttributes(apiPath, FileAttributes.Normal);

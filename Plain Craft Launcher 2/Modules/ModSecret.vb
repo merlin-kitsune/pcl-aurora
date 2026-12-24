@@ -428,7 +428,8 @@ Friend Module ModSecret
                 Logger.Info($"启动器更新已下载：{Release.Tag} -> {NewExe}")
                 RunInUi(Sub()
                             If MyMsgBox($"新版本 {Release.Tag} 已下载完成。" & vbCrLf & "是否立即重启以完成更新？",
-                                        "更新", "立即重启", "稍后") = 1 Then
+                                        "更新", "立即重启", "稍后") = 1 AndAlso
+                               (Not HasDownloadingTask() OrElse MyMsgBox("仍有下载任务正在进行，立即重启将中断下载，是否仍要重启？", "更新", "仍要重启", "稍后", IsWarn:=True) = 1) Then
                                 IsUpdateRestartOnExit = True
                                 FrmMain.EndProgram(False)
                             Else

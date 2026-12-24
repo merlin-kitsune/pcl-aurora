@@ -317,6 +317,7 @@ Public Module ModMain
     Public FrmDownloadPack As PageDownloadPack
     Public FrmDownloadDataPack As PageDownloadDataPack
     Public FrmDownloadShader As PageDownloadShader
+    Public FrmDownloadMap As PageDownloadMap
     Public FrmDownloadResourcePack As PageDownloadResourcePack
 
     '设置页面声明
@@ -754,7 +755,7 @@ NextFile:
     Public Function ArgumentReplace(Text As String, Optional EscapeHandler As Func(Of String, String) = Nothing, Optional ReplaceTime As Boolean = True) As String
         If Text Is Nothing OrElse Not Text.Contains("{") Then Return Text
         '预处理（注意，文件夹必须以 \ 结尾）
-        Static Replacer As Func(Of String, String) =
+        Dim Replacer As Func(Of String, String) =
         Function(s As String) As String
             If s Is Nothing Then Return ""
             If EscapeHandler Is Nothing Then Return s
@@ -785,9 +786,9 @@ NextFile:
         'Minecraft
         Text = Text.Replace("{java}", Replacer(McLaunchJavaSelected?.Folder))
         Text = Text.Replace("{minecraft}", Replacer(McFolderSelected))
-        If McInstanceSelected?.IsLoaded Then
+        If McInstanceSelected IsNot Nothing Then
             Text = Text.Replace("{version_path}", Replacer(McInstanceSelected.PathVersion)) : Text = Text.Replace("{verpath}", Replacer(McInstanceSelected.PathVersion))
-            Text = Text.Replace("{version_indie}", Replacer(McInstanceSelected.PathIndie)) : Text = Text.Replace("{verindie}", Replacer(McInstanceSelected.PathIndie))
+            Text = Text.Replace("{version_indie}", Function() Replacer(McInstanceSelected.PathIndie)) : Text = Text.Replace("{verindie}", Function() Replacer(McInstanceSelected.PathIndie))
             Text = Text.Replace("{name}", Replacer(McInstanceSelected.Name))
             If {"unknown", "old", "pending"}.Contains(McInstanceSelected.Version.VanillaName.Lower) Then
                 Text = Text.Replace("{version}", Replacer(McInstanceSelected.Name))

@@ -225,6 +225,7 @@ Public Class PageInstanceLeft
             Case FormMain.PageSubType.InstanceExport
                 FrmInstanceExport?.RefreshAll()
                 ItemExport.Checked = True
+                Hint("正在刷新……", Log:=False)
             Case FormMain.PageSubType.InstanceResourcePack, FormMain.PageSubType.InstanceShader
                 Dim Item = If(SubType = FormMain.PageSubType.InstanceShader, ItemShader, ItemResourcePack)
                 DirectCast(PageGet(SubType), PageInstanceResources).ForcePackRefresh()

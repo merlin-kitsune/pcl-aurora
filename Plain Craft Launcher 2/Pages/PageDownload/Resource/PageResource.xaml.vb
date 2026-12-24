@@ -60,6 +60,17 @@ Public Class PageResource
     End Property
     Private _Type As ResourceTypes = -1
 
+    Public Property ShowSource As Boolean
+        Get
+            Return ComboSearchSource.Visibility = Visibility.Visible
+        End Get
+        Set(Value As Boolean)
+            ComboSearchSource.Visibility = If(Value, Visibility.Visible, Visibility.Collapsed)
+            LabSearchSource.Visibility = ComboSearchSource.Visibility
+            Grid.SetColumnSpan(TextSearchName, If(Value, 2, 5))
+        End Set
+    End Property
+
 #End Region
 
 #Region "加载"
@@ -167,7 +178,8 @@ Public Class PageResource
             For Each Result In Storage.Results.GetRange(Index, Math.Min(Storage.Results.Count - Index, PAGE_SIZE))
                 PanProjects.Children.Add(Result.ToResourceItem(
                     ShowMcVersionDesc:=Loader.Input.GameVersion Is Nothing,
-                    ShowLoaderDesc:=Loader.Input.ModLoaders = ModLoaders.None AndAlso (PageType = ResourceTypes.Mod OrElse PageType = ResourceTypes.ModPack)))
+                    ShowLoaderDesc:=Loader.Input.ModLoaders = ModLoaders.None AndAlso (PageType = ResourceTypes.Mod OrElse PageType = ResourceTypes.ModPack),
+                    ProjectModLoaders:=Storage.ProjectModLoaders.GetOrDefault(Result.Id, Result.ModLoaders)))
             Next
             '页码
             CardPages.Visibility = If(Storage.Results.Count > 40 OrElse
