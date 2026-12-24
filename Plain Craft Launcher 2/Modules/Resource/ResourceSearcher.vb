@@ -571,55 +571,151 @@ NextPage:
 
 #Region "翻译新增的搜索结果"
 
-        If Not Settings.Get(Of Boolean)("ToolDownloadTranslateDescription") Then Return
-        Static CacheProject As New JsonConfigProvider(PathTemp & "Cache\ResourceTranslation.json")
-        Static AttemptedProject As New ConcurrentDictionary(Of (Key As String, Original As String), Boolean)
-        Dim PendingProject As New List(Of (Project As ResourceProject, Key As String))
-        '获取需要翻译的项目
-        For Each Project In RealResults
-            If String.IsNullOrWhiteSpace(Project.Description) Then Continue For
-            Dim Key = $"{Project.Platform}:{Project.Id}"
-            Dim Entry = TryCast(CacheProject.Read(Of JToken)(Key, Nothing, False), JObject)
-            If Entry?("Original")?.ToString() = Project.Description AndAlso Not String.IsNullOrWhiteSpace(Entry("Text")?.ToString()) Then
-                Project.ChineseDescription = Entry("Text").ToString()
-            ElseIf AttemptedProject.TryAdd((Key, Project.Description), True) Then
-                PendingProject.Add((Project, Key))
-            End If
-        Next
-        For Each Batch In PendingProject.GroupBy(Function(p) p.Project.Platform)
-            Dim Platform = Batch.Key
-            Dim Projects = Batch.ToDictionary(Function(p) p.Project.Id)
-            RunInNewThread(
-            Sub()
-                Try
-                    '拼接请求
-                    Dim IsCF = Platform = ResourcePlatforms.CurseForge
-                    Dim Url = "https://mod.mcimirror.top/translate/" & If(IsCF, "curseforge", "modrinth")
-                    Dim Body As New JObject
-                    If IsCF Then
-                        Body("modids") = JArray.FromObject(Projects.Keys.Select(Function(Id) CInt(Id)))
-                    Else
-                        Body("project_ids") = JArray.FromObject(Projects.Keys)
-                    End If
-                    Dim Results = JArray.Parse(NetRequestByClientRetry(Url, HttpMethod.Post, Content:=Body.ToString(), ContentType:="application/json", RequireJson:=True, Encoding:=Encoding.UTF8))
-                    Dim IdField = If(IsCF, "modid", "project_id")
-                    '处理结果
-                    For Each Result As JObject In Results
-                        Dim Target = Projects.GetOrDefault(If(Result(IdField)?.ToString(), ""))
-                        If Target.Project Is Nothing Then Continue For
-                        Dim Translation As String = Result("translated")
-                        If String.IsNullOrWhiteSpace(Translation) OrElse Target.Project.Description <> CStr(Result("original")) Then Continue For
-                        Target.Project.SetTranslation(Translation)
-                        CacheProject.Set(Of JToken)(Target.Key, New JObject From {{"Original", Target.Project.Description}, {"Text", Translation}}, False)
-                    Next
-                Catch ex As Exception
-                    Logger.Warn(ex, $"获取 {Platform} 资源中文简介失败")
-                End Try
-            End Sub, $"{Platform} Translation")
-        Next
+        TranslateProjects(RealResults, LoadCacheSync:=True)
 
 #End Region
 
+    End Sub
+
+    Private Shared ReadOnly TranslationCache As New Lazy(Of JsonConfigProvider)(Function() New JsonConfigProvider(PathTemp & "Cache\ResourceTranslation.json"))
+    'Long.MaxValue = 请求进行中；> GetTimeMs() = 冷却期内暂不重试；成功后移除交由持久化缓存接管
+    Private Shared ReadOnly TranslationStates As New ConcurrentDictionary(Of (Key As String, Original As String), Long)
+    Private Const TranslationRetryCooldownMs As Long = 15000
+    Private Const TranslationMissCooldownMs As Long = 300000
+
+    Private Shared Function NormalizeDescription(Text As String) As String
+        Return If(Text, "").Replace(vbCrLf, vbLf).Replace(vbCr, vbLf).Trim()
+    End Function
+
+    Private Shared Function TryClaimTranslation(AttemptKey As (Key As String, Original As String), NowMs As Long) As Boolean
+        While True
+            Dim Existing As Long = 0
+            If Not TranslationStates.TryGetValue(AttemptKey, Existing) Then
+                If TranslationStates.TryAdd(AttemptKey, Long.MaxValue) Then Return True
+            ElseIf Existing = Long.MaxValue OrElse Existing > NowMs Then
+                Return False
+            ElseIf TranslationStates.TryUpdate(AttemptKey, Long.MaxValue, Existing) Then
+                Return True
+            End If
+        End While
+        Return False
+    End Function
+
+    ''' <summary>
+    ''' 为尚未获得中文简介的资源工程从本地缓存或 MCIM 异步获取翻译。
+    ''' </summary>
+    Public Shared Sub TranslateProjects(Projects As IEnumerable(Of ResourceProject), Optional LoadCacheSync As Boolean = False)
+        If Projects Is Nothing OrElse Not Settings.Get(Of Boolean)("ToolDownloadTranslateDescription") Then Return
+        Dim Candidates = Projects.Where(Function(p) p IsNot Nothing AndAlso String.IsNullOrEmpty(p.ChineseDescription) AndAlso Not String.IsNullOrWhiteSpace(p.Description)).ToList()
+        If Not Candidates.Any() Then Return
+        Dim ProcessCandidates =
+        Sub()
+            If Not Settings.Get(Of Boolean)("ToolDownloadTranslateDescription") Then Return
+            Dim NowMs = GetTimeMs()
+            Dim PendingProject As New List(Of (Project As ResourceProject, Key As String, NormalizedOriginal As String))
+            Dim Undispatched As New List(Of (Key As String, Original As String))
+            Try
+                For Each Project In Candidates
+                    If Not String.IsNullOrEmpty(Project.ChineseDescription) Then Continue For
+                    Dim Key = $"{Project.Platform}:{Project.Id}"
+                    Dim NormalizedOriginal = NormalizeDescription(Project.Description)
+                    Dim Entry As JObject = Nothing
+                    Try
+                        Entry = TryCast(TranslationCache.Value.Read(Of JToken)(Key, Nothing, False), JObject)
+                    Catch ex As Exception
+                        Logger.Warn(ex, $"读取资源翻译缓存失败（{Key}）")
+                    End Try
+                    If Entry IsNot Nothing AndAlso NormalizeDescription(Entry("Original")?.ToString()) = NormalizedOriginal AndAlso
+                       Not String.IsNullOrWhiteSpace(Entry("Text")?.ToString()) Then
+                        Project.SetTranslation(Entry("Text").ToString())
+                    ElseIf TryClaimTranslation((Key, NormalizedOriginal), NowMs) Then
+                        Dim AttemptKey = (Key, NormalizedOriginal)
+                        Undispatched.Add(AttemptKey)
+                        PendingProject.Add((Project, Key, NormalizedOriginal))
+                    End If
+                Next
+                For Each Batch In PendingProject.GroupBy(Function(p) p.Project.Platform)
+                    Dim Platform = Batch.Key
+                    Dim BatchItems = Batch.GroupBy(Function(p) p.Project.Id).Select(Function(g) g.First()).ToList()
+                    Dim BatchProjects = BatchItems.ToDictionary(Function(p) p.Project.Id)
+                    Dim BatchKeys = New HashSet(Of (Key As String, Original As String))(BatchItems.Select(Function(p) (p.Key, p.NormalizedOriginal)))
+                    RunInNewThread(
+                    Sub()
+                        Dim MatchedIds As New HashSet(Of String)(StringComparer.Ordinal)
+                        Try
+                            Dim IsCF = Platform = ResourcePlatforms.CurseForge
+                            Dim Url = "https://mod.mcimirror.top/translate/" & If(IsCF, "curseforge", "modrinth")
+                            Dim Body As New JObject
+                            If IsCF Then
+                                Body("modids") = JArray.FromObject(BatchProjects.Keys.Select(Function(Id) CInt(Id)))
+                            Else
+                                Body("project_ids") = JArray.FromObject(BatchProjects.Keys)
+                            End If
+                            Dim Payload = Body.ToString(Newtonsoft.Json.Formatting.None)
+                            Dim Timeouts = {8000, 12000}
+                            Dim ResponseText = Retrier.Attempt(maxAttempts:=2, delay:=Function() TimeSpan.FromMilliseconds(400),
+                                func:=Function(Attempt)
+                                          Return NetRequestByClient(Url, HttpMethod.Post, Content:=Payload, ContentType:="application/json",
+                                              Timeout:=Timeouts(Attempt), Headers:={{"Cache-Control", "no-store"}}, RequireJson:=True, Encoding:=Encoding.UTF8)
+                                      End Function,
+                                isRetryAllowed:=Function(ex)
+                                                    ex.ThrowIfCanceled()
+                                                    If TypeOf ex Is HttpRequestCodeException Then
+                                                        Dim Code = CType(ex, HttpRequestCodeException).StatusCode
+                                                        If Code = HttpStatusCode.Forbidden OrElse Code = HttpStatusCode.NotFound Then Return False
+                                                    End If
+                                                    Return True
+                                                End Function)
+                            Dim Results = JArray.Parse(ResponseText)
+                            Dim IdField = If(IsCF, "modid", "project_id")
+                            For Each Token In Results
+                                Dim Result = TryCast(Token, JObject)
+                                If Result Is Nothing Then Continue For
+                                Dim Target = BatchProjects.GetOrDefault(If(Result(IdField)?.ToString(), ""))
+                                If Target.Project Is Nothing Then Continue For
+                                Dim Translation As String = Result("translated")?.ToString()
+                                If String.IsNullOrWhiteSpace(Translation) Then Continue For
+                                If Target.NormalizedOriginal <> NormalizeDescription(Result("original")?.ToString()) Then Continue For
+                                Target.Project.SetTranslation(Translation)
+                                TranslationCache.Value.Set(Of JToken)(Target.Key, New JObject From {{"Original", Target.Project.Description}, {"Text", Translation}}, False)
+                                TranslationStates.TryRemove((Target.Key, Target.NormalizedOriginal), Nothing)
+                                MatchedIds.Add(Target.Project.Id)
+                            Next
+                            Dim MissUntil = GetTimeMs() + TranslationMissCooldownMs
+                            For Each Item In BatchItems
+                                If Not MatchedIds.Contains(Item.Project.Id) Then
+                                    TranslationStates((Item.Key, Item.NormalizedOriginal)) = MissUntil
+                                End If
+                            Next
+                            Logger.Info($"已获取 {Platform} 资源中文简介：{MatchedIds.Count}/{BatchItems.Count} 条")
+                        Catch ex As Exception
+                            Dim RetryAfter = GetTimeMs() + TranslationRetryCooldownMs
+                            For Each Item In BatchItems
+                                If Not MatchedIds.Contains(Item.Project.Id) Then
+                                    TranslationStates((Item.Key, Item.NormalizedOriginal)) = RetryAfter
+                                End If
+                            Next
+                            Logger.Warn(ex, $"获取 {Platform} 资源中文简介失败")
+                        End Try
+                    End Sub, $"{Platform} Translation")
+                    Undispatched.RemoveAll(Function(k) BatchKeys.Contains(k))
+                Next
+            Catch ex As Exception
+                Logger.Warn(ex, "准备资源中文简介翻译任务失败")
+            Finally
+                If Undispatched.Any() Then
+                    Dim RollbackUntil = GetTimeMs() + TranslationRetryCooldownMs
+                    For Each Key In Undispatched
+                        TranslationStates(Key) = RollbackUntil
+                    Next
+                End If
+            End Try
+        End Sub
+        If LoadCacheSync Then
+            ProcessCandidates()
+        Else
+            RunInNewThread(ProcessCandidates, "Resource Translation Lookup")
+        End If
     End Sub
 
 End Class

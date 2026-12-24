@@ -42,12 +42,14 @@ Public Class MyResourceItem
     ''' </summary>
     Public Sub UpdateInfo(sender As Object, e As EventArgs)
         Dim Project = DirectCast(sender, ResourceProject)
-        Description = If(Project.ChineseDescription, Project.Description)?.ReplaceLineEndings("")
+        Description = Project.DisplayDescription?.ReplaceLineEndings("")
+        If LabInfo.IsMouseOver Then RefreshDescriptionToolTip()
     End Sub
     '指向时扩展描述
     Private Sub RefreshDescriptionToolTip() Handles LabInfo.MouseEnter
         Dim Project = TryCast(Tag, ResourceProject)
-        If Project IsNot Nothing AndAlso Project.ChineseDescription IsNot Nothing AndAlso Project.ChineseDescription <> Project.Description Then
+        If Project IsNot Nothing AndAlso Settings.Get(Of Boolean)("ToolDownloadTranslateDescription") AndAlso
+           Not String.IsNullOrWhiteSpace(Project.ChineseDescription) AndAlso Project.ChineseDescription <> Project.Description Then
             LabTranslation.Text = Project.ChineseDescription
             LabOriginal.Text = Project.Description
             ToolTipService.SetInitialShowDelay(LabInfo, 300)

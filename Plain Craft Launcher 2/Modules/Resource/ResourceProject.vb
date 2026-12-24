@@ -42,6 +42,17 @@ Public Class ResourceProject
     ''' 尚未获取到译文时为 Nothing，此时列表显示英文原文。
     ''' </summary>
     Public ChineseDescription As String
+    ''' <summary>
+    ''' 根据当前自动翻译设置返回用于展示的描述文本。
+    ''' </summary>
+    Public ReadOnly Property DisplayDescription As String
+        Get
+            If Settings.Get(Of Boolean)("ToolDownloadTranslateDescription") AndAlso Not String.IsNullOrWhiteSpace(ChineseDescription) Then
+                Return ChineseDescription
+            End If
+            Return Description
+        End Get
+    End Property
     Public Event InfoUpdated(sender As Object, e As EventArgs) '信息更新事件
     ''' <summary>
     ''' 设置中文译文，并触发 <see cref="InfoUpdated"/> 事件。
@@ -559,7 +570,7 @@ Public Class ResourceProject
             NewItem.Tags = Tags
             '注册事件
             WeakEventManager(Of ResourceProject, EventArgs).AddHandler(Me, NameOf(InfoUpdated), AddressOf NewItem.UpdateInfo)
-            NewItem.Description = If(ChineseDescription, Description)?.ReplaceLineEndings("")
+            NewItem.Description = DisplayDescription?.ReplaceLineEndings("")
             '下边栏
             If Not ShowMcVersionDesc AndAlso Not ShowLoaderDesc Then
                 '全部隐藏

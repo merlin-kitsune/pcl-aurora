@@ -134,7 +134,22 @@ Public Class PageResource
             ScrollToHome()
         End If
         '加载器初始化
-        If IsFirstLoaded Then Return
+        If IsFirstLoaded Then
+            RefreshVisibleDescriptions()
+            If Loader.State <> LoadState.Loading AndAlso Storage.Results.Any() Then
+                Dim Index As Integer = Math.Min(Page * PAGE_SIZE, Storage.Results.Count - 1)
+                ResourceSearcher.TranslateProjects(Storage.Results.GetRange(Index, Math.Min(Storage.Results.Count - Index, PAGE_SIZE)), LoadCacheSync:=False)
+            ElseIf PanProjects.Children.Count > 0 Then
+                Dim VisibleProjects As New List(Of ResourceProject)
+                For Each Child In PanProjects.Children
+                    Dim Item = TryCast(Child, MyResourceItem)
+                    Dim Project = TryCast(Item?.Tag, ResourceProject)
+                    If Project IsNot Nothing Then VisibleProjects.Add(Project)
+                Next
+                If VisibleProjects.Any() Then ResourceSearcher.TranslateProjects(VisibleProjects, LoadCacheSync:=False)
+            End If
+            Return
+        End If
         IsFirstLoaded = True
         CType(Parent, MyPageRight).PageLoaderInit(Load, PanLoad, PanContent, PanAlways, Loader, AddressOf Load_OnFinish, AddressOf LoaderInput)
         '将最高 Drop 加入筛选
@@ -168,6 +183,15 @@ Public Class PageResource
     Public Const PAGE_SIZE = 40
     Public Page As Integer = 0
 
+    Private Sub RefreshVisibleDescriptions()
+        For Each Child In PanProjects.Children
+            Dim Item = TryCast(Child, MyResourceItem)
+            If Item Is Nothing Then Continue For
+            Dim Project = TryCast(Item.Tag, ResourceProject)
+            If Project IsNot Nothing Then Item.UpdateInfo(Project, EventArgs.Empty)
+        Next
+    End Sub
+
     '结果 UI 化
     Private Sub Load_OnFinish()
         Try
@@ -175,12 +199,14 @@ Public Class PageResource
             '列表项
             PanProjects.Children.Clear()
             Dim Index As Integer = Math.Min(Page * PAGE_SIZE, Storage.Results.Count - 1)
-            For Each Result In Storage.Results.GetRange(Index, Math.Min(Storage.Results.Count - Index, PAGE_SIZE))
+            Dim VisibleResults = Storage.Results.GetRange(Index, Math.Min(Storage.Results.Count - Index, PAGE_SIZE))
+            For Each Result In VisibleResults
                 PanProjects.Children.Add(Result.ToResourceItem(
                     ShowMcVersionDesc:=Loader.Input.GameVersion Is Nothing,
                     ShowLoaderDesc:=Loader.Input.ModLoaders = ModLoaders.None AndAlso (PageType = ResourceTypes.Mod OrElse PageType = ResourceTypes.ModPack),
                     ProjectModLoaders:=Storage.ProjectModLoaders.GetOrDefault(Result.Id, Result.ModLoaders)))
             Next
+            ResourceSearcher.TranslateProjects(VisibleResults, LoadCacheSync:=False)
             '页码
             CardPages.Visibility = If(Storage.Results.Count > 40 OrElse
                                       Storage.CurseForgeOffset < Storage.CurseForgeTotal OrElse Storage.ModrinthOffset < Storage.ModrinthTotal,
