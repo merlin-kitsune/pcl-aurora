@@ -33045,6 +33045,7 @@
 33223	cataclysm-delicacies-cataclysm-delight		灾变饕宴 (Cataclysm Delicacies)
 33224	gmt-upgrade-card		GTM-机器升级卡
 33225	rpg-gods-rebelieve		RPG Gods ReBelieve
+33226	skill-expansion		Improvable Skills 技能拓展 (Skill Expansion)
 33227	touhou-spell-danmaku		东方法术：弹幕 (Touhou Spell:Danmaku)
 33228	heavy-gear		沉重装备 (Heavy Gear)
 33229	heavy-trident		沉重三叉戟 (Heavy Trident)
@@ -33571,6 +33572,7 @@
 33966	waybound-quests-story		Waybound
 33967	titam-library		Titam Library
 33968	deus-chrono-machina	deus-chrono-machina	Deus Chrono-Machina
+33969	epic-fight-wukong-moveset-rebirth		史诗战斗：悟空 重生 (Epic Fight - Wukong Moveset Rebirth)
 33970	modern-mekanism		Modern Mekanism
 33971	smooth-swapping-legacy		Smooth Swapping Legacy
 33972	cobblemon-badgebox	cobblemon-badgebox	BadgeBox
@@ -33654,6 +33656,7 @@
 34071	jungle-dragon		丛林龙犽戎 (Jungle Dragon)
 34073	hhasms-bus-stop-sign	hhasms-bus-stop-sign	hhasm的公交牌模组
 34075	qio-drives	qio-drives	通用机械：更多 QIO 驱动器 (Mekanism: More QIO Drives)
+34077	elegant-countryside-re		雅致乡下  重置版 (Elegant Countryside（RE）)
 34079	xiaozhi-voice		小志语音 (Xiaozhi Voice)
 34080	aether-reforged		天境：重置 (Aether Reforged)
 34082	voltelec		伏特科技 (Voltelec)
@@ -33672,3 +33675,31 @@
 34098	rings-of-saturn		Rings of Saturn
 34099	desertdimension	worldportal	Desert Dimension
 34100	packforge-optimized-resource-pack-loading-time	packforge	PackForge
+34101	passengersportalfix	passengersportalfix	Passengers Portal Fix
+34102	worldportal	worldportal	World Portal
+34103	createportalintegration	createportalintegration	Create: Portal Integration
+34104	dimensionlink	dimensionlink	Dimension Link
+34105	forestbiomesdimension	forestbiomesdimension	Forest Biomes Dimension
+34106	largebiomesdimension	worldportal	Large Biomes Dimension
+34107	amplifieddimension	worldportal	Amplified Dimension
+34108	mushroomfieldsdimension	worldportal	Mushroom Fields Dimension
+34109	badlandsbiomesdimension	worldportal	Badlands Biomes Dimension
+34110	flowcraft		Flowcraft
+34111	hadal-dimension		Hadal Dimension
+34112		smallviewmodel	Small View Model
+34114	qingshas-auto-refill		自动补货 (Qingsha's Auto Refill)
+34115	real-moonlight		真实月光 (Real Moonlight)
+34116	goetysoul		诡厄巫法：魔石之魂 (GoetySoul)
+34117	ironspellsoul		铁魔法：魔石之魂 (IronSpellSoul)
+34118	tacz-render-improvements		TaCZ渲染改进 (TaCZ Render Improvements)
+34119	soundunbound		音频解限 (SoundUnbound)
+34120	anews-schematicannon		蓝图加农炮 (Anew's Schematicannon)
+34121	anews-yoyo		Anew的悠悠球 (Anew's Yoyo)
+34122	strange-skies		奇异天象 (Strange Skies)
+34123	axle-apex-inspired-movement	axle	Axle
+34124	above-the-meme		模因之上 (Above the Meme)
+34125	ling-cage-mana-ecology		灵笼：玛娜生态 (Ling Cage: Mana Ecology)
+34127	slashblade-bgm		拔刀剑BGM (SlashBlade BGM)
+34128	modern-applied-mekanistics		Modern Applied Mekanistics
+34129	legado-de-gaia		Gaia's Legacy
+34130	subterrous	subterrous	Subterrous
