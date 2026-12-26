@@ -27587,7 +27587,6 @@
 33223	cataclysm-delicacies-cataclysm-delight		灾变饕宴 (Cataclysm Delicacies)
 33225	rpg-gods-rebelieve		RPG Gods ReBelieve
 33226	skill-expansion		Improvable Skills 技能拓展 (Skill Expansion)
-33227	touhou-spell-danmaku		东方法术：弹幕 (Touhou Spell:Danmaku)
 33228	heavy-gear		沉重装备 (Heavy Gear)
 33229	heavy-trident		沉重三叉戟 (Heavy Trident)
 33230	backport-throwing-disc		飞盘 (Backport Throwing Disc)
@@ -27746,6 +27745,7 @@
 33455	nei-kit		NEI Kit
 33459	tic-guns		匠魂枪械 (Tinker's Guns)
 33460	veilborne		天幕异闻 (Veilborne)
+33462	immersive-billiards		沉浸式台球 (Immersive Billiards)
 33463	sbw-npc		NPCs
 33466	jei-recipe-tree		配方树 (JEI Recipe Tree)
 33467	contract-maid		车万女仆：模拟二游 (Contract Maid)
@@ -28245,3 +28245,39 @@
 34178	timber-joinery		Timber & Joinery
 34179	huziyang520s-survival-optimization		哈基羊的生存优化 (Huziyang520's Survival Optimization)
 34180	kirris-arcade		Kirri's Arcade
+34183	superbia-integration		亵神之造兼容 (Superbia Integration)
+34184	goety-ultimate-necromancy		诡厄巫法：终极死灵 (Goety Ultimate Necromancy)
+34185	me-packager		ME打包机 (ME Packager)
+34186	doomsday-zombie-king		末日尸王 (Doomsday Zombie King)
+34187	ziyuntoolbox		紫芸工具箱 (ZiYunToolbox)
+34188	gla	gla	GLA
+34189		dungeonsreborn	Dungeons Reborn
+34190	meridian-lod		Meridian
+34191		nbt-viewer-utility	NBT Viewer
+34195	create-suika		机械动力：西瓜 (Create: Suika)
+34196	killaura-forge		杀戮光环_Forge/neoForge (KillAura_Forge/neoForge)
+34197	abundant-ores		丰饶矿产 (Abundant Ores)
+34198	vigorous-growth		勃勃生机 (Vigorous Growth)
+34200	uni-gui	uni-gui	Uni GUI
+34201	iris-bonk	irisbonk	Iris Bonk / Iris core shaders compat fix
+34202		deepslate-dungeons	Deepslate Dungeons
+34203	mekanism-powah		Mekanism Powah
+34204	ae2-catalyst-patterns		AE2 Catalyst Patterns
+34205	astralith		Astralith
+34209	modular-routers-more-modules		更多模块 (Modular Routers: More Modules)
+34210	rift-light		维度裂隙 (RiftLight)
+34212	better-mob-combat-reimagined	better-mob-combat-reimagined	Better Mob Combat - Reimagined
+34213	ashen-souls		Ashen Souls
+34214	aether-wings		Aether Wings
+34215	alchemical-craft		Alchemical Craft
+34216	christmas-bosses		Christmas Bosses
+34217	thirst-was-taken-2	thirst-was-taken-2	Thirst Was Taken 2
+34218	transformation		化形 (Transformation)
+34219	beyond-the-end-endless-progression		Beyond The End: Bosses and Progression
+34221	goety-storm		诡厄巫法：风暴 (Goety Storm)
+34223	uncovered-ores		Uncovered Ores [More ores & Tools]
+34225	military-turrets-hub		Military turrets - Hub Mods
+34226	this-ore-is-mine		This Ore Is Mine
+34228	delta-foxes		Delta Foxes
+34229	purple-hell		Purple Hell
+34230	rvp-gadgets		RVP: 小玩具 (RVP: Gadgets)
