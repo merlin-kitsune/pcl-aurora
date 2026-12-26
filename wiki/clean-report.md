@@ -1,6 +1,6 @@
-# wiki_clean 报告（2026-12-25）
+# wiki_clean 报告（2026-12-26）
 
-raw=33704 kept=28259 no_link=5445 links_dropped=1099 cf_unverified=5681 dup_lost=51 final=28208
+raw=33743 kept=28297 no_link=5446 links_dropped=1102 cf_unverified=5694 dup_lost=51 final=28246
 
 ## 被摘除的链接（最多 50 条：id, platform, slug, reason）
 55	cf	tale-of-kingdoms	name-mismatch
@@ -107,4 +107,4 @@ raw=33704 kept=28259 no_link=5445 links_dropped=1099 cf_unverified=5681 dup_lost
 3837	mr	taterzens
 
 ## 其余统计
-rows=33704 kept_rows=28259 no_link_rows=5445 dup_lost_rows=51 final_rows=28208
+rows=33743 kept_rows=28297 no_link_rows=5446 dup_lost_rows=51 final_rows=28246
