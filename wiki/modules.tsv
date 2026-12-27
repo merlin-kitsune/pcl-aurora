@@ -712,7 +712,7 @@
 972	streams	streams	溪流 (Streams)
 974	blockcraftery		方块工匠 (Blockcraftery)
 975	bedrockores	bedrockores	基岩矿簇 (Bedrock Ores)
-976	chat-bubbles	chat-bubbles	聊天泡泡 (Chat Bubbles)
+976	chat-bubbles		聊天泡泡 (Chat Bubbles)
 977	refined-storage-addons	refined-storage-addons	精致存储附属 (Refined Storage Addons)
 978	foamfix-optimization-mod	foamfix	泡沫修复 (FoamFix)
 979	industrial-foregoing	industrial-foregoing	工业先锋 (Industrial Foregoing)
@@ -2717,7 +2717,7 @@
 3226	packmodemenu		PackMode 菜单 (PackModeMenu)
 3227	simple-gamemodes		游戏模式短指令 (Simple Gamemodes)
 3228	uniq		流体统一/物品统一 (UniQ)
-3230	harder-ores	harder-ores	更难的矿物处理 (Harder Ores)
+3230	harder-ores		更难的矿物处理 (Harder Ores)
 3231	rune-craft	runecraft	Rune Craft
 3232	geckolib	geckolib	GeckoLib
 3233	memory-cleaner-mod		内存自动清理 (Memory Cleaner Mod)
@@ -23414,7 +23414,7 @@
 27762	convenient-crafting	convenientcrafting	便捷合成 (Convenient Crafting)
 27763	tacz-aeronautics-compat	tacz-aeronautics-compat	TACZ Aeronautics Compat
 27764	tremendous-storage	tremendous-storage	Tremendous Storage
-27765	server-tree-feller	server-tree-feller	Server Tree Feller
+27765	server-tree-feller		Server Tree Feller
 27766	bluemap-ftbchunks		BlueMap: FTBChunks
 27768	fox-power-converter		Fox Power Converter
 27769	capture-nets	capture-nets	Capture Nets
@@ -23593,7 +23593,7 @@
 27964	xaeromapstages		Xaero地图阶段控制 (XaeroMapStages)
 27965		inventorio-extra	Inventorio Extra
 27966	craftable-capes-reforge	craftable-capes-reforge	可合成的披风 - (Neo)Forge版 (Craftable Capes - (Neo)Forge)
-27967	waterupgrade	waterupgrade	饮水升级 (Water Upgrade)
+27967	waterupgrade		饮水升级 (Water Upgrade)
 27968	luminabox	luminabox	流光音匣 (LuminaBox)
 27969	mochas-complicated-dungeon		Mocha's Complicated Dungeon
 27970	bridge-worm-reborn	bridge-worm-reborn	Bridge Worm: Reborn
@@ -23748,7 +23748,7 @@
 28160	create-factory-controller	create-factory-controller	机械动力：工厂控制台 (Create: Factory Controller)
 28163	skin-layers-3d-legacy		3D 皮肤层：传承 (Skin Layers 3D (Legacy))
 28164	morph-reforged		变身：重铸版 (Morph (Reforged))
-28165	utility-mobs-redux	utility-mobs-redux	Utility Mobs: Redux
+28165	utility-mobs-redux		Utility Mobs: Redux
 28166	mine-blade-battlegear-2-reforged		挖矿与砍杀：双持与战备 2 - 重铸版 (Mine & Blade: Battlegear 2 (Reforged))
 28168	esotericismtinker	esotericismtinker	秘传工匠 (Esotericism Tinker)
 28169	aeronautics-display-link-fix	aeronautics-display-link-fix	航空学显示链接器修复 (Aeronautics Display Link Fix)
@@ -24688,7 +24688,7 @@
 29304	fruits-delight-legact		果园农家乐 (Fruits Delight Legacy)
 29305	neopasterdreamsanity	neopasterdreamsanity	新帕斯特之梦-乱 (NeoPasterDreamSanity)
 29306	neopasterdreammeltdream	neopasterdreammeltdream	新帕斯特之梦-融梦 (NeoPasterDreamMeltDream)
-29307	neopasterdreamspells	neopasterdreamspells	新帕斯特之梦-咒语 (NeoPasterDreamSpells)
+29307	neopasterdreamspells		新帕斯特之梦-咒语 (NeoPasterDreamSpells)
 29308	apothic-enchanting-vanilla-integration		神化附魔原版兼容 (Apothic Enchanting Vanilla Integration)
 29309	re-avaritia-armor	avaritia-armor	无尽贪婪：重生：盔甲 (Re:Avaritia: Armor)
 29310	vintage-tech		Vintage Tech
@@ -26193,8 +26193,8 @@
 31296	sky-isle		天空岛 (Sky Isle)
 31298	veinrebirth	veinrebirth	矿脉重生 (VeinRebirth)
 31299	hedges-bestiary	hedges-bestiary	Hedge's Bestiary
-31300	better-inventory-and-backpacks	better-inventory-and-backpacks	Better Inventory And Backpacks
-31301	kaleidoscope-world-liquor-refabricated	kaleidoscope-world-liquor-refabricated	森罗物语：世界名酒——重织 (Kaleidoscope WorldLiquor Refabricated)
+31300	better-inventory-and-backpacks		Better Inventory And Backpacks
+31301	kaleidoscope-world-liquor-refabricated		森罗物语：世界名酒——重织 (Kaleidoscope WorldLiquor Refabricated)
 31302	refinedstorage-fabric		精致存储-Fabric (Refined Storage-Fabric)
 31303	merlinlib		MerlinLib
 31304	tinkers-organ-new		匠器之锻 (Tinkers Organ)
@@ -26761,7 +26761,7 @@
 32057	magiczone		禁魔结界 (MagicZone)
 32058	alloy-smelter-js		Alloy Smelter Js
 32059	wjys-fix-patch	wjys-fix-patch	WJY的修复补丁 (WJY's Fix Patch)
-32060	overreacting-mobs	overreacting-mobs	应激生物 (Overreacting Mobs)
+32060	overreacting-mobs		应激生物 (Overreacting Mobs)
 32061	modular-machinery-continuum		模块化机械：延续 (Modular Machinery: Continuum)
 32062	binnies-mods-ce		Binnie's Mods: CE
 32063	forestry-ce-mail	forestry-ce-mail	林业：社区版 - 邮件 (Forestry: CE - Mail)
@@ -26947,7 +26947,7 @@
 32315	vanilla-refit		原版精修 (Vanilla Refit)
 32316	bedrock-creative-tabs		创造标签页分组 (Bedrock Creative Tabs)
 32317	gendustry-ce-unofficial-port		基因工业：社区版非官方移植版 (Gendustry: CE Unofficial Port)
-32318	sqdclib	sqdclib	SQDCLib
+32318	sqdclib		SQDCLib
 32319	portia		Portia
 32320	lets-chess	lets-chess	咱们下棋吧！ (Let's Chess!)
 32321	blade-aura		剑气魔刃 (Blade Aura)
@@ -27232,7 +27232,7 @@
 32712	better-irons-spell-ice-magic-damage-to-spore		Iron的法术与魔法书的冰霜魔法的伤害对于孢子作用得更好 (Better Iron's Spell Ice Magic Damage To Spore)
 32713	sivon		司凤 (Sivon)
 32714	fairy-dragon-for-ds		Fairy Dragon for DS
-32715	random-death-drop	random-death-drop	死亡随机掉落 (Random Death Drop)
+32715	random-death-drop		死亡随机掉落 (Random Death Drop)
 32716	sbm-bear-trap		Bear Trap
 32718	immersive-aircraft-legacy	immersive-aircraft-unofficial-backport	Immersive Aircraft Legacy
 32719	apexsound		APEX 音效 (ApexSound)
@@ -27459,7 +27459,7 @@
 33047	arcane-kinetics		奥术动力学 (Arcane Kinetics)
 33048	ton618		TON 618
 33049	enigmatic-enhance		神秘遗物增强 (Enigmatic Enhance)
-33050	slate-crafting	slate-crafting	Slate Crafting
+33050	slate-crafting		Slate Crafting
 33052	uwrad	uwrad	Unsafe World Random Access Detector
 33053	craft-without-unpacking		Craft Without Unpacking
 33054	aliensvspredator-origin		AliensVsPredator: Origin
@@ -28281,3 +28281,36 @@
 34228	delta-foxes		Delta Foxes
 34229	purple-hell		Purple Hell
 34230	rvp-gadgets		RVP: 小玩具 (RVP: Gadgets)
+34231	mercytoken		仁慈令牌：安魂
+34235	immersiveaeronautics		沉浸航空学
+34236	aevum-time-fields		时域 (Aevum - Time Fields)
+34237	limited-water-neo		有限水 (Limited water:Neo)
+34239	corelink		CoreLink
+34240	umtr-urumqi-metro		乌鲁木齐地铁 (Urumqi Metro)
+34241	chunkskip		区块跳过 (chunkskip)
+34242	soulswornmaid		魂誓女仆 (Soulsworn Maid)
+34244	steam-teck		steam teck
+34246	mana-jade-1-21-1-neoforge		Mana Jade (NeoForge)
+34248	ruminate		Ruminate
+34249	jei-broken-blade-fix		JEI 断刀修复 (JEI Broken Blade Fix)
+34250	chrono-api	chronoapi	Chrono API
+34251	tinkers-paster		染梦匠艺 (Tinkers' Paster)
+34252	lost-infinity-fan-made		Lost Infinity (Fan Made)
+34255	pacific-rim-mod		环太平洋 (Pacific Rim)
+34259	goety-expansion-of-ys		YS的诡厄拓展 (Goety Expansion Of YS)
+34260		pylon	Pylon (Raw Input)
+34261	slipstream	slipstream	Slipstream
+34262		restore_mouse_acceleration	Restore Mouse Acceleration
+34263	cottagecore-living		Cottagecore Living
+34264	nekomas-fixed	nekomas-fixed	Nekoma's Fixed
+34265	ji-afk-cinematic	ji-afk-cinematic	Ji AFK Cinematic
+34269		tinkers-tools	Tinkers' Tools
+34272	htmlcraftmiddle-api		HtmlCraftMiddle API
+34273	mega-cells-reforged		Mega Cells Reforged
+34274	ae2-mega-things-reforged		AE2 MEGA Things Reforged
+34275	cyberhell		Cyberhell
+34276	applied-energistics-2-extra-cells		Applied Energistics 2 : Extra Cells
+34277	otc-expansion		下单了：扩展 (otc expansion)
+34278	orespawnt		OreSpawn't
+34279	rock-and-stone		Rock and Stone
+34280	bard-more-rpg-classes	bard-more-rpg-classes	Bard (RPG Series Plus)

@@ -1,6 +1,6 @@
-# wiki_clean 报告（2026-12-26）
+# wiki_clean 报告（2026-12-27）
 
-raw=33781 kept=28333 no_link=5448 links_dropped=1106 cf_unverified=5703 dup_lost=51 final=28282
+raw=33814 kept=28366 no_link=5448 links_dropped=1120 cf_unverified=5715 dup_lost=51 final=28315
 
 ## 被摘除的链接（最多 50 条：id, platform, slug, reason）
 55	cf	tale-of-kingdoms	name-mismatch
@@ -18,6 +18,7 @@ raw=33781 kept=28333 no_link=5448 links_dropped=1106 cf_unverified=5703 dup_lost
 772	cf	yabba	name-mismatch
 878	cf	jaopca	name-mismatch
 878	mr	jaopca	name-mismatch
+976	mr	chat-bubbles	not-found
 1001	cf	storage-boats-mod	name-mismatch
 1073	cf	cloud-control	name-mismatch
 1103	cf	netherutils	name-mismatch
@@ -52,7 +53,6 @@ raw=33781 kept=28333 no_link=5448 links_dropped=1106 cf_unverified=5703 dup_lost
 2298	mr	malilib	name-mismatch
 2388	cf	transmutation-alchemy	name-mismatch
 2404	cf	old-combat-system	name-mismatch
-2466	cf	re-targetingapi	name-mismatch
 
 ## 同名 slug 冲突被摘除的链接（最多 50 条：id, platform, slug）
 322	cf	metallurgy
@@ -73,6 +73,7 @@ raw=33781 kept=28333 no_link=5448 links_dropped=1106 cf_unverified=5703 dup_lost
 715	cf	last-sword-you-will-ever-need-mo
 716	cf	the-last-sword-you-will-ever-need-reboot
 956	cf	thaumcraft
+976	mr	chat-bubbles
 1158	mr	server-properties-for-lan
 1225	mr	charcoal_pit
 1269	cf	advent-of-ascension-nevermine
@@ -91,6 +92,7 @@ raw=33781 kept=28333 no_link=5448 links_dropped=1106 cf_unverified=5703 dup_lost
 3049	cf	light-overlay
 3076	cf	thaumic-additions
 3076	mr	thaumic-additions
+3230	mr	harder-ores
 3249	cf	pams-harvestcraft-2-food-core
 3443	cf	enchant-with-mob
 3471	mr	wthit
@@ -103,8 +105,6 @@ raw=33781 kept=28333 no_link=5448 links_dropped=1106 cf_unverified=5703 dup_lost
 3725	cf	tinkers-construct
 3725	mr	tinkers-construct
 3737	cf	locatebiome
-3824	cf	thermal-foundation
-3837	mr	taterzens
 
 ## 其余统计
-rows=33781 kept_rows=28333 no_link_rows=5448 dup_lost_rows=51 final_rows=28282
+rows=33814 kept_rows=28366 no_link_rows=5448 dup_lost_rows=51 final_rows=28315
