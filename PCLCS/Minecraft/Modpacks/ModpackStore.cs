@@ -34,7 +34,7 @@ public static class ModpackStore {
           catch (UnauthorizedAccessException) { return true; }
     }
 
-    private static void Copy(Stream source, string dest, CancellationToken token) {
+    private static void Copy(Stream source, string dest, CancellationToken token, Action<int>? report = null) {
         Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
         using var output = new FileStream(dest, FileMode.CreateNew, FileAccess.Write, FileShare.None);
         int n;
@@ -42,18 +42,21 @@ public static class ModpackStore {
         while ((n = source.Read(buf, 0, buf.Length)) != 0) {
             token.ThrowIfCancellationRequested();
             output.Write(buf, 0, n);
+            report?.Invoke(n);
         }
         output.Flush(true);
     }
-    private static void Copy(string source, string dest, CancellationToken token) {
+    internal static void Copy(string source, string dest, CancellationToken token, Action<int>? report = null) {
         using var input = File.OpenRead(source);
-        Copy(input, dest, token);
+        Copy(input, dest, token, report);
         // 游戏组件清单使用文件时间检查归属，备份和恢复必须保留原时间。
         File.SetLastWriteTimeUtc(dest, File.GetLastWriteTimeUtc(source));
     }
     internal static IEnumerable<FileInfo> WorldFiles(string root, CancellationToken token) {
         string saves = At(root, "saves");
-        if (!Directory.Exists(saves)) yield break;
+        try { _ = File.GetAttributes(saves); }
+        catch (DirectoryNotFoundException) { yield break; }
+        catch (FileNotFoundException) { yield break; }
         var folders = new Stack<DirectoryInfo>();
         folders.Push(new DirectoryInfo(saves));
         while (folders.Count > 0) {
@@ -111,7 +114,7 @@ public static class ModpackStore {
     }
 
     public static string Apply(ModpackPlan plan, IDictionary<string, string> downloads, string? runtime,
-        Action checkTarget, CancellationToken token) {
+        Action checkTarget, CancellationToken token, string? backupFolder = null, Action<string, long, long>? progress = null) {
         string root = plan.Root;
         checkTarget();
         if (!PathUtils.IsSame(PackDirectory.Resolve(root) ?? "", root)) throw new IOException("目标实例已移走。");
@@ -131,17 +134,20 @@ public static class ModpackStore {
                 file.Position = 0;
             }
             using var zip = file == null ? null : new ZipArchive(file, ZipArchiveMode.Read);
+            progress?.Invoke("暂存并校验资源", 0, plan.Edits.Count);
             foreach (var edit in plan.Edits) {
                 token.ThrowIfCancellationRequested();
                 if (edit.Next is { } next) {
                     if (next.Entry != null) {
-                        using var input = zip!.GetEntry(next.Entry)!.Open();
+                        using var input = zip?.GetEntry(next.Entry)?.Open() ?? throw new InvalidDataException("整合包缺少文件：" + next.Path);
                         Copy(input, Stage(), token);
                     } else Copy(downloads[next.Path], Stage(), token);
                     if (!Matches(Stage(), next.Hash)) throw new IOException("资源校验失败：" + next.Path);
                 }
                 log.Items.Add(new Change(edit.Path, edit.Before, edit.Next == null ? null : HashFile(Stage())));
+                progress?.Invoke("暂存并校验资源", log.Items.Count, plan.Edits.Count);
             }
+            progress?.Invoke("检查 Mod 关系", 0, 0);
             CheckModIds(plan, log, token);
             void Add(string path, Action<string> prepare) {
                 prepare(Stage());
@@ -167,10 +173,16 @@ public static class ModpackStore {
                 plan.Target.InstalledUtc = DateTime.UtcNow;
                 Add(ModpackInfo.RecordPath, dest => File.WriteAllText(dest, JsonConvert.SerializeObject(plan.Target)));
             }
-            if (plan.HighRisk) BackupSaves(root, log, token);
+            if (plan.InstanceOnly) {
+                if (plan.HighRisk) BackupSaves(root, log, token);
+            } else if (backupFolder != "" && (plan.HighRisk || backupFolder != null)) {
+                ModpackBackup.Save(root, backupFolder ?? ModpackBackup.DefaultFolder(root), plan.BackupSize, token, progress);
+            }
+            progress?.Invoke("复核本地文件", 0, 0);
             plan.Validate(token);
             for (int i = 0; i < log.Items.Count; i++) {
                 token.ThrowIfCancellationRequested();
+                progress?.Invoke("准备回滚文件", i, log.Items.Count);
                 var change = log.Items[i];
                 if (change.Before == null) continue;
                 var backup = At(root, log.Work + i + ".old");
@@ -188,6 +200,7 @@ public static class ModpackStore {
             try {
                 for (int i = 0; i < log.Items.Count; i++) {
                     token.ThrowIfCancellationRequested();
+                    progress?.Invoke("写入并校验文件", i, log.Items.Count);
                     var change = log.Items[i];
                     string dest = At(root, change.Path);
                     if (HashFile(dest) != change.Before) throw new IOException("提交时文件已改变：" + change.Path);
@@ -202,11 +215,22 @@ public static class ModpackStore {
                     }
                 }
                 token.ThrowIfCancellationRequested();
+                progress?.Invoke("提交更新记录", 0, 0);
                 if (File.Exists(last)) File.Replace(pending, last, null);
                 else File.Move(pending, last);
             } catch {
-                Undo(root, log);
-                File.Delete(pending);
+                void Status(string state) {
+                    try { progress?.Invoke(state, 0, 0); } catch { /* 不允许进度监听器阻断还原 */ }
+                }
+                Status("正在还原");
+                try {
+                    Undo(root, log);
+                    File.Delete(pending);
+                    Status("已恢复");
+                } catch {
+                    Status("恢复受阻");
+                    throw;
+                }
                 throw;
             }
             // 已发布新版本，历史备份清理失败不能触发回滚或误删最新备份。
@@ -228,7 +252,7 @@ public static class ModpackStore {
     // 只回收上一份记录中逐一列明且内容未变的文件。未知或后来修改的文件不动。
     private static void Retire(string root, string previous, string current) {
         var old = JsonConvert.DeserializeObject<Journal>(previous);
-        if (old == null || !Guid.TryParseExact(old.Id, "N", out _) || old.Id.Equals(current, StringComparison.OrdinalIgnoreCase)) return;
+        if (old == null || (!old.InstanceOnly && old.Saves.Count > 0) || !Guid.TryParseExact(old.Id, "N", out _) || old.Id.Equals(current, StringComparison.OrdinalIgnoreCase)) return;
         string index = At(root, old.Work + "files.json");
         if (!File.Exists(index) || File.ReadAllText(index) != previous) return;
         var paths = new Dictionary<string, string>();
@@ -255,7 +279,7 @@ public static class ModpackStore {
         if (!Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir);
     }
 
-    private static void DeleteTemporary(string dir) {
+    internal static void DeleteTemporary(string dir) {
         var folder = new DirectoryInfo(dir);
         if ((folder.Attributes & FileAttributes.ReparsePoint) != 0) return;
         foreach (var entry in folder.EnumerateFileSystemInfos()) {

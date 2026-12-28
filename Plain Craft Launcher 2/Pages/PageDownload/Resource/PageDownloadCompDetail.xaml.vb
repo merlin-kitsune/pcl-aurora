@@ -307,7 +307,28 @@ Public Class PageDownloadResourceDetail
         BtnIntroWeb.Text = $"转到 {Project.Platform}"
         BtnIntroWiki.Visibility = If(Project.WikiId = 0, Visibility.Collapsed, Visibility.Visible)
 
+        RefreshPackProgress()
         AniControlEnabled -= 1
+    End Sub
+
+    Private Function ActivePack() As LoaderBase
+        Return LoaderTaskbar.FirstOrDefault(Function(job) job.PackStatus?.Source IsNot Nothing AndAlso
+            job.PackStatus.Source.Platform = Project.Platform.ToString() AndAlso job.PackStatus.Source.Project = Project.Id AndAlso
+            (job.State = LoadState.Loading OrElse job.PackStatus.Pending))
+    End Function
+
+    Private Sub RefreshPackProgress()
+        Dim job = ActivePack()
+        BtnPackProgress.Visibility = If(job Is Nothing, Visibility.Collapsed, Visibility.Visible)
+        If job IsNot Nothing Then BtnPackProgress.Text = job.PackStatus.Current.Stage & " · 查看进度"
+    End Sub
+
+    Private Sub OpenPackProgress() Handles BtnPackProgress.Click
+        If ActivePack() Is Nothing Then
+            RefreshPackProgress()
+            Return
+        End If
+        FrmMain.PageChange(FormMain.PageType.TaskManager)
     End Sub
 
     '整合包安装
@@ -318,6 +339,7 @@ Public Class PageDownloadResourceDetail
             Dim File As ResourceVersion = sender.Tag
             Dim Source = ModpackManager.SourceFor(Project, File)
             Dim Current = Project
+            '同项目允许选其他版本或实例，重复任务在确定目标后按实例拦截。
             If Await Task.Run(Function() ModpackManager.OfferUpdate(Source.Platform, Source, Nothing, File)) Then Return
             If Current IsNot Project Then Return
             Dim LoaderName As String = $"{Project.Platform} 整合包下载：{Project.TranslatedName} "
@@ -346,21 +368,43 @@ Public Class PageDownloadResourceDetail
         Dim Staging = Await Task.Run(Function() RequestTaskTempFolder())
         Dim Target = Path.Combine(Staging, "原始整合包." & If(Source.Platform = "CurseForge", "zip", "mrpack"))
         Dim Archive = File.ToNetFile(Target, ResourceVersion.DownloadReason.Standalone, File.GameVersions.FirstOrDefault, File.ModLoaders)
-        Loaders.Add(New LoaderDownload("下载整合包文件", {Archive}) With {.ProgressWeight = 10, .Block = True})
+        Dim progress As New ModpackProgress With {.Source = Source}
+        Dim transfer As New LoaderDownload("下载整合包文件", {Archive}) With {.ProgressWeight = 10, .Block = True}
+        progress.Report("等待原包下载")
+        progress.Watch(transfer)
+        Loaders.Add(transfer)
         Loaders.Add(New LoaderTask(Of Integer, Integer)("准备安装整合包",
         Sub(Worker)
             If Worker.IsCanceled Then Throw New OperationCanceledException()
             If Not PathUtils.IsSame(Folder, McFolderSelected) OrElse Directory.Exists(InstanceFolder) OrElse IO.File.Exists(InstanceFolder) Then
                 Throw New IOException("游戏目录已切换或同名实例已存在，请重新选择安装目标。")
             End If
-            Dim Installation = ModpackInstall(Target, InstanceName, If(Not String.IsNullOrEmpty(LogoFileAddress) AndAlso FileUtils.Exists(LogoFileAddress), LogoFileAddress, Nothing), Source)
-            If Installation Is Nothing Then Return
-            AddHandler Installation.OnStateChangedUi, Sub(Job, State, Previous)
-                If State = LoadState.Finished Then
-                    RunInNewThread(Sub() FileUtils.Delete(Target), "清理整合包安装缓存")
-                End If
-            End Sub
-        End Sub) With {.ProgressWeight = 0.1})
+            Dim token = Worker.CreateCancellationToken()
+            progress.Report("解析整合包")
+            Dim installation = ModpackInstall(Target, InstanceName,
+                If(Not String.IsNullOrEmpty(LogoFileAddress) AndAlso FileUtils.Exists(LogoFileAddress), LogoFileAddress, Nothing),
+                Source, Progress:=progress)
+            If installation Is Nothing Then Throw New OperationCanceledException()
+            '内部安装器已启动，保留原有目录锁和收尾逻辑，不能再次调用 Start。
+            Using registration = token.Register(Sub() installation.Cancel())
+                While installation.State = LoadState.Loading OrElse progress.Pending
+                    Try
+                        If Not token.IsCancellationRequested Then Worker.Progress = Math.Min(0.999, installation.Progress)
+                        Thread.Sleep(50)
+                    Catch ex As ThreadInterruptedException
+                        '取消会中断工作线程，但安装器仍需清理目录并释放锁。
+                        installation.Cancel()
+                    End Try
+                End While
+            End Using
+            If installation.State = LoadState.Failed Then Throw New IOException("整合包安装失败。", installation.Error)
+            If installation.State <> LoadState.Finished Then Throw New OperationCanceledException()
+            Try
+                FileUtils.Delete(Target)
+            Catch ex As Exception
+                Logger.Info("安装完成，原包缓存将在下次启动时清理。")
+            End Try
+        End Sub) With {.ProgressWeight = 90})
 
         '启动
         Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders) With {.OnStateChanged =
@@ -369,13 +413,14 @@ Public Class PageDownloadResourceDetail
                 Case LoadState.Failed
                     Hint(MyLoader.Name & "失败：" & MyLoader.Error.GetDisplay(False), HintType.Red)
                 Case LoadState.Canceled
-                    Hint(MyLoader.Name & "已取消！", HintType.Blue)
+                    Hint(MyLoader.Name & If(progress.Pending, "正在取消…", "已取消！"), HintType.Blue)
                 Case LoadState.Loading
                     Return '不重新加载版本列表
             End Select
             '缓存仅供这个任务使用，异常退出时也会由启动器在下次启动清理。
         End Sub}
         Loader.Start(Staging)
+        progress.Attach(Loader)
         LoaderTaskbarAdd(Loader)
         Return Loader
     End Function

@@ -152,14 +152,44 @@ Public Class PageResource
         End If
         IsFirstLoaded = True
         CType(Parent, MyPageRight).PageLoaderInit(Load, PanLoad, PanContent, PanAlways, Loader, AddressOf Load_OnFinish, AddressOf LoaderInput)
-        '将最高 Drop 加入筛选
-        If AllDrops IsNot Nothing AndAlso AllDrops.First > 250 Then
+        'Mod 检索使用完整的正式版号，其他资源仍按 Drop 筛选。
+        If PageType = ResourceTypes.Mod Then
+            RefreshModVersion()
+        ElseIf AllDrops IsNot Nothing AndAlso AllDrops.First > 250 Then
             Dim HighestVersion As String = McVersion.DropToVersion(AllDrops.First)
             If CType(TextSearchVersion.Items(1), MyComboBoxItem).Content.ToString <> HighestVersion Then '0 是全部
                 TextSearchVersion.Items.Insert(1, New MyComboBoxItem With {.Content = HighestVersion})
             End If
         End If
     End Sub
+
+    Private LatestModItem As MyComboBoxItem
+
+    Friend Sub RefreshModVersion() Handles TextSearchVersion.DropDownOpened
+        If PageType <> ResourceTypes.Mod Then Return
+        '首次打开时清单可能还在后台加载。重开下拉框时只读取现有清单和缓存，不等待联网。
+        Dim Latest As New System.Version(26, 4, 1)
+        Dim Drops = AllDrops
+        Dim DropName = If(Drops IsNot Nothing AndAlso Drops.First > 250, McVersion.DropToVersion(Drops.First), Nothing)
+        Dim Manifest = TryCast(DlClientListLoader.Output.Value?("latest"), JObject)
+        For Each Id In {DropName, Settings.Get(Of String)("ToolUpdateReleaseLast"), Manifest?("release")?.ToString()}
+            Dim Parsed As System.Version = Nothing
+            If System.Version.TryParse(Id, Parsed) AndAlso Parsed.Revision < 0 AndAlso Parsed.Major < 100 AndAlso
+               Parsed.ToString() = Id AndAlso Parsed > Latest Then Latest = Parsed
+        Next
+        Dim Name = Latest.ToString()
+        If LatestModItem Is Nothing Then
+            LatestModItem = New MyComboBoxItem With {.Content = Name}
+            TextSearchVersion.Items.Insert(1, LatestModItem)
+        ElseIf CStr(LatestModItem.Content) <> Name Then
+            '更新候选项时保留当前搜索条件，包括从实例管理带来的精确版本。
+            Dim Current = TextSearchVersion.Text
+            If TextSearchVersion.SelectedItem Is LatestModItem Then TextSearchVersion.SelectedIndex = -1
+            LatestModItem.Content = Name
+            If TextSearchVersion.Text <> Current Then TextSearchVersion.Text = Current
+        End If
+    End Sub
+
     Private Function LoaderInput() As ResourceSearcher.SearchRequest
         Dim Request As New ResourceSearcher.SearchRequest(PageType, Storage, (Page + 1) * PAGE_SIZE)
         Dim GameVersion As String = If(TextSearchVersion.Text = "全部 (也可自行输入)", Nothing,

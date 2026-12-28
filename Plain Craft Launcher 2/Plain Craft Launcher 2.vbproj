@@ -224,6 +224,7 @@
     <Compile Include="Modules\Resource\PackInstaller.vb" />
     <Compile Include="Modules\Minecraft\ModModpack.vb" />
     <Compile Include="Modules\Minecraft\ModpackManager.vb" />
+    <Compile Include="Modules\Minecraft\ModpackProgress.vb" />
     <Compile Include="Modules\Mcp\ModMcp.vb" />
     <Compile Include="Modules\Mcp\McpActions.vb" />
     <Compile Include="Modules\Mcp\McpComponents.vb" />
@@ -465,6 +466,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Controls\MyMsg\MyMsgPack.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Controls\MyMsg\MyMsgText.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -508,6 +513,9 @@
     </Compile>
     <Compile Include="Controls\MyIconButton.xaml.vb">
       <DependentUpon>MyIconButton.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\MyMsg\MyMsgPack.xaml.vb">
+      <DependentUpon>MyMsgPack.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\MyMsg\MyMsgText.xaml.vb">
       <DependentUpon>MyMsgText.xaml</DependentUpon>

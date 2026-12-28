@@ -19,19 +19,59 @@ Public Class PageInstanceExport
     Friend Shared ReadOnly ActiveExports As New ConcurrentDictionary(Of String, Byte)(StringComparer.OrdinalIgnoreCase)
     '安装清单和事务目录只属于本机。额外的设置复制不能绕开常规导出时的排除规则。
     Friend Shared Sub CopyExportSettings(VersionFolder As String, OverridesFolder As String)
-        Dim Source = DirectoryUtils.GetInfo(Path.Combine(VersionFolder, "PCL"))
-        If Not Source.Exists Then Return
-        Dim Dest = Path.Combine(OverridesFolder, "PCL")
-        For Each Entry In Source.EnumerateFileSystemInfos()
-            If Entry.Name.Equals("Modpack", StringComparison.OrdinalIgnoreCase) OrElse
-               (Entry.Attributes And FileAttributes.ReparsePoint) <> 0 Then Continue For
-            Dim Target = Path.Combine(Dest, Entry.Name)
-            If TypeOf Entry Is DirectoryInfo Then
-                DirectoryUtils.Copy(Entry.FullName, Target)
-            Else
-                FileUtils.Copy(Entry.FullName, Target)
-            End If
-        Next
+        CopyExportFolder(Path.Combine(ExportRoot(VersionFolder), "PCL"), Path.Combine(OverridesFolder, "PCL"))
+    End Sub
+
+    '游戏根目录可能通过联接挂载。只解析实例根，实例内部的链接仍然不能跟随。
+    Private Shared Function ExportRoot(VersionFolder As String) As String
+        Dim physical = PackDirectory.Resolve(VersionFolder)
+        If physical Is Nothing Then Throw New IOException("无法确定要导出的实例目录。")
+        Return physical
+    End Function
+
+    Friend Shared Sub CopyExportJava(VersionFolder As String, JavaFolder As String, OverridesFolder As String)
+        Dim physical = ExportRoot(VersionFolder)
+        Dim logical = PathUtils.ForCompare(VersionFolder)
+        Dim source = PathUtils.ForCompare(JavaFolder)
+        Dim parent = If(PathUtils.IsParentOf(logical, source), logical, physical)
+        If Not PathUtils.IsParentOf(parent, source) OrElse PathUtils.IsSame(parent, source) Then
+            Throw New IOException("所选 Java 不在版本文件夹内。")
+        End If
+        Dim relative = source.Substring(parent.Length + 1)
+        CopyExportFolder(Path.Combine(physical, relative), Path.Combine(OverridesFolder, relative), Required:=True)
+    End Sub
+
+    '额外目录可能被另一实例选作备份位置。只跳过私有子树，不能把同级的普通文件一起丢弃。
+    Friend Shared Sub CopyExportFolder(SourcePath As String, Destination As String, Optional Required As Boolean = False)
+        Dim Source = DirectoryUtils.GetInfo(SourcePath)
+        If Not Source.Exists OrElse ModpackBackup.IsPrivateExportPath(Source.FullName) Then
+            If Required Then Throw New IOException("无法安全复制版本文件夹中的 Java。")
+            Return
+        End If
+        If PathUtils.IsSame(Source.FullName, Destination) OrElse PathUtils.IsParentOf(Source.FullName, Destination) Then
+            Throw New IOException("导出暂存目录不能放在待复制目录内。")
+        End If
+        Dim Pending As New Stack(Of (Folder As DirectoryInfo, Target As String))
+        Pending.Push((Source, Destination))
+        While Pending.Count > 0
+            Dim Item = Pending.Pop()
+            If (Item.Folder.Attributes And FileAttributes.ReparsePoint) <> 0 OrElse
+               ModpackBackup.IsSnapshot(Item.Folder.FullName) Then Continue While
+            For Each Entry In Item.Folder.EnumerateFileSystemInfos()
+                If (Entry.Attributes And FileAttributes.ReparsePoint) <> 0 Then
+                    If Required Then Throw New IOException("Java 目录包含文件或目录链接，无法完整导出。")
+                    Continue For
+                End If
+                If Entry.Name.Equals("Modpack", StringComparison.OrdinalIgnoreCase) AndAlso
+                   Item.Folder.Name.Equals("PCL", StringComparison.OrdinalIgnoreCase) Then Continue For
+                Dim Target = Path.Combine(Item.Target, Entry.Name)
+                If TypeOf Entry Is DirectoryInfo Then
+                    Pending.Push((DirectCast(Entry, DirectoryInfo), Target))
+                Else
+                    FileUtils.Copy(Entry.FullName, Target)
+                End If
+            Next
+        End While
     End Sub
 
     Private CurrentInstance As String = ""
@@ -544,10 +584,14 @@ Public Class PageInstanceExport
                     If {"assets", "versions", "libraries"}.Contains(SubFolder.Name) AndAlso PathUtils.IsSame(PathIndie, Folder.FullName) Then Continue For
                     If {"structureCacheV1", ".fabric", ".git", "avatar-cache", "cosmetic-cache"}.Contains(SubFolder.Name) Then Continue For
                     If PathUtils.IsSame(SubFolder.FullName, Path.Combine(PathIndie, "PCL", "Modpack")) Then Continue For
+                    If (SubFolder.Attributes And FileAttributes.ReparsePoint) <> 0 OrElse
+                       PathUtils.IsSame(SubFolder.FullName, ModpackBackup.DefaultFolder(PathIndie)) OrElse
+                       ModpackBackup.IsSnapshot(SubFolder.FullName) Then Continue For
                     SearchFolder(SubFolder)
                 Next
                 '文件：检查规则并复制
                 For Each Entry In Folder.EnumerateFiles("*", SearchOption.TopDirectoryOnly)
+                    If (Entry.Attributes And FileAttributes.ReparsePoint) <> 0 Then Continue For
                     Dim RelativePath As String = Entry.FullName.AfterFirst(PathIndie)
                     '检查规则
                     Dim ShouldKeep As Boolean = False
@@ -583,20 +627,28 @@ Public Class PageInstanceExport
                 Dim JavaToExport = SelectOrDownloadJava(TargetInstance, False, Loader.CreateCancellationToken, Loader.CreateSyncProgressProvider(0.85, 0.93))
                 If JavaToExport Is Nothing Then Throw New FileNotFoundException("版本文件夹中没有找到可导出的 Java。")
                 Dim JavaFolder = PathUtils.RemoveLastPart(JavaToExport.Folder)
-                Dim DestFolder As String = Path.Combine(OverridesFolder, JavaFolder.AfterFirst(TargetInstance.PathVersion, True))
-                DirectoryUtils.Copy(JavaFolder, DestFolder)
-                Logger.Info($"已复制版本文件夹中的 Java：{JavaFolder} → {DestFolder}")
+                CopyExportJava(TargetInstance.PathVersion, JavaFolder, OverridesFolder)
+                Logger.Info("已复制版本文件夹中的 Java。")
             End If
             Loader.Progress = 0.95
             '复制追加内容到根目录
             Dim BaseFolder As String = If(IncludePCL, CacheFolder, CacheFolder & "modpack\")
             Dim PrivateFolder = Path.Combine(TargetInstance.PathVersion, ModpackStore.Folder)
+            Dim WorldFolder = ModpackBackup.DefaultFolder(TargetInstance.PathVersion)
             For Each Line In AllExtraFiles
+                Try
+                    If PathUtils.IsParentOf(WorldFolder, Line) OrElse PathUtils.IsParentOf(Line, WorldFolder) OrElse
+                       ModpackBackup.ContainsPrivateExportContent(Line) Then
+                        Throw New IOException("追加内容不能包含存档备份、整合包管理记录、目录链接或其他重解析点。")
+                    End If
+                Catch ex As UnauthorizedAccessException
+                    Throw New IOException("没有权限检查追加目录，请确认目录及子目录均可读取。", ex)
+                End Try
                 If PathUtils.IsSame(PrivateFolder, Line) OrElse PathUtils.IsParentOf(PrivateFolder, Line) OrElse
                    PathUtils.IsParentOf(Line, PrivateFolder) Then Throw New IOException("追加内容不能包含整合包管理记录或存档备份。")
                 If Line.EndsWithF("\") OrElse Line.EndsWithF("/") Then
                     If DirectoryUtils.Exists(Line) Then
-                        DirectoryUtils.Copy(Line, BaseFolder & PathUtils.GetLastPart(Line) & "\")
+                        CopyExportFolder(Line, BaseFolder & PathUtils.GetLastPart(Line) & "\")
                     Else
                         Hint($"未找到配置文件中指定的文件夹：{Line}", HintType.Red)
                     End If
@@ -616,13 +668,16 @@ Public Class PageInstanceExport
             If BuildType = BuildTypes.Release AndAlso IncludePCL Then FileUtils.Copy(PathExe, CacheFolder & "Plain Craft Launcher.exe")
             '复制 PCL 个性化内容
             If IncludePCLCustom Then
-                If DirectoryUtils.Exists(Paths.Base & "PCL\Pictures\") Then DirectoryUtils.Copy(Paths.Base & "PCL\Pictures\", CacheFolder & "PCL\Pictures\")
-                If DirectoryUtils.Exists(Paths.Base & "PCL\Musics\") Then DirectoryUtils.Copy(Paths.Base & "PCL\Musics\", CacheFolder & "PCL\Musics\")
-                If DirectoryUtils.Exists(Paths.Base & "PCL\Help\") Then DirectoryUtils.Copy(Paths.Base & "PCL\Help\", CacheFolder & "PCL\Help\")
-                If FileUtils.Exists(Paths.Base & "PCL\Custom.xaml") Then FileUtils.Copy(Paths.Base & "PCL\Custom.xaml", CacheFolder & "PCL\Custom.xaml")
-                If FileUtils.Exists(Paths.Base & "PCL\Setup.ini") Then FileUtils.Copy(Paths.Base & "PCL\Setup.ini", CacheFolder & "PCL\Setup.ini")
-                If FileUtils.Exists(Paths.Base & "PCL\hints.txt") Then FileUtils.Copy(Paths.Base & "PCL\hints.txt", CacheFolder & "PCL\hints.txt")
-                If FileUtils.Exists(Paths.Base & "PCL\Logo.png") Then FileUtils.Copy(Paths.Base & "PCL\Logo.png", CacheFolder & "PCL\Logo.png")
+                Dim launcherRoot = ExportRoot(Paths.Base)
+                For Each PartName In {"Pictures", "Musics", "Help"}
+                    CopyExportFolder(Path.Combine(launcherRoot, "PCL", PartName), Path.Combine(CacheFolder, "PCL", PartName))
+                Next
+                For Each PartName In {"Custom.xaml", "Setup.ini", "hints.txt", "Logo.png"}
+                    Dim Source = Path.Combine(launcherRoot, "PCL", PartName)
+                    If FileUtils.Exists(Source) AndAlso Not ModpackBackup.IsPrivateExportPath(Source) Then
+                        FileUtils.Copy(Source, Path.Combine(CacheFolder, "PCL", PartName))
+                    End If
+                Next
             End If
         End Sub) With {.ProgressWeight = 5})
 

@@ -11,6 +11,14 @@ Public Class FormMain
         Dim FeatureList As New List(Of KeyValuePair(Of Integer, String))
         '统计更新日志条目
         If BuildType = BuildTypes.Release Then
+            If LastVersion < 429 Then 'Release 2.100.1.1
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(37, "修复整合包下载续传时可能出现的空引用异常，下载和安装进度分开显示"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(36, "整合包更新集中确认覆盖项，支持一键跳过，已确认的相同项目不再重复询问"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(35, "更新前可跳过存档备份或自选备份目录，默认保存在版本目录的 backup 文件夹"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(34, "MCP 导出默认包含整合包重要数据和筛选后的 Mod 设置，补全 KubeJS 脚本和 OpenLoader 目录包元数据"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(33, "MCP 可指定导出普通 ZIP 或 MRPACK，改进测试世界识别和异常诊断"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(32, "Mod 下载页的快捷版本跟随最新正式补丁，保留手动选择的版本"))
+            End If
             If LastVersion < 427 Then 'Release 2.100.1.0
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(31, "新增：地图下载"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(30, "新增：第三方资源简介自动翻译为中文（MCIM，支持悬停双语对比、失败冷却重试、切页补翻与设置开关）"))
@@ -874,6 +882,12 @@ Public Class FormMain
         If e.SystemKey = Key.LeftAlt OrElse e.SystemKey = Key.RightAlt Then e.Handled = True
         '在有弹窗时：回车选择第一个，Esc 选择最后一个
         If PanMsg.Children.Any Then
+            Dim Preview = TryCast(PanMsg.Children(0), MyMsgPack)
+            If Preview IsNot Nothing Then
+                If e.Key = Key.Escape Then Preview.Cancel()
+                If e.Key = Key.Escape OrElse e.Key = Key.Enter Then e.Handled = True
+                Return
+            End If
             If e.Key = Key.Enter Then
                 If TypeOf PanMsg.Children(0) Is MyMsgText AndAlso Not DirectCast(PanMsg.Children(0), MyMsgText).AllowEnter Then
                     e.Handled = True

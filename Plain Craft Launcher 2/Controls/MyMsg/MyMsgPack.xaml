@@ -1,0 +1,79 @@
+<Grid x:Class="MyMsgPack" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:PCL"
+      Margin="16" MaxWidth="760" MaxHeight="670" UseLayoutRounding="True">
+    <Border CornerRadius="7" Background="#FBFBFB" Padding="20,15">
+        <Border.Effect>
+            <DropShadowEffect Color="{DynamicResource ColorObject1}" BlurRadius="18" ShadowDepth="4" Opacity="0.6" />
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border BorderThickness="0,0,0,2" BorderBrush="{DynamicResource ColorBrush2}" Padding="3,0,0,7">
+                <TextBlock x:Name="TitleText" FontSize="21" Text="预览整合包更新" Foreground="{DynamicResource ColorBrush2}"/>
+            </Border>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="132" Margin="4,7,0,7">
+                <StackPanel>
+                    <TextBlock x:Name="Risk" TextWrapping="Wrap" Foreground="#B33725" LineHeight="19"/>
+                    <TextBlock x:Name="Summary" TextWrapping="Wrap" LineHeight="19"/>
+                </StackPanel>
+            </ScrollViewer>
+            <Grid Grid.Row="2" Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ComboBox x:Name="Groups" Width="135" Height="29" VerticalContentAlignment="Center"/>
+                <TextBox Grid.Column="1" x:Name="Search" ToolTip="搜索相对路径" Height="29" Margin="7,0" Padding="5,0" VerticalContentAlignment="Center"/>
+                <TextBlock Grid.Column="1" x:Name="Placeholder" Text="搜索文件" Foreground="#808080" Margin="14,0" IsHitTestVisible="False" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <local:MyButton x:Name="SelectGroup" Padding="6,0"/>
+                    <local:MyButton x:Name="SkipGroup" Text="跳过本组" Padding="6,0" Margin="5,0,0,0"/>
+                    <local:MyButton x:Name="SkipAll" Text="全部跳过" Padding="6,0" ToolTip="跳过全部冲突和新增可选文件，保留本地状态" Margin="5,0,0,0"/>
+                </StackPanel>
+            </Grid>
+            <ListBox Grid.Row="3" x:Name="Items" BorderThickness="0" Background="#EFF3F7"
+                     HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="4,3">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Reason}" Foreground="{DynamicResource ColorBrush2}" Margin="0,0,10,0"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Path}" ToolTip="{Binding Path}" TextTrimming="CharacterEllipsis"/>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="8,0,0,0" Visibility="{Binding CanChoose}">
+                                <RadioButton Content="跳过" IsChecked="{Binding Choice.Skipped, Mode=OneWay}" VerticalContentAlignment="Center"
+                                             Click="ToggleChoice" Margin="0,0,12,0" />
+                                <RadioButton Content="{Binding Choice.ActionLabel}" IsChecked="{Binding Choice.Selected, Mode=OneWay}"
+                                             Tag="select" VerticalContentAlignment="Center" Click="ToggleChoice" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel Grid.Row="4" Margin="2,6,2,0">
+                <TextBlock x:Name="Status" Foreground="{DynamicResource ColorBrush2}" TextWrapping="Wrap"/>
+                <DockPanel x:Name="Worlds" Margin="0,5,0,0">
+                    <local:MyButton x:Name="DefaultPath" DockPanel.Dock="Right" Text="恢复默认" Margin="6,0,0,0" Padding="6,0"/>
+                    <local:MyButton x:Name="Browse" DockPanel.Dock="Right" Text="更换目录" Padding="6,0"/>
+                    <TextBlock x:Name="Folder" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                </DockPanel>
+            </StackPanel>
+            <WrapPanel Grid.Row="5" HorizontalAlignment="Right" Margin="0,10,0,0">
+                <local:MyButton x:Name="Accept" ColorType="Highlight" Padding="9,0" Height="33"/>
+                <local:MyButton x:Name="SkipWorlds" Text="我已了解风险，跳过存档备份并更新" Padding="8,0" Height="33" Margin="8,0,0,0"/>
+                <local:MyButton x:Name="Dismiss" Text="取消更新" Padding="9,0" Margin="8,0,0,0" Height="33"/>
+            </WrapPanel>
+        </Grid>
+    </Border>
+</Grid>

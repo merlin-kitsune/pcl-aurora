@@ -2,6 +2,7 @@ Namespace Mcp
     Friend Module McpTasks
         Friend Class Record
             Friend State As LoadState
+            Friend PackStatus As ModpackProgress
             Friend Job As WeakReference(Of LoaderBase)
             Friend Report As JObject
             Friend ArtifactId As String
@@ -60,6 +61,7 @@ Namespace Mcp
         Friend Function Submitted(Job As LoaderBase, Optional Entry As Record = Nothing) As JObject
             If Entry Is Nothing Then Entry = New Record
             Entry.Job = New WeakReference(Of LoaderBase)(Job)
+            Entry.PackStatus = Job.PackStatus
             AddHandler Job.OnStateChangedUi, Sub(Sender, State, Previous)
                                                  Entry.State = Sender.State
                                                  If Sender.State = LoadState.Failed Then Entry.Failure = Describe(Sender.Error, Entry.Stage)
@@ -115,7 +117,7 @@ Namespace Mcp
             Dim Job As LoaderBase = Nothing
             Dim State = Entry.CurrentState(Job)
             Dim Label = State.ToString().ToLowerInvariant()
-            If State < LoadState.Finished OrElse Not Entry.IsSettled() Then
+            If State < LoadState.Finished OrElse Not Entry.IsSettled() OrElse (Entry.PackStatus IsNot Nothing AndAlso Not Entry.PackStatus.FinalPublished) Then
                 If Entry.StopRequest.IsCancellationRequested OrElse State = LoadState.Canceled Then
                     Label = "canceling"
                 ElseIf State >= LoadState.Finished Then
@@ -125,6 +127,7 @@ Namespace Mcp
             Dim Data = JObject.FromObject(New With {.taskId = Id, .state = Label, .tool = Entry.Tool,
                 .progress = If(Label = "finished", 1.0, If(Job Is Nothing, 0.0, Math.Round(Job.Progress, 3))),
                 .stage = Entry.Stage, .result = If(Label = "finished", Entry.Report, Nothing)})
+            Entry.PackStatus?.AddReport(Data)
             If Label = "failed" Then Data("error") = If(Entry.Failure, Describe(Job?.Error, Entry.Stage))
             If Entry.RetryOf > 0 Then Data("retryOf") = Entry.RetryOf
             If Entry.RetriedAs > 0 Then Data("retriedAs") = Entry.RetriedAs
@@ -142,6 +145,9 @@ Namespace Mcp
                     Dim Job As LoaderBase = Nothing
                     If Find(Id) IsNot Entry OrElse Entry.CurrentState(Job) <> LoadState.Loading OrElse Job Is Nothing OrElse Entry.Committed Then
                         Throw New McpToolException("任务已经结束。", "TASK_NOT_RUNNING")
+                    End If
+                    If Job.PackStatus IsNot Nothing AndAlso Not Job.PackStatus.TryRequestCancel() Then
+                        Throw New McpToolException("任务正在提交或已请求取消。", "COMMIT_IN_PROGRESS")
                     End If
                     Entry.StopRequest.Cancel()
                     If Not Entry.Cooperative Then Job.Cancel()

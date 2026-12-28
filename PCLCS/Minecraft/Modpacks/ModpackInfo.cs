@@ -20,6 +20,7 @@ public sealed class ModpackSource {
 }
 
 public sealed class ModpackFile {
+    internal ModpackFile Clone() => (ModpackFile)MemberwiseClone();
     public string Path { get; set; } = "";
     public string Hash { get; set; } = "";
     [JsonIgnore] public string? ExpectedBefore { get; set; }
@@ -41,6 +42,13 @@ public sealed class ModpackFile {
 }
 
 public sealed class ModpackInfo {
+    // 比较会调整落盘名称和归属，不能污染下一轮计算使用的原清单。
+    internal ModpackInfo ForPreview() {
+        var copy = (ModpackInfo)MemberwiseClone();
+        copy.Files = Files.Select(file => file.Clone()).ToList();
+        return copy;
+    }
+
     public int Schema { get; set; } = 1;
     public string Format { get; set; } = "";
     public string Name { get; set; } = "";
@@ -141,7 +149,7 @@ public sealed class ModpackInfo {
             stack.Push(new DirectoryInfo(dirPath));
             while (stack.Count > 0) {
                 var currentDir = stack.Pop();
-                if ((currentDir.Attributes & FileAttributes.ReparsePoint) != 0) continue;
+                if ((currentDir.Attributes & FileAttributes.ReparsePoint) != 0 || ModpackBackup.IsSnapshot(currentDir.FullName)) continue;
                 IEnumerable<FileSystemInfo> entries;
                 try { entries = currentDir.EnumerateFileSystemInfos(); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
@@ -215,11 +223,15 @@ public sealed class ModpackInfo {
     }
 
     // 对导入旧包和首次安装逐项核实。不能把实例中恰好同名的其他文件认作发行版原件。
-    public void Associate(string root, bool replace, CancellationToken token) {
+    public void Associate(string root, bool replace, CancellationToken token) => Associate(root, replace, token, null);
+
+    internal void Associate(string root, bool replace, CancellationToken token, Action<int, int>? progress) {
         using var gate = ModpackStore.Lock(root, true);
         if (File.Exists(ModpackPaths.At(root, ModpackStore.Pending))) throw new IOException("请先恢复中断的整合包更新。");
         Enum.TryParse<ModLoaders>(Loader, out var preferred);
         var reader = new ModNode.Reader(preferred, token);
+        int checkedCount = 0;
+        progress?.Invoke(0, Files.Count);
         foreach (var f in Files) {
             token.ThrowIfCancellationRequested();
             var actual = ModpackPaths.At(root, f.Path);
@@ -236,6 +248,7 @@ public sealed class ModpackInfo {
                 using var jar = File.OpenRead(actual);
                 f.ModIds = reader.ReadIds(jar);
             }
+            progress?.Invoke(++checkedCount, Files.Count);
         }
         token.ThrowIfCancellationRequested();
         WriteAtomic(root, replace);

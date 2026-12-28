@@ -39,7 +39,15 @@ Friend Module McpProbe
     Private Sub Mark(Text As String)
         File.AppendAllText(Home & "measure.tsv", Text & " OK" & vbLf)
     End Sub
+    Private LastQuestion As String
+    Private ExportFilter As String
+    Friend Function ExportPath(Extension As String, Display As String) As String
+        ExportFilter = Extension
+        Verify(LastQuestion.Contains(Display) AndAlso LastQuestion.Contains($"（.{Extension}）"), "confirmed export format")
+        Return SaveTarget
+    End Function
     Friend Function Decide(Question As String) As Integer
+        LastQuestion = Question
         Questions += 1
         Return If(Allow, 1, 2)
     End Function
@@ -222,6 +230,12 @@ Friend Module McpProbe
         Dim Listed = Await Send("tools/list", Modern:=True)
         Verify(Listed("result")("tools").Count = 34 AndAlso CStr(Listed("result")("cacheScope")) = "private" AndAlso
             Discovery("result")("ttlMs") IsNot Nothing, "list")
+        Dim exportSchema = Listed("result")("tools").Single(Function(tool) CStr(tool("name")) = "pcl_export_modpack")("inputSchema")
+        Verify(CStr(exportSchema("properties")("preset")("default")) = "configured" AndAlso
+               Not exportSchema("required").Any(Function(field) CStr(field) = "preset"), "default pack preset")
+        Dim formats = exportSchema("properties")("format")
+        Verify(JToken.DeepEquals(formats("enum"), New JArray("mrpack", "zip")) AndAlso CStr(formats("default")) = "mrpack" AndAlso
+               Not exportSchema("required").Any(Function(field) CStr(field) = "format"), "export schema")
         Dim BadArgs = Await Send("tools/call", JObject.FromObject(New With {.name = "pcl_status", .arguments = New With {.path = "../"}}))
         Verify(CInt(BadArgs("error")("code")) = -32602, "unknown field")
         Dim Hello2 = Await Send("tools/call", New JObject From {{"name", "pcl_status"}}, Modern:=True)
@@ -378,14 +392,17 @@ Friend Module McpProbe
         Dim ConfigPath = Home & "game\PCL.ini"
         Dim Prior = File.ReadAllText(ConfigPath)
         Dim Preview = Await InvokeTool("pcl_list_instances")
-        Verify(Preview("items").Count = 6 AndAlso Preview("items").Any(Function(it) CStr(it("name")) = "direct-mr") AndAlso
+        Verify(Preview("items").Count = 8 AndAlso
+            Preview("items").Any(Function(it) CStr(it("name")) = "kube-roundtrip-zip") AndAlso
+            Preview("items").Any(Function(it) CStr(it("name")) = "kube-roundtrip-mrpack") AndAlso
+            Preview("items").Any(Function(it) CStr(it("name")) = "direct-mr") AndAlso
             Preview("items").Any(Function(it) CStr(it("name")) = "local-cf") AndAlso Preview("items").Any(Function(it) CStr(it("instanceId")) = Id), "hidden or incomplete instance")
         Await InvokeTool("pcl_get_instance", Target)
         Verify(McInstanceSelected Is OriginalSelection AndAlso McInstanceListLoader.State = LoadState.Waiting AndAlso
                File.ReadAllText(ConfigPath) = Prior AndAlso File.Exists(Incomplete & ".pclignore"), "read only startup")
         Using Locked As New FileStream(Hidden & "PCL\Setup.ini", FileMode.Open, FileAccess.ReadWrite, FileShare.None)
             Dim WithLock = Await InvokeTool("pcl_list_instances")
-            Verify(WithLock("items").Count = 6, "locked selection visibility")
+            Verify(WithLock("items").Count = Preview("items").Count, "locked selection visibility")
         End Using
         Mark("MCP read-only startup preserved selection, PCL.ini, hidden instances and pending installation")
         Await InvokeTool("pcl_open_page", New With {.page = "overview", .instanceId = Id})
@@ -422,6 +439,15 @@ Friend Module McpProbe
         Second.Restore()
         Verify(Not Second.Running, "busy port")
         Second.Shutdown()
+        '导航到实例时右侧切页动画可能已经卸载设置页。先在测试窗口恢复它，确保开关触发真实的 Change 事件。
+        AniStop("PageLeft PageChange")
+        FrmMain.PageRight = SettingsPage
+        If FrmMain.PanMainRight.Child IsNot SettingsPage Then FrmMain.PanMainRight.Child = SettingsPage
+        For Attempt = 1 To 100
+            If SettingsPage.CheckMcp.IsLoaded Then Exit For
+            Await Task.Delay(20)
+        Next
+        Verify(SettingsPage.CheckMcp.IsLoaded, "restore MCP settings after navigation")
         SettingsPage.CheckMcp.SetChecked(False, True)
         Verify(Not ModMcp.Interactive AndAlso Not ModMcp.Server.Running, "stop " & SettingsPage.CheckMcp.IsLoaded & " " & ModMcp.Server.Status)
         SettingsPage.CheckMcp.SetChecked(True, True)
@@ -494,13 +520,13 @@ Friend Module McpProbe
         End If
         Dim Early = Run("early", Token)
         Verify(CStr(Early("launch")) = "exited_early" AndAlso CStr(Early("diagnosis")("code")) = "EARLY_CLOSE", "early exit")
-        Info.Files.Add(New ModpackFile With {.Path = "mods/port.jar"})
+        Info.Files.Add(New ModpackFile With {.Path = "mods/port.jar", .ModIds = {"secondary"}})
         Dim Crash = Run("crash", Token)
         Verify(CStr(Crash("diagnosis")("code")) = "MIXIN_FAILURE" AndAlso CStr(Crash("diagnosis")("source")) = "crash_report" AndAlso
             CStr(Crash("diagnosis")("relatedMods")(0)) = "support.jar" AndAlso Crash("diagnosis")("relatedMods").Count = 1 AndAlso
             Not Crash.ToString().Contains("private-token") AndAlso
             Not Crash.ToString().Contains("probe-crash"), "sanitized crash report " & Crash.ToString())
-        Info.Files.Add(New ModpackFile With {.Path = "mods/event-source.jar", .ModIds = {"support"}})
+        Info.Files.Add(New ModpackFile With {.Path = "mods/event-source.jar", .ModIds = {"support", "dispatch_primary"}})
         Dim InitFailure = Run("init", Token)
         Verify(CStr(InitFailure("diagnosis")("code")) = "MOD_ENTRYPOINT" AndAlso
                CStr(InitFailure("diagnosis")("source")) = "crash_report" AndAlso
@@ -510,6 +536,27 @@ Friend Module McpProbe
         Verify(CStr(Dispatch("diagnosis")("code")) = "MOD_ENTRYPOINT" AndAlso
                Dispatch("diagnosis")("relatedMods").Any(Function(f) CStr(f) = "event-source.jar") AndAlso
                Not Dispatch.ToString().Contains("private-token"), "mod event crash attribution")
+        Dim Linkage = Run("dispatch-linkage", Token)
+        Verify(CStr(Linkage("diagnosis")("code")) = "CLASS_LINKAGE" AndAlso
+               CStr(Linkage("diagnosis")("source")) = "game_log" AndAlso
+               Linkage("diagnosis")("relatedMods").Count = 1 AndAlso
+               CStr(Linkage("diagnosis")("relatedMods")(0)) = "event-source.jar" AndAlso
+               Not Linkage.ToString().Contains("private-token"), "first NeoForge event linkage failure " & Linkage.ToString())
+        Dim Direct = Run("dispatch-direct", Token)
+        Verify(CStr(Direct("diagnosis")("code")) = "MOD_ENTRYPOINT" AndAlso
+               Direct("diagnosis")("relatedMods").Count = 1 AndAlso
+               CStr(Direct("diagnosis")("relatedMods")(0)) = "port.jar", "explicit dispatch before suppressed errors")
+        Dim Wrapped = Run("dispatch-wrapped", Token)
+        Verify(CStr(Wrapped("diagnosis")("code")) = "CLASS_LINKAGE" AndAlso
+               Wrapped("diagnosis")("relatedMods").Count = 1 AndAlso
+               CStr(Wrapped("diagnosis")("relatedMods")(0)) = "event-source.jar", "wrapped linkage error")
+        Dim Unmapped = Run("dispatch-unmapped", Token)
+        Verify(CStr(Unmapped("diagnosis")("code")) = "CLASS_LINKAGE" AndAlso
+               Unmapped("diagnosis")("relatedMods").Count = 0, "unmapped first dispatch must not implicate later Mods")
+        Dim Registry = Run("dispatch-registry", Token)
+        Verify(CStr(Registry("diagnosis")("code")) = "MOD_ENTRYPOINT" AndAlso
+               Registry("diagnosis")("relatedMods").Count = 1 AndAlso
+               CStr(Registry("diagnosis")("relatedMods")(0)) = "event-source.jar", "registry failure attribution")
         Dim Oom = Run("oom", Token)
         Verify(CStr(Oom("diagnosis")("code")) = "OUT_OF_MEMORY" AndAlso Not Oom.ToString().Contains("private-token"), "sanitized console diagnosis")
         Mark("MCP Java crash analysis, known Mod attribution and private log redaction")
@@ -627,7 +674,9 @@ Friend Module McpProbe
         Verify(Not File.Exists(Root & "mods/needsnew-1.jar") AndAlso File.Exists(Root & "mods/middle-1.jar"), "version mismatch")
         Mark("MCP installed dependency version rejected without partial install")
         Await InvokeTool("pcl_update_modpack", New With {.instanceId = Id, .versionId = "first"}, True)
-        Await WaitJob(Await InvokeTool("pcl_update_modpack", New With {.instanceId = Id, .versionId = "next"}))
+        Dim updatedPack = Await WaitJob(Await InvokeTool("pcl_update_modpack", New With {.instanceId = Id, .versionId = "next"}))
+        Verify(CInt(updatedPack("download")("finished")) > 0 AndAlso CInt(updatedPack("installation")("completed")) > 0,
+               "MCP update progress")
         Verify(File.Exists(Root & "config/pack-new.toml") AndAlso Not File.Exists(Root & "resourcepacks/demo.zip"), "pack upgrade")
         BackupId = CStr((Await InvokeTool("pcl_get_instance", New With {.instanceId = Id}))("modpackBackupId"))
         Await WaitJob(Await InvokeTool("pcl_rollback", New With {.instanceId = Id, .scope = "modpack", .backupId = BackupId}))
@@ -853,30 +902,189 @@ Friend Module McpProbe
         File.WriteAllText(Instance.PathVersion & "config/remote.json", "{""pwd"":""example""}")
         Dim PackFolder = Instance.PathVersion & "resourcepacks/folder/"
         Directory.CreateDirectory(PackFolder & "assets/test")
+        Directory.CreateDirectory(PackFolder & "assets/backup/textures")
+        File.WriteAllText(PackFolder & "assets/backup/textures/test.png", "texture")
+        Directory.CreateDirectory(PackFolder & "assets/marked")
+        File.WriteAllText(PackFolder & "assets/marked/.pcl-world-backup", "")
+        File.WriteAllText(PackFolder & "assets/marked/omit.json", "{}")
         Directory.CreateDirectory(PackFolder & "saves/world")
         File.WriteAllText(PackFolder & "pack.mcmeta", "{}")
         File.WriteAllText(PackFolder & "assets/test/item.json", "{}")
         File.WriteAllText(PackFolder & "saves/world/level.dat", "world")
         File.WriteAllText(PackFolder & "accounts.json", "{}")
         File.WriteAllText(Instance.PathVersion & "config/access.json", "{""token"":""private""}")
-        For Each Preset In {"mods", "resources", "configured"}
-            SaveTarget = Home & "download/" & Preset & ".mrpack"
-            Dim ExportArgs = New With {.instanceId = Id, .preset = Preset, .packVersion = "2.1.0"}
+        Dim JsonConfig = Path.Combine(Instance.PathVersion, "config", "compat.jsonc")
+        File.WriteAllText(JsonConfig, "// 数据包模式" & vbLf & "{""datapack_mode"":""UNITE""}")
+        File.WriteAllText(Instance.PathVersion & "config/remote.jsonc", "{""password"":""example""}")
+        Const MetaFile As String = "config/openloader/packs/machines/pack.mcmeta"
+        Dim MetaSource = Path.Combine(Instance.PathVersion, MetaFile)
+        Directory.CreateDirectory(Path.GetDirectoryName(MetaSource))
+        File.WriteAllText(MetaSource, "{""pack"":{""description"":""machines"",""pack_format"":48}}")
+        File.WriteAllText(Instance.PathVersion & "config/pack.mcmeta", "{}")
+        File.WriteAllText(Instance.PathVersion & "config/openloader/packs/machines/note.mcmeta", "{}")
+        Directory.CreateDirectory(Instance.PathVersion & "config/openloader/packs/other")
+        File.WriteAllText(Instance.PathVersion & "config/openloader/packs/other/pack.mcmeta", "{""auth"":""example""}")
+        Dim DataFiles As New List(Of String)
+        Const ItemId As String = "{""item"":""example:gold_token""}"
+        For Each RootName In {"datapacks", "global_data_packs"}
+            Directory.CreateDirectory(Instance.PathVersion & RootName)
+            File.Copy(Instance.PathVersion & "resourcepacks/demo.zip", Instance.PathVersion & RootName & "/secret_rooms_compat.zip")
+            DataFiles.Add(RootName & "/secret_rooms_compat.zip")
+            For Each Part In {"pack.mcmeta", "data/demo/recipe/coin.json", "data/demo/function/stats/track.mcfunction", "data/demo/function/cache/a.mcfunction", "data/demo/structure/castle.schem"}
+                Dim Relative = RootName & "/unpacked/" & Part
+                Dim FullPath = Path.Combine(Instance.PathVersion, Relative)
+                Directory.CreateDirectory(Path.GetDirectoryName(FullPath))
+                File.WriteAllText(FullPath, If(Part.EndsWith(".json"), ItemId, "{}"))
+                DataFiles.Add(Relative)
+            Next
+        Next
+        Dim ImportantFiles = {"icon.png", "resource_assorts.json", "kubejs_extra/server_scripts/main.js", "kubejs_extra/config/common.json", "scripts/start.zs",
+                              "patchouli_books/book/book.json", "openloader/data/demo.zip", "global_packs/test/pack.mcmeta",
+                              "structures/example.nbt", "global_resource_packs/test.zip", "optional_data_packs/sample.zip",
+                              "moonlight-global-datapacks/recipes.zip", "template_one/data/demo.snbt", "packmenu/menu.png",
+                              "template_one/datapacks/demo/data/example/advancements/story.json", "config/stats/layout.json",
+                              "maps/demo/datapacks/demo/data/example/function/stats/track.mcfunction",
+                              "maps/demo/datapacks/demo/data/example/advancements/story.json",
+                              "template_one/datapacks/demo/data/example/function/stats/track.mcfunction",
+                              "patchouli_books/book/coin.json", "scripts/coin.zs",
+                              "config/openloader/packs/machines/data/demo/recipe/coin.json", "openloader/data/demo/recipe/coin.json",
+                              "config/ftbquests/quests/data.snbt", "config/example-server.toml", "defaultconfigs/ftbessentials-server.snbt"}
+        Dim NotShared = {"template_one/playerdata/example.nbt", "template_one/stats/example.json", "scripts/debug.cmd",
+                         "kubejs_extra/config/web_server.json", "kubejs_extra/probe/example.json", "config/servers.json",
+                         "datapacks/unpacked_extra/recipe.json", "global_data_packs/notes.txt", "datapacks/unpacked/notes.txt",
+                         "maps/demo/stats/1234.json", "maps/demo/advancements/12345678-1234-1234-1234-123456789abc.json",
+                         "template_one/advancements/12345678-1234-1234-1234-123456789abc.json", "template_credentials/example.png",
+                         "kubejs_account/assets/example.png", "kubejs_session/info.json", "template_password/config.json",
+                         "scripts/backup.zip", "template_one/backup.zip", "openloader/data/world-backup-2026.zip",
+                         "config/jei/world/example.json", "config/essential/user.json", "config/backup/data.snbt"}
+        For Each Relative In ImportantFiles.Concat(NotShared)
+            Dim FullPath = Path.Combine(Instance.PathVersion, Relative)
+            Directory.CreateDirectory(Path.GetDirectoryName(FullPath))
+            File.WriteAllText(FullPath, If(Relative.EndsWith("/coin.json") OrElse Relative.EndsWith("/coin.zs"), ItemId, "{}"))
+        Next
+        Dim KubeRoot = Path.Combine(Instance.PathVersion, "kubejs")
+        Dim KubeFiles = {"startup_scripts/registry.js", "client_scripts/server_sync.js", "server_scripts/模组/配方.js",
+                         "server_scripts/tweaks/ids.json", "server_scripts/stats/recipe.js", "config/common.json", "package.json",
+                         "data/test/recipe/add.json", "assets/test/lang/zh_cn.json", "assets/test/textures/item.png"}
+        Dim Excluded = {"README.txt", "jsconfig.json", "probe/test.json", "exported/list.json", "saves/world/level.dat",
+                        "server_scripts/jsconfig.json", "server_scripts/node_modules/library/main.js", "server_scripts/.hidden.js",
+                        "server_scripts.bak/old.js", "server_scripts.old/old.js", "server_scripts/backup-2025/old.js",
+                        "server_scripts/gold_token.ts", "data/test/secret.bin", "config/server.bak",
+                        "server_scripts/backup/old.js", "server_scripts/debug.cmd", "config/accounts.json", "config/key.pem",
+                        "config/auth.json", "config/user.json", "config/profiles/data.json", "config/history.toml",
+                        "assets/logs/test.json", "data/test/tool.exe", "data/test/snapshot/.pcl-world-backup", "data/test/snapshot/note.json"}
+        For Each Relative In KubeFiles.Concat(Excluded)
+            Dim FullPath = Path.Combine(KubeRoot, Relative)
+            Directory.CreateDirectory(Path.GetDirectoryName(FullPath))
+            File.WriteAllText(FullPath, "测试 " & Relative)
+        Next
+        File.WriteAllText(Path.Combine(KubeRoot, "server_scripts/connect.js"), "const password = 'example'")
+        File.WriteAllText(Path.Combine(KubeRoot, "config/remote.json"), "{""token"":""example""}")
+        File.WriteAllText(Path.Combine(KubeRoot, "config/web_server.json"), "{""auth"":""example""}")
+        File.WriteAllText(Path.Combine(KubeRoot, "server_scripts/connection.js"), "const auth = 'example'")
+        For Each JsonName In {"server_scripts/tweaks/ids.json", "data/test/recipe/add.json"}
+            File.WriteAllText(Path.Combine(KubeRoot, JsonName), "{""item"":""example:gold_token""}")
+        Next
+        File.WriteAllText(Path.Combine(KubeRoot, "data/test/recipe/service.json"), "{""token"":""example:gold_token""}")
+        File.WriteAllText(Path.Combine(KubeRoot, "server_scripts/模组/配方.js"), "event.remove({output:'example:gold_token'})")
+        File.WriteAllText(Path.Combine(KubeRoot, "server_scripts/large.js"), New String(" "c, 4 * 1024 * 1024 + 1))
+        Dim LinkedVersion As New McVersion("1.21.1")
+        Dim RejectedLink = False
+        Try
+            Dim LinkedRoot As New McpExport(Home & "kube-linked-root", LinkedVersion, "configured", CancellationToken.None)
+        Catch ex As IOException
+            RejectedLink = ex.Message.Contains("kubejs")
+        End Try
+        Verify(RejectedLink, "KubeJS root junction rejected")
+        Dim LinkedChild As New McpExport(Home & "kube-linked-sub", LinkedVersion, "configured", CancellationToken.None)
+        Verify(LinkedChild.Count = 0, "KubeJS child junction ignored")
+        Dim KubeAttributes = File.GetAttributes(KubeRoot)
+        Try
+            File.SetAttributes(KubeRoot, KubeAttributes Or FileAttributes.Hidden)
+            Dim WithHiddenRoot As New McpExport(Instance.PathVersion, New McVersion("1.21.1"), "configured", CancellationToken.None)
+            Verify(Not WithHiddenRoot.Summary.Contains("kubejs ×"), "hidden KubeJS root")
+        Finally
+            File.SetAttributes(KubeRoot, KubeAttributes)
+        End Try
+        Dim PreviousInstance = PageInstanceLeft.Instance
+        Try
+            PageInstanceLeft.Instance = Instance
+            Dim Manual As New PageInstanceExport()
+            Dim RefreshOptions = GetType(PageInstanceExport).GetMethod("RefreshAllOptionsUI", Reflection.BindingFlags.NonPublic Or Reflection.BindingFlags.Instance)
+            RefreshOptions.Invoke(Manual, Nothing)
+            Verify(Manual.CheckOptionsImportantData.Checked AndAlso Manual.CheckOptionsModSettings.Checked AndAlso
+                   DirectCast(Manual.CheckOptionsImportantData.Tag, ExportOption).Rules = ModpackExportRules.ImportantData AndAlso
+                   DirectCast(Manual.CheckOptionsModSettings.Tag, ExportOption).Rules = ModpackExportRules.ModSettings, "manual default export options")
+            Mark("WPF important pack data and Mod settings checked by default")
+        Finally
+            PageInstanceLeft.Instance = PreviousInstance
+        End Try
+        Dim priorQuestions = Questions
+        For Each invalid In {"curseforge", "7z", ".zip", "../zip", ""}
+            Dim rejected = Await Send("tools/call", JObject.FromObject(New With {.name = "pcl_export_modpack",
+                .arguments = New With {.instanceId = Id, .preset = "resources", .format = invalid}}))
+            Verify(CInt(rejected("error")("code")) = -32602 AndAlso Questions = priorQuestions, "invalid export format")
+        Next
+        For Each spec In {("mods", "mrpack"), ("resources", "mrpack"), ("configured", "mrpack"),
+                          ("mods", "zip"), ("resources", "zip"), ("configured", "zip")}
+            Dim preset = spec.Item1
+            Dim extension = spec.Item2
+            Dim ExportArgs = JObject.FromObject(New With {.instanceId = Id, .preset = preset, .packVersion = "2.1.0"})
+            If preset = "configured" Then ExportArgs.Remove("preset")
+            If preset = "resources" OrElse extension <> "mrpack" Then ExportArgs("format") = extension
+            SaveTarget = Home & "download/" & preset & "-wrong." & If(extension = "zip", "mrpack", "zip")
+            Allow = True
+            ExportFilter = Nothing
+            Await InvokeTool("pcl_export_modpack", ExportArgs, True)
+            Verify(ExportFilter = extension AndAlso Not File.Exists(SaveTarget), "format mismatch")
+            SaveTarget = Home & "download/" & preset & "." & extension
             Allow = False
             Await InvokeTool("pcl_export_modpack", ExportArgs, True)
             Verify(Not File.Exists(SaveTarget), "declined export")
             Allow = True
             Dim Exported = Await InvokeTool("pcl_export_modpack", ExportArgs)
-            For i = 1 To 250
-                If File.Exists(SaveTarget) AndAlso PageInstanceExport.ActiveExports.IsEmpty Then Exit For
-                Await Task.Delay(20)
-            Next
+            Dim completed = Await WaitJob(Exported)
+            Verify(CStr(Exported("format")) = extension AndAlso CStr(completed("result")("format")) = extension AndAlso
+                   CStr(completed("result")("artifactId")) = CStr(Exported("artifactId")) AndAlso
+                   File.Exists(SaveTarget) AndAlso PageInstanceExport.ActiveExports.IsEmpty, "export completion")
             Using Archive = ZipFile.OpenRead(SaveTarget)
+                Verify((Archive.GetEntry("overrides/config/compat.jsonc") IsNot Nothing) = (Preset = "configured") AndAlso
+                       Archive.GetEntry("overrides/config/remote.jsonc") Is Nothing, "JSONC preset and privacy")
+                Verify((Archive.GetEntry("overrides/" & MetaFile) IsNot Nothing) = (Preset = "configured") AndAlso
+                       Archive.GetEntry("overrides/config/openloader/packs/other/pack.mcmeta") Is Nothing, "OpenLoader metadata and privacy")
+                For Each Relative In DataFiles
+                    Verify((Archive.GetEntry("overrides/" & Relative) IsNot Nothing) = (Preset <> "mods"), "unpacked data " & Relative)
+                Next
+                For Each Relative In ImportantFiles
+                    Verify((Archive.GetEntry("overrides/" & Relative) IsNot Nothing) = (Preset = "configured"), "important data " & Relative)
+                Next
+                For Each Relative In NotShared
+                    Verify(Archive.GetEntry("overrides/" & Relative) Is Nothing, "excluded data " & Relative)
+                Next
+                Verify(Archive.Entries.Select(Function(e) e.FullName).Distinct(StringComparer.OrdinalIgnoreCase).Count() =
+                       Archive.Entries.Count, "no duplicate entries")
+                '2 个敏感入口、5 项私密配置路径、4 项敏感文本、1 项超大脚本。固定排除的文件和目录不计入。
+                Verify(CInt(Exported("skippedKubeJs")) = If(Preset = "configured", 12, 0) AndAlso
+                    CInt(completed("result")("skippedKubeJs")) = CInt(Exported("skippedKubeJs")), "KubeJS filtering reported")
+                Const KubePrefix As String = "overrides/kubejs/"
+                Verify(Archive.Entries.Where(Function(e) e.FullName.StartsWith(KubePrefix)).Count() =
+                       If(Preset = "configured", KubeFiles.Length, 0), "KubeJS scope, privacy and backup exclusion")
+                If Preset = "configured" Then
+                    For Each Relative In KubeFiles
+                        Using Input = Archive.GetEntry(KubePrefix & Relative).Open(), Data As New MemoryStream()
+                            Input.CopyTo(Data)
+                            Verify(Data.ToArray().SequenceEqual(File.ReadAllBytes(Path.Combine(KubeRoot, Relative))), "KubeJS bytes " & Relative)
+                        End Using
+                    Next
+                End If
+                Verify(Archive.GetEntry("manifest.json") Is Nothing AndAlso Archive.GetEntry("modrinth.index.json") IsNot Nothing, "plain zip layout")
                 Verify(Archive.Entries.Count = CInt(Exported("files")) + 1 AndAlso Archive.GetEntry("overrides/mods/support.jar") IsNot Nothing, "export count")
                 Verify((Archive.GetEntry("overrides/resourcepacks/demo.zip") IsNot Nothing) = (Preset <> "mods"), "export preset")
                 Verify((Archive.GetEntry("overrides/config/sample.toml") IsNot Nothing) = (Preset = "configured") AndAlso
                     Archive.GetEntry("overrides/config/access.json") Is Nothing AndAlso Archive.GetEntry("overrides/config/remote.json") Is Nothing, "config export")
                 Verify((Archive.GetEntry("overrides/resourcepacks/folder/assets/test/item.json") IsNot Nothing) = (Preset <> "mods") AndAlso
+                    (Archive.GetEntry("overrides/resourcepacks/folder/assets/backup/textures/test.png") IsNot Nothing) = (Preset <> "mods") AndAlso
+                    Archive.GetEntry("overrides/resourcepacks/folder/assets/marked/omit.json") Is Nothing AndAlso
                     Archive.GetEntry("overrides/resourcepacks/folder/accounts.json") Is Nothing, "folder privacy")
                 Verify(Not Archive.Entries.Any(Function(e) e.FullName.Contains("private") OrElse e.FullName.Contains("disabled") OrElse
                     e.FullName.Contains("PCL/") OrElse e.FullName.Contains("saves/")), "export exclusions")
@@ -895,6 +1103,24 @@ Friend Module McpProbe
                 Verify(Report("result")("examples").Any(Function(item) CStr(item("file")) = "light.zip"), "invalid archive reported")
             End If
             If Mode = "launch" Then
+                LocalPack = SaveTarget
+                Dim KubeInstance = "kube-roundtrip-" & extension
+                Await WaitJob(Await InvokeTool("pcl_install_modpack", New With {.instanceName = KubeInstance, .platform = "local"}))
+                Dim InstallRoot = Path.Combine(Home, "game/versions", KubeInstance)
+                Verify(File.ReadAllBytes(Path.Combine(InstallRoot, "config/compat.jsonc")).SequenceEqual(
+                       File.ReadAllBytes(JsonConfig)), "installed JSONC")
+                Verify(File.ReadAllBytes(Path.Combine(InstallRoot, MetaFile)).SequenceEqual(
+                       File.ReadAllBytes(MetaSource)), "installed OpenLoader pack metadata")
+                For Each Relative In ImportantFiles.Concat(DataFiles)
+                    Verify(File.ReadAllBytes(Path.Combine(InstallRoot, Relative)).SequenceEqual(
+                           File.ReadAllBytes(Path.Combine(Instance.PathVersion, Relative))), "installed pack data " & Relative)
+                Next
+                Dim Restored = Path.Combine(InstallRoot, "kubejs")
+                For Each Relative In KubeFiles
+                    Verify(File.ReadAllBytes(Path.Combine(KubeRoot, Relative)).SequenceEqual(
+                           File.ReadAllBytes(Path.Combine(Restored, Relative))), "installed KubeJS " & Relative)
+                Next
+                Mark("MCP configured KubeJS " & extension & " export, trial extraction, local install and byte comparison")
                 Verify(CStr(Report("result")("launch")) = "window_ready", "trial launch")
                 For Each Extra In {"menu", "world"}
                     Dim Test = New With {.artifactId = CStr(Exported("artifactId")), .mode = Extra}
@@ -913,7 +1139,7 @@ Friend Module McpProbe
         Next
         Mark("MCP artifact verification, temporary game installation, simulated launch, dependency diagnostics")
         Await CheckChanges(Instance, Id)
-        Mark("MCP mrpack presets, index, privacy, rejection and no overwrite")
+        Mark("MCP mrpack and zip formats, default, all presets, index, privacy, rejection and no overwrite")
     End Function
 
     Private Async Function CheckPackInstall() As Task
@@ -923,6 +1149,8 @@ Friend Module McpProbe
         Ambiguous("versionId") = "ambiguous"
         Await InvokeTool("pcl_install_modpack", Ambiguous, True)
         Dim Installed = Await WaitJob(Await InvokeTool("pcl_install_modpack", Online))
+        Verify(CInt(Installed("download")("finished")) > 0 AndAlso CInt(Installed("installation")("completed")) > 0 AndAlso
+               Not Installed("installation").ToString().Contains(Home), "MCP install progress")
         Dim Folder = Root & Online.instanceName & "/"
         Dim Info = ModpackInfo.Load(Folder)
         Verify(Info.Source.Release = "direct1" AndAlso Info.LoaderVersion = "0.16.10" AndAlso CBool(Installed("result")("tracked")), "source")

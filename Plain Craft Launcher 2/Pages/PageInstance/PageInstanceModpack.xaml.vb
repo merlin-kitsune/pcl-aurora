@@ -94,6 +94,7 @@ Public Class PageInstanceModpack
         BtnConfig.Visibility = BtnFile.Visibility
         BtnAssociate.Visibility = BtnFile.Visibility
         BtnBackups.Visibility = BtnRestore.Visibility
+        BtnWorldBackups.Visibility = If(Directory.Exists(ModpackBackup.Recent(Instance.PathVersion)), Visibility.Visible, Visibility.Collapsed)
         PanUnconverted.Visibility = Visibility.Collapsed
         PanConfig.Visibility = Visibility.Collapsed
         SearchBox.Visibility = Visibility.Visible
@@ -101,6 +102,20 @@ Public Class PageInstanceModpack
         PanListBack.Visibility = Visibility.Visible
         BtnOnline.Text = "预览更新"
         BtnLog.Visibility = Visibility.Visible
+        BtnFile.Text = "从文件更新"
+        Dim active = ModpackManager.ActiveProgress(Root)
+        If active IsNot Nothing Then
+            LabTitle.Text = "正在更新整合包"
+            LabSource.Text = active.Current.Stage
+            LabStatus.Text = "请在任务管理查看下载和安装进度。"
+            BtnFile.Text = "查看进度"
+            BtnFile.IsEnabled = True
+            BtnFile.Visibility = Visibility.Visible
+            For Each other In {BtnUrl, BtnConfig, BtnAssociate, BtnRestore, BtnBackups, BtnWorldBackups}
+                other.Visibility = Visibility.Collapsed
+            Next
+            Return
+        End If
         If Journal Then
             LabTitle.Text = "上次整合包更新中断"
             LabSource.Text = "请先恢复到更新前的状态，再启动游戏或继续更新。"
@@ -572,6 +587,14 @@ Public Class PageInstanceModpack
     End Sub
 
     Private Sub ChooseFile() Handles BtnFile.Click
+        If ModpackManager.ActiveProgress(Instance.PathVersion) IsNot Nothing Then
+            FrmMain.PageChange(FormMain.PageType.TaskManager)
+            Return
+        End If
+        If BtnFile.Text = "查看进度" Then
+            Refresh()
+            Return
+        End If
         Dim Archive = ModpackManager.SelectFile()
         If Not String.IsNullOrEmpty(Archive) AndAlso Instance Is PageInstanceLeft.Instance Then ModpackManager.Start(Instance, Archive)
     End Sub
@@ -671,6 +694,23 @@ Public Class PageInstanceModpack
     Private Sub Restore() Handles BtnRestore.Click
         If MyMsgBox("将还原受本次更新影响的文件、组件与整合包记录。存档不会被覆盖。更新后修改过的文件会阻止还原。", "恢复更新前的整合包", "还原", "取消", IsWarn:=True) <> 1 Then Return
         If Instance Is PageInstanceLeft.Instance Then ModpackManager.Start(Instance, Nothing, Restore:=True)
+    End Sub
+
+    Private Sub OpenWorldBackups() Handles BtnWorldBackups.Click
+        If Instance Is Nothing Then Return
+        Try
+            Dim Folder = ModpackBackup.Recent(Instance.PathVersion)
+            If Not Directory.Exists(Folder) Then
+                Hint("此实例还没有可打开的存档备份目录。", HintType.Blue)
+                Return
+            End If
+            '通用 OpenExplorer 和 StartProcess 会记录命令行，存档路径不写日志。
+            Using Opened = Process.Start(New ProcessStartInfo(PathUtils.AddSlashSuffix(Folder)) With {.UseShellExecute = True})
+            End Using
+        Catch ex As Exception
+            Logger.Info("打开存档备份目录失败：" & ex.GetType().Name)
+            Hint("无法打开存档备份目录，请检查目录是否存在及访问权限。", HintType.Red)
+        End Try
     End Sub
 
     Private Sub Backups() Handles BtnBackups.Click

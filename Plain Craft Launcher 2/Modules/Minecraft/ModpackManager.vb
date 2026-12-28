@@ -5,6 +5,17 @@ Friend Module ModpackManager
             .Release = Release.Id, .Version = If(Release.Version, Release.Display), .Website = Project.Website}
     End Function
 
+    Friend Function IsTemporaryBackupFolder(Folder As String, Optional TempRoot As String = Nothing) As Boolean
+        Dim cache = If(TempRoot, PathTemp)
+        '缓存根本身也可能是目录联接。比较逻辑路径和物理路径，兼顾尚未建立的缓存子目录。
+        Dim physical = InstallationKey(Folder)
+        For Each cleanup In {Path.Combine(cache, "TaskTemp"), Path.Combine(cache, "Download"), Path.Combine(cache, "Help"),
+                             Path.Combine(cache, "Cache\Skin"), Path.Combine(cache, "Cache\Uuid"), OsDrive & "ProgramData\PCL\TaskTemp"}
+            If PathUtils.IsParentOf(cleanup, Folder) OrElse ContainsDownload(InstallationKey(cleanup), physical) Then Return True
+        Next
+        Return False
+    End Function
+
     Friend Function HasRecord(Instance As McInstance) As Boolean
         Return Instance IsNot Nothing AndAlso (IO.File.Exists(Path.Combine(Instance.PathVersion, ModpackInfo.RecordPath)) OrElse
             IO.File.Exists(Path.Combine(Instance.PathVersion, ModpackStore.Pending)))
@@ -40,16 +51,38 @@ Friend Module ModpackManager
 
     '下载详情和实例选版共用相同的客户端筛选与完整性校验。
     Friend Function PackRelease(Entry As JObject, Project As String, IsMr As Boolean) As ResourceVersion
+        Try
+            Return ReadPackRelease(Entry, Project, IsMr)
+        Catch ex As Exception When TypeOf ex Is ArgumentException OrElse TypeOf ex Is FormatException OrElse
+            TypeOf ex Is InvalidCastException OrElse TypeOf ex Is JsonException OrElse TypeOf ex Is InvalidOperationException OrElse
+            TypeOf ex Is OverflowException OrElse TypeOf ex Is NullReferenceException
+            Logger.Warn("跳过格式异常的整合包版本（" & ex.GetType().Name & "）", LogBehavior.None)
+            Return Nothing
+        End Try
+    End Function
+
+    Private Function ReadPackRelease(Entry As JObject, Project As String, IsMr As Boolean) As ResourceVersion
+        If Entry Is Nothing OrElse String.IsNullOrWhiteSpace(CStr(Entry("id"))) Then Return Nothing
+        If Entry.ContainsKey("dependencies") AndAlso Not TypeOf Entry("dependencies") Is JArray Then Return Nothing
         Dim Ambiguous = False
         If IsMr Then
-            If CStr(Entry("project_id")) <> Project OrElse Not TypeOf Entry("files") Is JArray Then Return Nothing
+            If Entry.ContainsKey("gameId") OrElse CStr(Entry("project_id")) <> Project OrElse Not TypeOf Entry("files") Is JArray Then Return Nothing
             Dim Items = Entry("files").OfType(Of JObject)().Where(Function(f) If(CStr(f("filename")), "").EndsWith(".mrpack", StringComparison.OrdinalIgnoreCase)).ToList()
             Ambiguous = Items.Count > 1 AndAlso Items.Where(Function(f) f.Value(Of Boolean)("primary")).Count() <> 1
             Dim Main = If(Items.FirstOrDefault(Function(f) f.Value(Of Boolean)("primary")), Items.FirstOrDefault())
             If Main Is Nothing OrElse Not ModpackArchive.ValidUrl(CStr(Main("url"))) Then Return Nothing
+            If Not TypeOf Main("hashes") Is JObject OrElse String.IsNullOrWhiteSpace(CStr(Main("hashes")("sha1"))) OrElse
+               String.IsNullOrWhiteSpace(CStr(Entry("name"))) OrElse String.IsNullOrWhiteSpace(CStr(Entry("version_type"))) OrElse
+               Not TypeOf Entry("loaders") Is JArray OrElse Not TypeOf Entry("game_versions") Is JArray Then Return Nothing
             Entry = DirectCast(Entry.DeepClone(), JObject)
             Entry("files") = New JArray(Main)
-        ElseIf CStr(Entry("modId")) <> Project OrElse Entry.Value(Of Boolean)("isServerPack") OrElse
+        ElseIf Not Entry.ContainsKey("gameId") OrElse Entry("gameId").Type <> JTokenType.Integer OrElse
+               String.IsNullOrWhiteSpace(CStr(Entry("displayName"))) OrElse Not TypeOf Entry("gameVersions") Is JArray OrElse
+               Entry("releaseType") Is Nothing OrElse Not TypeOf Entry("hashes") Is JArray OrElse
+               Entry("hashes").Any(Function(h) Not TypeOf h Is JObject OrElse h("algo") Is Nothing OrElse h("value") Is Nothing) OrElse
+               (Entry.ContainsKey("dependencies") AndAlso Entry("dependencies").Any(Function(d) Not TypeOf d Is JObject OrElse
+                    d("relationType") Is Nothing OrElse d("modId") Is Nothing)) OrElse
+               CStr(Entry("modId")) <> Project OrElse Entry.Value(Of Boolean)("isServerPack") OrElse
                (Entry("isAvailable") IsNot Nothing AndAlso Not CBool(Entry("isAvailable"))) OrElse
                Not If(CStr(Entry("fileName")), "").EndsWith(".zip", StringComparison.OrdinalIgnoreCase) Then
             Return Nothing
@@ -186,6 +219,16 @@ Friend Module ModpackManager
 
     Private ReadOnly Jobs As New ConcurrentDictionary(Of LoaderBase, (Root As String, Settled As TaskCompletionSource(Of Boolean)))
 
+    Friend Function ActiveProgress(path As String) As ModpackProgress
+        If Jobs.IsEmpty Then Return Nothing
+        Dim root = PackDirectory.Resolve(path)
+        If root Is Nothing Then Return Nothing
+        For Each job In Jobs
+            If PathUtils.IsSame(job.Value.Root, root) Then Return job.Key.PackStatus
+        Next
+        Return Nothing
+    End Function
+
     Friend Function IsManaging(Path As String) As Boolean
         If Jobs.IsEmpty Then Return False
         Dim Root = PackDirectory.Resolve(Path)
@@ -216,6 +259,7 @@ Friend Module ModpackManager
         Do While Current IsNot Nothing
             Dim Resolved = PackDirectory.Resolve(Current.FullName)
             If Resolved IsNot Nothing Then
+                If Suffix.Count > 0 AndAlso Resolved.Length = 2 AndAlso Resolved.EndsWith(":") Then Resolved &= "\\"
                 For Each Part In Suffix
                     Resolved = Path.Combine(Resolved, Part)
                 Next
@@ -421,11 +465,18 @@ Friend Module ModpackManager
             End SyncLock
         End Sub)
         Dim Loader As New LoaderCombo(Of String)(Name & "：" & Instance.Name, {DirectCast(Work, LoaderBase)})
+        If Not Restore AndAlso InstanceWork Is Nothing Then
+            Work.PackStatus = New ModpackProgress With {.Settled = Function() Completed.Task.IsCompleted, .Source = Source}
+            Loader.PackStatus = Work.PackStatus
+        End If
         Dim Worker As New RedoableWorker(Sub()
             Try
                 Loader.WaitForExit(Instance.PathVersion)
             Catch ex As Exception
-                If Not ex.IsCanceled Then Logger.Error(ex, Name & "失败", LogBehavior.Alert)
+                If Not ex.IsCanceled Then
+                    Loader.PackStatus?.LogFailure(ex)
+                    Logger.Error(ex, Name & "失败", LogBehavior.Alert)
+                End If
             Finally
                 '加载器会先显示“已取消”，必须等待后台线程完成回滚再解锁实例。
                 SyncLock Gate
@@ -459,6 +510,7 @@ Friend Module ModpackManager
             End Sub)
         End Sub
         Worker.Start()
+        Loader.PackStatus?.Attach(Loader)
         LoaderTaskbarAdd(Loader)
         FrmMain.BtnExtraDownload.ShowRefresh()
         If Restore Then
@@ -470,32 +522,22 @@ Friend Module ModpackManager
         Return Loader
     End Function
 
-    Friend Sub RunStep(Loader As LoaderBase, Token As CancellationToken, Optional Input As String = Nothing)
+    Friend Sub RunStep(Loader As LoaderBase, Token As CancellationToken, Optional Input As String = Nothing,
+                       Optional Owner As LoaderBase = Nothing, Optional UntilProgress As Double = 0)
         Token.ThrowIfCancellationRequested()
         Try
-            Loader.WaitForExit(Input, c:=Token)
+            Owner?.PackStatus?.Watch(Loader)
+            Loader.WaitForExit(Input, c:=Token, p:=If(Owner Is Nothing, Nothing, Owner.CreateSyncProgressProvider(Owner.Progress, UntilProgress)))
         Finally
             If Loader.State = LoadState.Loading Then Loader.Cancel()
         End Try
     End Sub
 
-    Private Function ChooseConflict(Name As String) As Boolean
-        Select Case MyMsgBox($"本地文件与旧包不同或已经被删除：{vbCrLf}{Name}{vbCrLf}采用新版会替换此文件或还原已删除的文件。",
-                            "整合包文件冲突", "保留本地", "采用新版", "取消更新", IsWarn:=True)
-            Case 1
-                Return False
-            Case 2
-                Return True
-            Case Else
-                Throw New OperationCanceledException()
-        End Select
+    Friend Function Volume(Bytes As Long) As String
+        Return StringUtils.FormatByteSize(Bytes)
     End Function
 
-    Private Function Volume(Bytes As Long) As String
-        Return If(Bytes >= 1024L * 1024 * 1024, $"{Bytes / (1024L * 1024 * 1024):0.##} GB", $"{Bytes / (1024 * 1024):0.##} MB")
-    End Function
-
-    Private Sub Confirm(Plan As ModpackPlan, InstanceName As String)
+    Friend Function Describe(Plan As ModpackPlan, InstanceName As String) As String
         Dim RelationLabel = ""
         Select Case Plan.VersionRelation
             Case ModpackVersionRelation.Upgrade
@@ -508,22 +550,13 @@ Friend Module ModpackManager
         Dim Text = $"实例：{InstanceName}{vbCrLf}{Plan.Current.Name} {Plan.Current.DisplayVersion} → {Plan.Target.Name} {Plan.Target.DisplayVersion}{RelationLabel}{vbCrLf}" &
                    $"{Plan.Environment} → {Plan.Target.EnvironmentName}{vbCrLf}{Plan.Summary}{vbCrLf}{Plan.Breakdown}"
         Dim Size = If(Plan.Downloads.Any(Function(f) f.Size = 0), "大小未知", Volume(Plan.DownloadSize))
-        Text &= $"{vbCrLf}下载资源 {Plan.Downloads.Count()} 项（{Size}），文件备份 {Volume(Plan.BackupSize)}，存档备份 {Volume(Plan.WorldSize)}"
+        Text &= $"{vbCrLf}下载资源 {Plan.Downloads.Count()} 项（{Size}），文件备份 {Volume(Plan.BackupSize)}"
         Dim Hosts = Plan.Downloads.SelectMany(Function(f) f.Urls).Select(Function(u) New Uri(u).Host).Distinct().Take(8).ToArray()
         If Hosts.Length > 0 Then Text &= vbCrLf & "下载来源：" & String.Join("、", Hosts)
         If Plan.Target.OriginHost IsNot Nothing Then Text &= vbCrLf & "整合包直链来源：" & Plan.Target.OriginHost
         If Plan.Target.Source Is Nothing Then Text &= vbCrLf & "本地文件无法确认所属项目，请核对包名。更新后仅保留本地记录，可重新关联平台。"
-        Dim Changes = Plan.Rows.OrderBy(Function(r) r.Status.StartsWith("保留")).Select(Function(r) $"{r.Status}　{r.Path}").ToList()
-        If Changes.Count > 0 Then Text &= vbCrLf & vbCrLf & String.Join(vbCrLf, Changes.Take(40))
-        If Changes.Count > 40 Then Text &= $"{vbCrLf}其余 {Changes.Count - 40} 项详见日志。"
-        Logger.Info("整合包更新预览 " & InstanceName & vbCrLf & String.Join(vbCrLf, Changes))
-        If MyMsgBox(Text, "预览整合包更新", If(Plan.HighRisk, "查看风险", "备份并更新"), "取消") <> 1 Then Throw New OperationCanceledException()
-        If Not Plan.HighRisk Then Return
-        Dim Warning = $"{Plan.Target.Name} {Plan.Target.DisplayVersion}{vbCrLf}{Plan.Summary}{vbCrLf}" & String.Join(vbCrLf, Plan.Risks) & vbCrLf & vbCrLf &
-            "模组、配置或运行环境的变化可能导致游戏崩溃、方块或物品丢失，甚至使旧存档无法打开。请先确认整合包作者的兼容性说明。" &
-            vbCrLf & "继续将先备份当前存档和变更文件到实例的 PCL\Modpack 目录。还原包文件不会撤销游戏对存档的修改。"
-        If MyMsgBox(Warning, "整合包更新可能损坏存档", If(Plan.WorldSize > 0, "备份存档并更新", "我已了解风险，继续更新"), "取消", IsWarn:=True) <> 1 Then Throw New OperationCanceledException()
-    End Sub
+        Return Text
+    End Function
 
     Private Sub UpdatePack(Instance As McInstance, Root As String, Archive As String, Source As ModpackSource,
                            Release As ResourceVersion, Check As Action, Work As LoaderBase, Token As CancellationToken,
@@ -532,11 +565,15 @@ Friend Module ModpackManager
                            Optional RemoteLastModifiedUtc As Date? = Nothing)
         If ModpackStore.InUse(Root) Then Throw New IOException("实例正在使用或有未完成的更新，请先恢复。")
         Dim Temp = RequestTaskTempFolder()
+        Dim status = Work.PackStatus
+        status.Report("等待原包")
+        Dim OriginalArchive = Archive
         Dim Host As String = Nothing
         If Release IsNot Nothing Then
+            If Source Is Nothing Then Throw New InvalidDataException("整合包版本缺少平台来源。")
             Archive = Temp & If(Source.Platform = "Modrinth", "pack.mrpack", "pack.zip")
             RunStep(New LoaderDownload("下载整合包", {Release.ToNetFile(Archive, ResourceVersion.DownloadReason.Standalone,
-                Release.GameVersions.FirstOrDefault(), Release.ModLoaders)}), Token)
+                Release.GameVersions.FirstOrDefault(), Release.ModLoaders)}), Token, Owner:=Work, UntilProgress:=0.12)
         ElseIf ModpackArchive.ValidUrl(Archive) Then
             Dim NormalizedArchive = ModpackUpdateFeed.NormalizeUrl(Archive)
             Dim Ext = If(New Uri(NormalizedArchive).AbsolutePath.EndsWith(".mrpack", StringComparison.OrdinalIgnoreCase), ".mrpack", ".zip")
@@ -545,7 +582,7 @@ Friend Module ModpackManager
             Dim Checker = If(String.IsNullOrWhiteSpace(ExpectedArchiveHash), Nothing, New FileChecker With {.Hash = ExpectedArchiveHash})
             Dim DownloadFile As New NetFile(DownloadUrls, Dest, Checker:=Checker, SimulateBrowserHeaders:=True)
             Try
-                RunStep(New LoaderDownload("下载整合包", {DownloadFile}), Token)
+                RunStep(New LoaderDownload("下载整合包", {DownloadFile}), Token, Owner:=Work, UntilProgress:=0.12)
                 Host = New Uri(NormalizedArchive).Host
             Catch ex As Exception When Not Token.IsCancellationRequested AndAlso ex.ToString().Contains("308")
                 '兼容 .NET Framework 4.8 下 HttpClientHandler 不自动跟随 HTTP 308 Permanent Redirect 的问题
@@ -553,7 +590,12 @@ Friend Module ModpackManager
                 Dim FallbackErr As Exception = Nothing
                 For Each Candidate In DownloadUrls
                     Try
-                        Host = ModpackArchive.Download(Candidate, Dest, Token, Sub(p) Work.Progress = 0.02 + Math.Max(0.0, Math.Min(1.0, p)) * 0.1)
+                        status.DirectTransfer(0, 0, False)
+                        Host = ModpackArchive.Download(Candidate, Dest, Token,
+                            Sub(p) Work.Progress = 0.02 + Math.Max(0.0, Math.Min(1.0, p)) * 0.1,
+                            Sub(done, total) status.DirectTransfer(done, total, False))
+                        Dim bytes = New FileInfo(Dest).Length
+                        status.DirectTransfer(bytes, bytes, True)
                         FallbackErr = Nothing
                         Exit For
                     Catch inner As Exception When Not Token.IsCancellationRequested
@@ -576,6 +618,7 @@ Friend Module ModpackManager
             End Try
         End If
         Work.Progress = 0.12
+        status.Report("解析整合包")
         Dim Target = ModpackArchive.Read(Archive, AddressOf ResolvePackFiles, Source, Token)
         If Not String.IsNullOrWhiteSpace(RemoteETag) Then Target.RemoteETag = RemoteETag
         If RemoteLastModifiedUtc.HasValue Then Target.RemoteLastModifiedUtc = RemoteLastModifiedUtc
@@ -589,46 +632,63 @@ Friend Module ModpackManager
         Dim Version = New McInstance(Instance.PathVersion).PrepareManagement(Token).Version
         Dim Loaders = Version.ModLoaderVersions.Select(Function(p) $"{p.Key} {p.Value}").ToList()
         Dim EnvironmentName = Version.VanillaName & " · " & If(Loaders.Count = 0, "原版", String.Join("、", Loaders))
-        Dim Preview = Function() As ModpackPlan
-            Dim Proposed = ModpackPlan.Create(Root, Target, EnvironmentName,
-                Function(name) MyMsgBox("是否安装新增的可选文件 " & name & "？", "可选文件", "安装", "跳过") = 1,
-                AddressOf ChooseConflict, Token, expectedVersion:=ExpectedVersion)
-            If Tracking IsNot Nothing AndAlso Proposed.Downloads.Any(Function(item) item.Urls.Length = 0) Then
+        Dim preview As Func(Of ModpackPlan, CancellationToken, ModpackPlan) = Function(previous, reviewToken)
+            Dim proposed = ModpackPlan.Review(Root, Target, EnvironmentName, reviewToken, ExpectedVersion, previous)
+            If Tracking IsNot Nothing AndAlso proposed.Downloads.Any(Function(item) item.Urls.Length = 0) Then
                 Throw New McpToolException("需要下载的整合包资源缺少受支持的平台地址。", "UNSUPPORTED_SOURCE")
             End If
-            Return Proposed
+            Return proposed
         End Function
-        Dim Plan = Preview()
-        Token.ThrowIfCancellationRequested()
-        If Plan.IsNoOpSameVersion Then
-            RunInUi(Sub() Hint($"当前已是 {Target.Name} {Target.DisplayVersion}，无需更新。", HintType.Green))
-            Throw New OperationCanceledException()
-        End If
+        Dim Plan = preview(Nothing, Token)
         If Plan.RuntimeChanged AndAlso Not PathUtils.IsSame(Instance.GetJsonPath(), Path.Combine(Root, Instance.Name & ".json")) Then
             Throw New IOException("此实例的版本文件名与目录不同，请先在概览中修正文件名。")
         End If
-        Confirm(Plan, Instance.Name)
-        RunInUiWait(Sub() FrmMain.ShowModificationProgress())
-        Plan.CheckSpace()
-        Instance.Config.Save()
-        Check()
-        Work.Progress = 0.3
-        If Tracking IsNot Nothing Then Tracking.Stage = "download"
+        Dim request As New MyMsgPack.Request With {.InstanceName = Instance.Name, .Recalculate = preview, .Token = Token}
         Dim Downloads As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
-        Dim Files As New List(Of NetFile)
-        For Each Item In Plan.Downloads
-            Dim Dest = Temp & Guid.NewGuid().ToString("N") & ".part"
-            Dim Urls = Item.Urls.SelectMany(Function(u) ResourceVersion.ParseCurseForgeDownloadUrls(u)).ToList()
-            Urls.AddRange(Urls.Select(Function(u) DlSourceModGet(u)).ToList())
-            Files.Add(New NetFile(Urls.Distinct().ToList(), Dest, New FileChecker With {.Hash = Item.Hash}, True))
-            Downloads.Add(Item.Path, Dest)
-        Next
-        If Files.Count > 0 Then RunStep(New LoaderDownload("下载变更资源", Files), Token)
-        If Plan.IdentifyDownloads(Downloads, Token) Then
-            Plan = Preview()
-            If Plan.Downloads.Any(Function(f) Not Downloads.ContainsKey(f.Path)) Then Throw New IOException("可选项有变化，请重新预览。")
-            Confirm(Plan, Instance.Name)
-        End If
+        Do
+            Token.ThrowIfCancellationRequested()
+            If Not Plan.IsNoOpSameVersion OrElse Plan.Choices.Count > 0 Then
+                status.Report("等待确认")
+                request.Plan = Plan
+                If Tracking IsNot Nothing Then Tracking.Stage = "confirm"
+                MyMsgPack.Choose(request)
+                Token.ThrowIfCancellationRequested()
+                Plan = request.Plan
+            End If
+            If Plan.IsNoOpSameVersion Then
+                RunInUi(Sub() Hint($"当前已是 {Target.Name} {Target.DisplayVersion}，无需更新。", HintType.Green))
+                Throw New OperationCanceledException()
+            End If
+            If Not request.Revised Then
+                If Tracking IsNot Nothing OrElse (Release Is Nothing AndAlso Not ModpackArchive.ValidUrl(OriginalArchive)) Then
+                    RunInUiWait(Sub() FrmMain.ShowModificationProgress())
+                End If
+                Instance.Config.Save()
+            End If
+            Plan.CheckSpace()
+            Check()
+            Work.Progress = 0.3
+            If Tracking IsNot Nothing Then Tracking.Stage = "download"
+            Dim Files As New List(Of NetFile)
+            For Each Item In Plan.Downloads
+                If Downloads.ContainsKey(Item.Path) Then Continue For
+                Dim Dest = Temp & Guid.NewGuid().ToString("N") & ".part"
+                Dim Urls = Item.Urls.SelectMany(Function(u) ResourceVersion.ParseCurseForgeDownloadUrls(u)).ToList()
+                Urls.AddRange(Urls.Select(Function(u) DlSourceModGet(u)).ToList())
+                Files.Add(New NetFile(Urls.Distinct().ToList(), Dest, New FileChecker With {.Hash = Item.Hash}, True))
+                Downloads.Add(Item.Path, Dest)
+            Next
+            If Files.Count = 0 Then Exit Do
+            status.Report("等待资源下载")
+            RunStep(New LoaderDownload("下载变更资源", Files), Token, Owner:=Work, UntilProgress:=0.55)
+            status.Report("核对 Mod 身份")
+            If Not Plan.IdentifyDownloads(Downloads, Token, Target) Then Exit Do
+            Dim before = Plan
+            Plan = preview(before, Token)
+            If Not Plan.RequiresConfirmationAfter(before) Then Exit Do
+            request = New MyMsgPack.Request With {.InstanceName = Instance.Name, .Recalculate = preview, .Token = Token,
+                .Revised = True, .BackupFolder = request.BackupFolder}
+        Loop
         Work.Progress = 0.55
         Dim Runtime As String = Nothing
         If Plan.RuntimeChanged Then
@@ -639,12 +699,37 @@ Friend Module ModpackManager
             Dim Build = McInstallLoadersGet(New McInstallRequest With {
                 .NewInstanceName = Instance.Name, .InstanceFolder = Runtime, .IsIntermediateOutput = True,
                 .Components = New McComponents(Target.Game, Components)})
-            RunStep(New LoaderCombo(Of String)("准备游戏和加载器", Build), Token, Runtime)
+            status.Report("准备游戏和加载器")
+            RunStep(New LoaderCombo(Of String)("准备游戏和加载器", Build), Token, Runtime, Work, 0.8)
             CheckJavaPreference(Instance, New McInstance(Runtime).PrepareManagement(Token), Token)
         End If
         Work.Progress = 0.8
         If Tracking IsNot Nothing Then Tracking.Stage = "apply"
-        Dim Backup = ModpackStore.Apply(Plan, Downloads, Runtime, Check, Token)
+        status.Report("核验整合包")
+        Dim Backup As String
+        Do
+            Try
+                If request.BackupFolder <> "" AndAlso IsTemporaryBackupFolder(request.BackupFolder) Then
+                    Throw New WorldBackupException(New IOException("备份位置属于启动器临时目录。"))
+                End If
+                Backup = ModpackStore.Apply(Plan, Downloads, Runtime, Check, Token, request.BackupFolder,
+                    Sub(stage, done, total)
+                        If stage = "提交更新记录" Then status.BeginCommit(Token)
+                        status.Report(stage, done, total)
+                        If total <= 0 Then Return
+                        Dim start = If(stage = "暂存并校验资源", 0.8, If(stage = "备份存档", 0.85, If(stage = "准备回滚文件", 0.9, 0.95)))
+                        Work.Progress = Math.Max(Work.Progress, Math.Min(0.999, start + 0.05 * done / total))
+                    End Sub)
+                Exit Do
+            Catch ex As WorldBackupException
+                Token.ThrowIfCancellationRequested()
+                status.Report("等待备份选择")
+                Logger.Info("存档备份失败：" & ex.InnerException.GetType().Name)
+                request = New MyMsgPack.Request With {.Plan = Plan, .RetryBackup = True, .Token = Token,
+                    .InstanceName = Instance.Name, .BackupFolder = request.BackupFolder}
+                MyMsgPack.Choose(request)
+            End Try
+        Loop
         If Tracking IsNot Nothing Then
             Tracking.Committed = True
             Tracking.Stage = "complete"
@@ -653,7 +738,7 @@ Friend Module ModpackManager
                 .platformLinked = Target.Source IsNot Nothing, .format = Target.Format, .runtimeChanged = Plan.RuntimeChanged,
                 .highRisk = Plan.HighRisk, .items = Plan.Rows.Count, .backupId = Path.GetFileName(Backup).Substring("backup-".Length)})
         End If
-        Logger.Info("已更新整合包，备份目录：" & Backup)
+        Logger.Info("已更新整合包，回滚编号 " & Path.GetFileName(Backup))
     End Sub
 
     Friend Sub CheckJavaPreference(Instance As McInstance, Built As McInstance, Token As CancellationToken)

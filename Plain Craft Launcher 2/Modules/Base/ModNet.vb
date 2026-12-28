@@ -331,6 +331,14 @@ Retry:
     ''' 下载源。
     ''' </summary>
     Public Class NetSource
+        '签名链接只显示来源站点，不能把鉴权参数带入错误堆栈或日志。
+        Friend ReadOnly Property LogAddress As String
+            Get
+                Dim address As Uri = Nothing
+                If Not Uri.TryCreate(Url, UriKind.Absolute, address) OrElse String.IsNullOrEmpty(address.Host) Then Return "无效地址"
+                Return address.Scheme & "://" & address.Authority & "/…"
+            End Get
+        End Property
         Public Id As Integer
         Public Url As String
         Public FailCount As Integer
@@ -821,6 +829,7 @@ StartSingleThreadDownload:
                     If Threads Is Nothing Then
                         StartPosition = 0
                         StartSource = GetSource(FirstThreadSource)
+                        If StartSource Is Nothing Then Return Nothing
                         FirstThreadSource = StartSource.Id + 1
                         GoTo StartThread
                     End If
@@ -850,20 +859,23 @@ StartSingleThreadDownload:
 
                     '开始线程
 StartThread:
-                    If (StartPosition > FileSize AndAlso FileSize >= 0 AndAlso Not IsUnknownSize) OrElse StartPosition < 0 OrElse IsNothing(StartSource) Then Return Nothing
+                    If (StartPosition >= FileSize AndAlso FileSize > 0 AndAlso Not IsUnknownSize) OrElse StartPosition < 0 OrElse IsNothing(StartSource) Then Return Nothing
                     '构建线程
                     Dim ThreadUuid As Integer = GetUuid()
-                    If Not Tasks.Any() Then Return Nothing '由于中断，已没有可用任务
-                    Th = New Thread(AddressOf Thread) With {.Name = $"下载 {Tasks(0).Uuid}/{Uuid}/{ThreadUuid}#", .Priority = ThreadPriority.BelowNormal}
+                    Dim Owner = Tasks.FirstOrDefault()
+                    If Owner Is Nothing Then Return Nothing
+                    Th = New Thread(AddressOf Thread) With {.Name = $"下载 {Owner.Uuid}/{Uuid}/{ThreadUuid}#", .Priority = ThreadPriority.BelowNormal}
                     ThreadInfo = New NetThread With {.Uuid = ThreadUuid, .DownloadStart = StartPosition, .Thread = Th, .Source = StartSource, .Task = Me, .State = NetState.WaitingToDownload}
                     '链表处理
                     If ThreadInfo.IsFirstThread OrElse Threads Is Nothing Then
                         Threads = ThreadInfo
                     Else
                         Dim CurrentChain As NetThread = Threads
-                        While CurrentChain.DownloadEnd <= StartPosition
+                        'DownloadEnd 包含末字节。只剩一个字节时，续传段仍应插在当前段之后。
+                        While CurrentChain.NextThread IsNot Nothing AndAlso CurrentChain.DownloadEnd < StartPosition
                             CurrentChain = CurrentChain.NextThread
                         End While
+                        If StartPosition < CurrentChain.DownloadStart OrElse StartPosition > CurrentChain.DownloadEnd Then Return Nothing
                         ThreadInfo.NextThread = CurrentChain.NextThread
                         CurrentChain.NextThread = ThreadInfo
                     End If
@@ -886,7 +898,7 @@ StartThread:
         ''' 每个下载线程执行的代码。
         ''' </summary>
         Private Sub Thread(Th As NetThread)
-            Logger.Log($"{LocalName}：开始，起始点 {Th.DownloadStart}，{Th.Source.Url}", If(Th.DownloadStart = 0, LogLevel.Info, LogLevel.Trace))
+            Logger.Log($"{LocalName}：开始，起始点 {Th.DownloadStart}，{Th.Source.LogAddress}", If(Th.DownloadStart = 0, LogLevel.Info, LogLevel.Trace))
             Dim ResultStream As Stream = Nothing, HttpRequest As HttpRequestMessage = Nothing,
                 Response As HttpResponseMessage = Nothing, ResponseStream As Stream = Nothing,
                 CancelToken As CancellationTokenSource = Nothing
@@ -904,10 +916,10 @@ StartThread:
                 Dim ContentLength As Long = 0
                 Response = ThreadClient.SendAsync(HttpRequest, HttpCompletionOption.ResponseHeadersRead, CancelToken.Token).GetResultWithTimeout(CancelToken, Timeout)
                 If Not Response.IsSuccessStatusCode Then '状态码检查
-                    Throw New HttpRequestCodeException($"错误码 {Response.StatusCode} ({CInt(Response.StatusCode)})，{Th.Source.Url}", Response.StatusCode, Nothing)
+                    Throw New HttpRequestCodeException($"错误码 {Response.StatusCode} ({CInt(Response.StatusCode)})，{Th.Source.LogAddress}", Response.StatusCode, Nothing)
                 End If
                 If State = NetState.Canceled Then GoTo SourceBreak '快速中断
-                If Response.RequestMessage.RequestUri.ToString <> Th.Source.Url Then Logger.Trace(Function() $"{LocalName}：重定向至 {Response.RequestMessage.RequestUri}")
+                If Response.RequestMessage.RequestUri.ToString <> Th.Source.Url Then Logger.Trace(Function() $"{LocalName}：重定向至 {Response.RequestMessage.RequestUri.Host}")
                 '文件大小校验
                 ContentLength = Response.Content.Headers.ContentLength.GetValueOrDefault(-1)
                 If ContentLength < 0 Then
@@ -1027,14 +1039,16 @@ NotSupportRange:
                 If HttpDataCount = 0 AndAlso Check IsNot Nothing AndAlso Check.ActualSize > Th.DownloadStart + Th.DownloadDone Then
                     Throw New InvalidDataException($"下载不完整：应下载 {Check.ActualSize - Th.DownloadStart} 字节，实际下载 {Th.DownloadDone} 字节。")
                 End If
+                '只在实际读取却毫无进展时判源失败。部分断流仍从已写入的位置续传。
+                If HttpDataCount = 0 AndAlso Th.DownloadDone = 0 AndAlso Not IsUnknownSize AndAlso Th.DownloadUndone > 0 AndAlso
+                   Not IsProgramEnding AndAlso State < NetState.Merging AndAlso (Not Th.Source.IsFailed OrElse Th.Source.SingleThread Is Th) Then
+                    Throw New InvalidDataException($"服务器无返回数据：分段起点 {Th.DownloadStart}，仍需 {Th.DownloadUndone} 字节。")
+                End If
 SourceBreak:
                 If State = NetState.Canceled OrElse (Th.Source.IsFailed AndAlso Th.Source.SingleThread <> Th) OrElse (Th.DownloadUndone > 0 AndAlso Not IsUnknownSize) Then
                     '被外部中断
                     Th.State = NetState.Canceled
                     Logger.Info($"{LocalName}：中断")
-                ElseIf HttpDataCount = 0 AndAlso Th.DownloadUndone > 0 AndAlso Not IsUnknownSize Then
-                    '服务器无返回数据
-                    Throw New Exception($"返回的 ContentLength 过多：ContentLength 为 {ContentLength}，但获取到的总数据量仅为 {Th.DownloadDone}（全文件总数据量 {DownloadDone}）")
                 Else
                     '本线程完成
                     Th.State = NetState.Finished
@@ -1086,7 +1100,7 @@ SourceBreak:
                 End SyncLock
                 '……后续处理
                 If IsThisFail Then
-                    Logger.Info($"{LocalName}：下载源被禁用（{Th.Source.Id}，Range 问题：{IsRangeNotSupported}）：{Th.Source.Url}")
+                    Logger.Info($"{LocalName}：下载源被禁用（{Th.Source.Id}，Range 问题：{IsRangeNotSupported}）：{Th.Source.LogAddress}")
                     Logger.Warn(ex, $"{If(SourcesOnce.FirstOrDefault?.SingleThread Is Nothing, "", "单线程")}下载源 {Th.Source.Id} 已被禁用")
                     SyncLock LockSource
                         SourcesOnce.Remove(Th.Source)
@@ -1124,7 +1138,7 @@ SourceBreak:
                         Dim ExampleEx As Exception = Nothing
                         SyncLock LockSource
                             For Each Source As NetSource In Sources
-                                Logger.Info($"已禁用的下载源：{Source.Url}")
+                                Logger.Info($"已禁用的下载源：{Source.LogAddress}")
                                 If Source.Ex IsNot Nothing Then
                                     ExampleEx = Source.Ex
                                     Logger.Warn(Source.Ex, "下载源禁用原因")
@@ -1420,7 +1434,7 @@ FinishExCatch:
                         If File Is Nothing Then Throw New ArgumentException("存在空文件请求！")
                         For Each Source As NetSource In File.Sources
                             If Not (Source.Url.StartsWithF("https://", True) OrElse Source.Url.StartsWithF("http://", True)) Then
-                                Source.Ex = New ArgumentException("输入的下载链接不正确：" & Source.Url)
+                                Source.Ex = New ArgumentException("输入的下载链接不正确：" & Source.LogAddress)
                                 Source.IsFailed = True
                             End If
                         Next
@@ -1605,8 +1619,8 @@ FinishExCatch:
                 '获取实际失败的文件
                 For Each File In Files
                     If File.State <> NetState.Canceled Then Continue For
-                    If File.Sources.All(Function(s) s.Ex.IsCanceled OrElse TypeOf s.Ex Is TimeoutException) Then Continue For
-                    Dim Detail As String = File.Sources.Select(Function(s) $"{If(s.Ex Is Nothing, "无错误信息。", s.Ex.GetDisplay(False))}（{s.Url}）").Join(vbCrLf)
+                    If File.Sources.All(Function(s) s.Ex Is Nothing OrElse s.Ex.IsCanceled OrElse TypeOf s.Ex Is TimeoutException) Then Continue For
+                    Dim Detail As String = File.Sources.Select(Function(s) $"{If(s.Ex Is Nothing, "无错误信息。", s.Ex.GetDisplay(False))}（{s.LogAddress}）").Join(vbCrLf)
                     [Error] = New Exception("文件下载失败：" & File.LocalPath & vbCrLf &
                                             "各下载源的错误如下：" & vbCrLf & Detail, [Error])
                     Exit For

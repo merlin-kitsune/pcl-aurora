@@ -29,7 +29,7 @@ Public Module ModModpack
     ''' 必须在工作线程执行。
     ''' </summary>
     Public Function ModpackInstall(File As String, Optional InstanceName As String = Nothing, Optional Logo As String = Nothing,
-                                    Optional Source As ModpackSource = Nothing, Optional Interactive As Boolean = False) As LoaderCombo(Of String)
+                                    Optional Source As ModpackSource = Nothing, Optional Interactive As Boolean = False, Optional Progress As ModpackProgress = Nothing) As LoaderCombo(Of String)
         Logger.Info($"整合包安装请求：{If(File, "null")}")
         Dim Archive As ZipArchive = Nothing
         Dim ArchiveBaseFolder As String = ""
@@ -89,10 +89,11 @@ Public Module ModModpack
             If RestrictMcDownload Then Throw New Exception("为遵守相关法律法规，PCL 暂时不再提供 MC 下载功能，非常抱歉 qwq……")
             If Interactive AndAlso (PackType = 0 OrElse PackType = 4) AndAlso
                ModpackManager.OfferUpdate(If(PackType = 0, "CurseForge", "Modrinth"), Nothing, File, Nothing) Then Return Nothing
+            If Progress IsNot Nothing AndAlso PackType <> 0 AndAlso PackType <> 4 Then Throw New InvalidDataException("在线整合包格式与平台不符。")
             Select Case PackType
                 Case 0
                     Logger.Info("整合包种类：CurseForge")
-                    Return InstallPackCurseForge(File, Archive, ArchiveBaseFolder, InstanceName, Logo, Source)
+                    Return InstallPackCurseForge(File, Archive, ArchiveBaseFolder, InstanceName, Logo, Source, Progress)
                 Case 1
                     Logger.Info("整合包种类：HMCL")
                     Return InstallPackHMCL(File, Archive, ArchiveBaseFolder)
@@ -104,7 +105,7 @@ Public Module ModModpack
                     Return InstallPackMCBBS(File, Archive, ArchiveBaseFolder, InstanceName)
                 Case 4
                     Logger.Info("整合包种类：Modrinth")
-                    Return InstallPackModrinth(File, Archive, ArchiveBaseFolder, InstanceName, Logo, Source)
+                    Return InstallPackModrinth(File, Archive, ArchiveBaseFolder, InstanceName, Logo, Source, Progress)
                 Case 9
                     Logger.Info("整合包种类：带启动器的压缩包")
                     Return InstallPackLauncherPack(File, Archive, ArchiveBaseFolder)
@@ -184,8 +185,27 @@ Public Module ModModpack
 #Region "不同类型整合包的安装方法"
 
     'CurseForge
+    Private Sub StartPackInstall(loader As LoaderCombo(Of String), folder As String, parent As ModpackProgress)
+        Dim progress = If(parent, New ModpackProgress())
+        progress.Report("准备安装")
+        progress.Watch(loader)
+        Dim finished As New TaskCompletionSource(Of Boolean)(TaskCreationOptions.RunContinuationsAsynchronously)
+        progress.Settled = Function() finished.Task.IsCompleted
+        progress.Installation = loader
+        Try
+            StartInstanceInstall(loader, folder, OnSettled:=Sub() finished.TrySetResult(True))
+        Catch
+            finished.TrySetResult(True)
+            Throw
+        End Try
+        If parent IsNot Nothing Then Return
+        progress.Attach(loader)
+        LoaderTaskbarAdd(loader)
+        FrmMain.BtnExtraDownload.ShowRefresh()
+    End Sub
+
     Private Function InstallPackCurseForge(FileAddress As String, Archive As ZipArchive, ArchiveBaseFolder As String,
-                                           Optional InstanceName As String = Nothing, Optional Logo As String = Nothing, Optional Source As ModpackSource = Nothing) As LoaderCombo(Of String)
+                                           Optional InstanceName As String = Nothing, Optional Logo As String = Nothing, Optional Source As ModpackSource = Nothing, Optional ParentProgress As ModpackProgress = Nothing) As LoaderCombo(Of String)
 
         '读取 Json 文件
         Dim Json As JObject
@@ -362,14 +382,12 @@ Public Module ModModpack
 
         '启动
         Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders)
-        StartInstanceInstall(Loader, VersionFolder)
-        LoaderTaskbarAdd(Loader)
-        FrmMain.BtnExtraDownload.ShowRefresh()
+        StartPackInstall(Loader, VersionFolder, ParentProgress)
         Return Loader
     End Function
 
     'Modrinth
-    Private Function InstallPackModrinth(FileAddress As String, Archive As ZipArchive, ArchiveBaseFolder As String, Optional InstanceName As String = Nothing, Optional Logo As String = Nothing, Optional Source As ModpackSource = Nothing) As LoaderCombo(Of String)
+    Private Function InstallPackModrinth(FileAddress As String, Archive As ZipArchive, ArchiveBaseFolder As String, Optional InstanceName As String = Nothing, Optional Logo As String = Nothing, Optional Source As ModpackSource = Nothing, Optional ParentProgress As ModpackProgress = Nothing) As LoaderCombo(Of String)
 
         '读取 Json 文件
         Dim Json As JObject
@@ -476,9 +494,7 @@ Public Module ModModpack
 
         '启动
         Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders)
-        StartInstanceInstall(Loader, VersionFolder)
-        LoaderTaskbarAdd(Loader)
-        FrmMain.BtnExtraDownload.ShowRefresh()
+        StartPackInstall(Loader, VersionFolder, ParentProgress)
         Return Loader
     End Function
 
@@ -521,9 +537,7 @@ Public Module ModModpack
         End If
         '启动
         Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders)
-        StartInstanceInstall(Loader, VersionFolder)
-        LoaderTaskbarAdd(Loader)
-        FrmMain.BtnExtraDownload.ShowRefresh()
+        StartPackInstall(Loader, VersionFolder, Nothing)
         Return Loader
     End Function
 
@@ -651,9 +665,7 @@ Public Module ModModpack
 
         '启动
         Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders)
-        StartInstanceInstall(Loader, VersionFolder)
-        LoaderTaskbarAdd(Loader)
-        FrmMain.BtnExtraDownload.ShowRefresh()
+        StartPackInstall(Loader, VersionFolder, Nothing)
         Return Loader
     End Function
 
@@ -732,9 +744,7 @@ Public Module ModModpack
         '启动
         Dim Loader As New LoaderCombo(Of String)(LoaderName, Loaders)
         'If Archive IsNot Nothing Then Archive.Dispose() '解除占用，以免在加载器中触发 “正由另一进程使用，因此该进程无法访问此文件”
-        StartInstanceInstall(Loader, VersionFolder)
-        LoaderTaskbarAdd(Loader)
-        FrmMain.BtnExtraDownload.ShowRefresh()
+        StartPackInstall(Loader, VersionFolder, Nothing)
         Return Loader
     End Function
 

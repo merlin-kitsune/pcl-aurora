@@ -24,6 +24,12 @@ Friend Module ModpackProbe
         If Title = "整合包文件冲突" OrElse Title = "预览整合包更新" Then Return 1
         Throw New Exception(Title)
     End Function
+    Friend Sub Choose(data As MyMsgPack.Request)
+        If data.RetryBackup Then Throw New Exception("unexpected backup failure")
+        If data.Plan.HighRisk AndAlso Prompt("存档", "整合包更新可能损坏存档", "确认", "取消", IsWarn:=True) <> 1 Then
+            Throw New OperationCanceledException()
+        End If
+    End Sub
     Private Function ReadPack(Name As String) As ModpackInfo
         Return ModpackArchive.Read(Home & Name & ".mrpack", Nothing, Nothing, Token)
     End Function
@@ -40,6 +46,355 @@ Friend Module ModpackProbe
         Return ModpackPlan.Create(Root, ReadPack(Name), "1.21.1 · 原版", Function(p) True, Function(p) False, Token)
     End Function
 
+    Private Sub Press(button As MyButton)
+        button.RaiseEvent(New MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left) With {.RoutedEvent = UIElement.MouseLeftButtonDownEvent})
+        button.RaiseEvent(New MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left) With {.RoutedEvent = UIElement.MouseLeftButtonUpEvent})
+    End Sub
+
+    Private Sub ReviewIdentity()
+        Verify(ModpackProgress.DownloadGroup("下载资源文件（副加载器）") = "游戏和加载器" AndAlso
+               ModpackProgress.DownloadGroup("下载资源文件索引（副加载器）") = "游戏和加载器" AndAlso
+               ModpackProgress.DownloadGroup("下载整合包资源") = "包内资源" AndAlso
+               ModpackProgress.DownloadGroup("下载整合包文件") = "原始整合包", "pack vs vanilla downloads")
+        Dim applying As New ModpackProgress()
+        applying.BeginCommit(Token)
+        Verify(Not applying.CanCancel AndAlso Not applying.TryRequestCancel(), "late cancellation during publish")
+        Dim cancelFirst As New ModpackProgress()
+        Verify(cancelFirst.TryRequestCancel(), "cancel before publish")
+        Try
+            cancelFirst.BeginCommit(Token)
+            Throw New Exception("published after accepted cancellation")
+        Catch ex As OperationCanceledException
+        End Try
+        Dim sharedRoot = Home & "game/versions/linked-world/"
+        ReadPack("review-1").Associate(sharedRoot, False, Token)
+        Dim proposed = ReadPack("review-1")
+        proposed.Files.Add(New ModpackFile With {.Path = "saves/Template/datapacks/world.zip", .Hash = New String("a"c, 40)})
+        Dim keepWorld = ModpackPlan.Review(sharedRoot, proposed, "1.21.1 · 原版", Token, Nothing, Nothing)
+        Verify(keepWorld.Rows.Any(Function(r) r.Status.Contains("未关联的世界")), "preserve untracked linked world before probing it")
+        keepWorld.Target.Save(sharedRoot)
+        Dim removeWorld = ModpackPlan.Review(sharedRoot, ReadPack("review-1"), "1.21.1 · 原版", Token, Nothing, Nothing)
+        Verify(removeWorld.Rows.Any(Function(r) r.Path = "saves/Template/datapacks/world.zip" AndAlso r.Status.Contains("本地保留")),
+               "unowned shared world still preserved when no longer listed")
+        Dim installRoot = Home & "mcp-progress/"
+        Directory.CreateDirectory(installRoot)
+        Dim local = ReadPack("review-1")
+        McpPackFiles.SelectFiles(local, False)
+        Dim samples As New List(Of String)
+        McpPackFiles.Populate(local, Home & "review-1.mrpack", installRoot, New Dictionary(Of String, String), Token,
+            Sub(stageName, done, total)
+                Verify(total = 4, "MCP progress count")
+                samples.Add(stageName & done)
+            End Sub)
+        Verify(String.Join(",", samples) = "写入文件0,写入文件1,写入文件2,写入文件3,写入文件4,校验文件0,校验文件1,校验文件2,校验文件3,校验文件4", "MCP progress before completion")
+        Dim folder = Home & "game/versions/reviewed/"
+        ReadPack("review-1").Associate(folder, False, Token)
+        File.WriteAllText(folder & "config/a.cfg", "local")
+        File.Delete(folder & "config/b.cfg")
+        File.Copy(Home & "sky-new.jar", folder & "mods/sky-1.jar", True)
+        Dim archive = ReadPack("review-2")
+        Dim replan As Func(Of ModpackPlan, ModpackPlan) = Function(last) ModpackPlan.Review(folder, archive, "1.21.1 · 原版", Token, Nothing, last)
+        Dim first = replan(Nothing)
+        Verify(first.Choices.Count = 3 AndAlso first.Choices.Where(Function(c) c.IsOptional).Count() = 1, "two conflicts + optional")
+        For Each item In first.Choices
+            item.Selected = Not item.IsOptional
+        Next
+        Dim second = replan(first)
+        Dim paths As New Dictionary(Of String, String) From {{"mods/sky-2.jar", Home & "sky-new.jar"}}
+        Verify(second.IdentifyDownloads(paths, Token, archive), "identity changed")
+        Dim third = replan(second)
+        Verify(third.Choices.Count = 4 AndAlso third.Choices.Single(Function(c) c.NewlyDetected).Path.Contains("sky-1.jar") AndAlso
+               third.Choices.Where(Function(c) c.Selected).Count() = 2 AndAlso third.RequiresConfirmationAfter(second), "new choice skipped")
+        Dim retry As New MyMsgPack(New MyMsgPack.Request With {.Plan = third, .RetryBackup = True, .InstanceName = "reviewed"})
+        Verify(retry.Groups.SelectedIndex = 0 AndAlso retry.Items.Items.Count = third.Rows.Count AndAlso
+               retry.SkipAll.Visibility = Visibility.Collapsed AndAlso retry.SelectGroup.Visibility = Visibility.Collapsed AndAlso
+               retry.SkipGroup.Visibility = Visibility.Collapsed AndAlso retry.SkipWorlds.Visibility = Visibility.Visible, "backup retry only")
+        third.Choices.First(Function(c) c.IsOptional).Selected = True
+        Dim final = replan(third)
+        Verify(final.Downloads.Single().Path = "config/more.ini" AndAlso Not replan(final).RequiresConfirmationAfter(final), "only selected extra")
+        File.WriteAllText(Home & "optional", "more")
+        paths.Add("config/more.ini", Home & "optional")
+        ModpackStore.Apply(final, paths, Nothing, Sub() Verify(True, ""), Token, "")
+        Verify(Not File.Exists(folder & "mods/sky-2.jar") AndAlso File.Exists(folder & "mods/sky-1.jar") AndAlso
+               File.ReadAllText(folder & "config/more.ini") = "more" AndAlso File.ReadAllText(folder & "config/b.cfg") = "new", "keep modified rename")
+        Mark("optional change, renamed Mod ID, new conflict excluded from previous consent OK")
+    End Sub
+
+    Private Async Function ExerciseReview() As Task
+        Dim status As New ModpackProgress()
+        Using finish As New ManualResetEventSlim(False)
+            Dim job As New LoaderTask(Of Integer, Integer)("progress sample", Sub(worker) finish.Wait(5000))
+            job.Start(1)
+            status.DirectTransfer(100, -1, True)
+            Dim address = {"https://example.invalid/fixture"}
+            Dim network As New NetFile(address, Home & "support.jar", Nothing) With {.State = NetState.Finished, .FileSize = 24, .DownloadDone = 24}
+            Dim recheck As New NetFile(address, network.LocalPath, Nothing) With {.State = NetState.Finished, .IsCopy = True}
+            Dim cached As New NetFile(address, Home & "cached.jar", Nothing) With {.State = NetState.Finished, .IsCopy = True}
+            status.Watch(New LoaderDownload("下载支持库", {network}) With {.State = LoadState.Finished})
+            status.Watch(New LoaderDownload("重复核对支持库", {recheck, cached}) With {.State = LoadState.Finished})
+            status.Attach(job)
+            Try
+                For Each stage In {"写入文件", "校验文件"}
+                    status.Report(stage, 2, 4)
+                    For n = 1 To 60
+                        Await Task.Delay(20)
+                        If status.Current.Stage = stage Then Exit For
+                    Next
+                    Dim report As New JObject()
+                    status.AddReport(report)
+                    Dim download = report("download")
+                    Verify(CLng(download("totalBytes")) = 124 AndAlso CLng(download("bytes")) = 124 AndAlso
+                           CInt(download("cached")) = 1 AndAlso CInt(download("files")) = 3, "chunked download and cached recheck accounting")
+                    Dim part = report("installation")
+                    Verify(CStr(part("phase")) = If(stage = "写入文件", "write", "verify") AndAlso
+                           CInt(part("completed")) = 2 AndAlso CInt(part("total")) = 4, "MCP install phase before completion")
+                Next
+            Finally
+                finish.Set()
+            End Try
+            For n = 1 To 60
+                Await Task.Delay(20)
+                If status.FinalPublished Then Exit For
+            Next
+            Verify(status.FinalPublished, "install phase settled")
+        End Using
+        Dim source = ReadPack("v2")
+        Dim again As Func(Of ModpackPlan, ModpackPlan) = Function(previous) ModpackPlan.Review(Root, source, "1.21.1 · 原版", Token, Nothing, previous)
+        Dim plan = again(Nothing)
+        Verify(plan.Choices.Any(Function(c) Not c.IsOptional) AndAlso Not plan.Choices.Any(Function(c) c.Selected), "initial skip")
+        plan.Choices.First().Selected = True
+        Dim revised = again(plan)
+        Verify(revised.Choices.First().Selected AndAlso Not again(revised).RequiresConfirmationAfter(revised), "stable consent")
+        Dim previousWindow = FrmMain
+        FrmMain = New FormMain()
+        Dim surface As New Grid With {.Width = 850, .Height = 500, .Background = Brushes.AliceBlue,
+                                       .HorizontalAlignment = HorizontalAlignment.Left, .VerticalAlignment = VerticalAlignment.Top}
+        Dim pane = FrmMain.PanMsg
+        DirectCast(pane.Parent, Panel).Children.Remove(pane)
+        surface.Children.Add(pane)
+        Dim param As New System.Windows.Interop.HwndSourceParameters("Pack update fixture") With {.WindowStyle = &H80000000, .Width = 1700, .Height = 1000}
+        Using host As New System.Windows.Interop.HwndSource(param)
+            host.RootVisual = surface
+            Dim full = ReadPack("v2")
+            full.Files.Clear()
+            For Each count In {0, 1, 100, 1000}
+                For n = full.Files.Count To count - 1
+                    Dim path = "config/bulk-" & n & ".cfg"
+                    File.WriteAllText(Root & path, "local")
+                    full.Files.Add(New ModpackFile With {.Path = path, .Hash = New String("a"c, 40)})
+                Next
+                Dim batch = Await Task.Run(Function() ModpackPlan.Review(Root, full, "1.21.1 · 原版", Token, Nothing, Nothing))
+                Verify(batch.Choices.Count = count, "bulk count " & count)
+                Dim listRequest As New MyMsgPack.Request With {.Plan = batch, .InstanceName = "bulk"}
+                MyMsgPack.ShowRequest(listRequest)
+                pane.Visibility = Visibility.Visible
+                Dim list = listRequest.View
+                surface.UpdateLayout()
+                If count > 0 Then
+                    list.Items.ScrollIntoView(list.Items.Items(count - 1))
+                    surface.UpdateLayout()
+                    Press(list.SelectGroup)
+                    list.Search.Text = "bulk-0.cfg"
+                    Verify(list.Items.Items.Count = 1 AndAlso batch.Choices.All(Function(c) c.Selected), "bulk all")
+                    Press(list.SkipAll)
+                    Verify(Not batch.Choices.Any(Function(c) c.Selected), "bulk skip " & count)
+                End If
+                Press(list.Dismiss)
+                Verify(listRequest.Answer.Task.IsCanceled AndAlso pane.Children.Count = 0, "closed batch")
+            Next
+            Mark("WPF 0 / 1 / 100 / 1000 conflicts, scrolling, filter and full-list actions OK")
+            Dim request As New MyMsgPack.Request With {.Plan = again(Nothing), .InstanceName = "managed",
+                .Recalculate = Function(previous, reviewToken) ModpackPlan.Review(Root, source, "1.21.1 · 原版", reviewToken, Nothing, previous)}
+            Dim pending = Task.Run(Sub() MyMsgPack.Choose(request))
+            For n = 1 To 60
+                Await Task.Delay(15)
+                MyMsgBoxTick()
+                If request.View IsNot Nothing OrElse pending.IsCompleted Then Exit For
+            Next
+            If pending.IsCompleted Then Await pending
+            Dim view = request.View
+            Verify(view IsNot Nothing AndAlso pane.Children.Count = 1, "queue")
+            Await Task.Delay(100)
+            surface.UpdateLayout()
+            Dim image As New System.Windows.Media.Imaging.RenderTargetBitmap(850, 500, 96, 96, PixelFormats.Pbgra32)
+            image.Render(surface)
+            Dim encoder As New System.Windows.Media.Imaging.PngBitmapEncoder()
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(image))
+            Using output = File.Create(Home & "pack-preview.png")
+                encoder.Save(output)
+            End Using
+            Verify(view.Items.ActualHeight >= 40 AndAlso view.SkipWorlds.IsVisible, "default layout")
+            Dim first = DirectCast(view.Items.ItemContainerGenerator.ContainerFromIndex(0), ListBoxItem)
+            Dim buttons As New List(Of RadioButton)
+            Dim walk As Action(Of DependencyObject) = Nothing
+            walk = Sub(node)
+                If TypeOf node Is RadioButton Then buttons.Add(DirectCast(node, RadioButton))
+                For n = 0 To VisualTreeHelper.GetChildrenCount(node) - 1
+                    walk(VisualTreeHelper.GetChild(node, n))
+                Next
+            End Sub
+            walk(first)
+            Verify(buttons.Count = 2 AndAlso buttons(0).IsChecked = True, "skip radio default")
+            For Each n In {1, 0}
+                buttons(n).IsChecked = True
+                buttons(n).RaiseEvent(New RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent))
+                Verify(request.Plan.Choices.First().Selected = (n = 1), "single choice")
+            Next
+            Press(view.SelectGroup)
+            Verify(request.Plan.Choices.Where(Function(c) Not c.IsOptional).All(Function(c) c.Selected), "select conflicts")
+            view.Search.Text = "no results"
+            Press(view.SkipAll)
+            Verify(Not request.Plan.Choices.Any(Function(c) c.Selected), "global skip")
+            view.Search.Text = ""
+            Press(view.SelectGroup)
+            Press(view.Accept)
+            For n = 1 To 100
+                Await Task.Delay(15)
+                If view.Items.IsEnabled Then Exit For
+            Next
+            If pending.IsCompleted Then Await pending
+            Verify(view Is request.View AndAlso Not request.Plan.ChoicesChanged AndAlso request.Plan.Choices.Any(Function(c) c.Selected), "in-place recompute")
+            Press(view.SkipWorlds)
+            Verify(Await Task.WhenAny(pending, Task.Delay(2000)) Is pending, "dialog completion")
+            Await pending
+            Verify(request.BackupFolder = "" AndAlso pane.Children.Count = 0, "world skip")
+            For Each cancelLoader In {False, True}
+                Dim started As New TaskCompletionSource(Of Boolean)(TaskCreationOptions.RunContinuationsAsynchronously)
+                Dim observed As New TaskCompletionSource(Of Boolean)(TaskCreationOptions.RunContinuationsAsynchronously)
+                Dim release As New TaskCompletionSource(Of Boolean)(TaskCreationOptions.RunContinuationsAsynchronously)
+                Dim slow As New MyMsgPack.Request With {.Plan = again(Nothing), .InstanceName = "cancel-review"}
+                slow.Recalculate = Function(before, tok)
+                    Using registration = tok.Register(Sub() observed.TrySetResult(True))
+                        started.TrySetResult(True)
+                        observed.Task.Wait(3000)
+                        release.Task.Wait(3000)
+                        tok.ThrowIfCancellationRequested()
+                        Return before
+                    End Using
+                End Function
+                Dim exited As New TaskCompletionSource(Of Boolean)(TaskCreationOptions.RunContinuationsAsynchronously)
+                Dim loader As New LoaderTask(Of Integer, Integer)("cancel review",
+                    Sub(worker)
+                        slow.Token = worker.CreateCancellationToken()
+                        Try
+                            MyMsgPack.Choose(slow)
+                            exited.TrySetResult(False)
+                        Catch ex As Exception When TypeOf ex Is OperationCanceledException OrElse TypeOf ex Is ThreadInterruptedException
+                            exited.TrySetResult(True)
+                        End Try
+                    End Sub)
+                loader.Start(1)
+                Dim waiting = exited.Task
+                For n = 1 To 60
+                    Await Task.Delay(15)
+                    MyMsgBoxTick()
+                    If slow.View IsNot Nothing Then Exit For
+                Next
+                Press(slow.View.SelectGroup)
+                Press(slow.View.Accept)
+                Try
+                    Verify(Await Task.WhenAny(started.Task, Task.Delay(2000)) Is started.Task, "review started")
+                    If cancelLoader Then
+                        loader.Cancel()
+                    Else
+                        slow.View.Cancel()
+                    End If
+                    Verify(Await Task.WhenAny(observed.Task, Task.Delay(2000)) Is observed.Task, "cancel reached review")
+                    Await Task.Delay(60)
+                    Verify(Not waiting.IsCompleted AndAlso pane.Children.Count = 0, "worker waits for review outside UI")
+                Finally
+                    release.TrySetResult(True)
+                End Try
+                Verify(Await Task.WhenAny(waiting, Task.Delay(2000)) Is waiting AndAlso Await waiting, "review canceled")
+                Verify(slow.Reviewing.IsCompleted, "review stopped before releasing instance")
+            Next
+            Using stopRequest As New CancellationTokenSource()
+                Dim blocked As New MyMsgPack.Request With {.Plan = plan, .Token = stopRequest.Token}
+                Dim other = Task.Run(Sub() MyMsgPack.Choose(blocked))
+                Await Task.Delay(40)
+                MyMsgBoxTick()
+                stopRequest.Cancel()
+                Try
+                    Await other
+                    Throw New Exception("canceled request accepted")
+                Catch ex As OperationCanceledException
+                End Try
+                Await Task.Delay(50)
+                Verify(pane.Children.Count = 0, "closed after canceled")
+            End Using
+        End Using
+        FrmMain = previousWindow
+        Mark("WPF 850x500 single preview, recheck, filtered batch skip, skip worlds, cancel OK")
+
+        Dim normal = ModpackBackup.DefaultFolder(Root)
+        Verify(Not Directory.Exists(normal), "default backup absent")
+        ModpackStore.Apply(again(Nothing), Nothing, Nothing, Sub() Verify(True, ""), Token, "")
+        Verify(Not Directory.Exists(normal), "skipped saves")
+        ModpackStore.Restore(Root)
+        Verify(ModpackManager.IsTemporaryBackupFolder(PathTemp & "TaskTemp") AndAlso
+               ModpackManager.IsTemporaryBackupFolder(PathTemp & "Download\worlds") AndAlso
+               ModpackManager.IsTemporaryBackupFolder(PathTemp & "Help\copies") AndAlso
+               ModpackManager.IsTemporaryBackupFolder(PathTemp & "Cache\Skin") AndAlso
+               ModpackManager.IsTemporaryBackupFolder(PathTemp & "Cache\Uuid\old") AndAlso
+               ModpackManager.IsTemporaryBackupFolder(OsDrive & "ProgramData\PCL\TaskTemp\saved") AndAlso
+               Not ModpackManager.IsTemporaryBackupFolder(PathTemp & "Downloads"), "automatic cache cleanup boundaries")
+        Dim exportHost = Path.Combine(Home, "other-instance")
+        Dim custom = Directory.CreateDirectory(Path.Combine(exportHost, "PCL", "data", "world-copies")).FullName
+        Try
+            ModpackStore.Apply(again(Nothing), Nothing, Nothing, Sub() Verify(True, ""), Token, Root & "saves")
+            Throw New Exception("recursive destination")
+        Catch ex As WorldBackupException
+        End Try
+        Using deadline As New CancellationTokenSource()
+            Try
+                ModpackStore.Apply(again(Nothing), Nothing, Nothing, Sub() Verify(True, ""), deadline.Token, custom,
+                    Sub(stage, done, total)
+                        If stage = "备份存档" Then deadline.Cancel()
+                    End Sub)
+                Throw New Exception("backup cancel")
+            Catch ex As OperationCanceledException
+            End Try
+        End Using
+        Verify(Not Directory.EnumerateFileSystemEntries(custom).Any() AndAlso ReadLocal("config/mod.toml") = "old", "partial snapshot")
+        ModpackStore.Apply(again(Nothing), Nothing, Nothing, Sub() Verify(True, ""), Token, custom)
+        Dim saved = ModpackBackup.Recent(Root)
+        Verify(PathUtils.IsParentOf(custom, saved) AndAlso ModpackBackup.ContainsPrivateExportContent(custom) AndAlso
+               ModpackBackup.ContainsPrivateExportContent(Path.Combine(saved, "saves/B/level.dat")), "private snapshot")
+        ModpackStore.Restore(Root)
+        Verify(File.Exists(Path.Combine(saved, "saves/B/level.dat")), "preserved custom backup")
+        File.WriteAllText(Path.Combine(custom, "public.txt"), "keep")
+        Dim exportRoot = Path.Combine(Home, "other-overrides")
+        PageInstanceExport.CopyExportSettings(exportHost, exportRoot)
+        Dim exportedFiles = Directory.EnumerateFiles(exportRoot, "*", SearchOption.AllDirectories).ToArray()
+        Verify(exportedFiles.Length = 1 AndAlso Path.GetFileName(exportedFiles(0)) = "public.txt",
+               "another instance must not export world snapshots under PCL")
+        Dim aliasRoot = Home & "game\versions\alias\\"
+        Dim cachePhysical = Home & "game\versions\packs\\"
+        Verify(ModpackManager.IsTemporaryBackupFolder(cachePhysical & "TaskTemp\world", aliasRoot) AndAlso
+               Not ModpackManager.IsTemporaryBackupFolder(cachePhysical & "TaskTemp2", aliasRoot), "cleanup under cache junction")
+        Dim otherParent = Path.Combine(Home, "extra-folder-with-management")
+        Dim otherPrivate = Directory.CreateDirectory(Path.Combine(otherParent, "PCL", "Modpack")).FullName
+        File.WriteAllText(Path.Combine(otherPrivate, "last-world.txt"), "private")
+        Verify(ModpackBackup.ContainsPrivateExportContent(otherParent) AndAlso
+               ModpackBackup.ContainsPrivateExportContent(otherPrivate) AndAlso
+               ModpackBackup.ContainsPrivateExportContent(Path.Combine(otherPrivate, "last-world.txt")), "foreign management directory or file")
+        Dim aliasOut = Home & "aliased-export\\"
+        Directory.CreateDirectory(aliasRoot & "PCL")
+        Directory.CreateDirectory(aliasRoot & ".java\bin")
+        File.WriteAllText(aliasRoot & "PCL\export.txt", "settings")
+        File.WriteAllText(aliasRoot & ".java\bin\sample.txt", "runtime")
+        PageInstanceExport.CopyExportSettings(aliasRoot, aliasOut)
+        PageInstanceExport.CopyExportJava(aliasRoot, aliasRoot & ".java\\", aliasOut)
+        Verify(File.ReadAllText(aliasOut & "PCL\export.txt") = "settings" AndAlso
+               File.ReadAllText(aliasOut & ".java\bin\sample.txt") = "runtime", "export through game junction")
+        Try
+            PageInstanceExport.CopyExportJava(aliasRoot, aliasRoot & "missing\\", aliasOut)
+            Throw New Exception("missing Java silently skipped")
+        Catch ex As IOException
+        End Try
+        Mark("separate world backup, skipped, invalid path, canceled copy, custom path, restore OK")
+    End Function
+
     Public Async Function ExerciseModpacks() As Task
         Verify(File.Exists(Home & "isolated"), "isolation")
         Dim Prior = PageInstanceLeft.Instance
@@ -52,6 +407,8 @@ Friend Module ModpackProbe
         File.Move(Root & "mods/off.jar", Root & "mods/off.jar.disabled")
         Dim StableTime = File.GetLastWriteTimeUtc(Root & "mods/untouched.jar")
         Dim Count = Directory.GetDirectories(Home & "game/versions").Length
+        ReviewIdentity()
+        Await ExerciseReview()
         Dim ConfigText = ReadLocal("PCL/config.json")
         Dim Component = New McInstallManifest.ManagedFile("mods/a.jar", StartInfo.Files.First(Function(f) f.Path = "mods/a.jar").Hash,
             File.GetLastWriteTimeUtc(Root & "mods/a.jar"), "FabricApi")
@@ -108,7 +465,7 @@ Friend Module ModpackProbe
         Verify(ReadLocal("resourcepacks/r.zip") = "new" AndAlso ReadLocal("shaderpacks/a.zip") = "new" AndAlso
                ReadLocal("mods/off.jar.disabled") = "new" AndAlso Not File.Exists(Root & "mods/off.jar") AndAlso
                ReadLocal("scripts/setup.zs") = "new" AndAlso ReadLocal("datapacks/world.zip") = "new", "resources")
-        Verify(File.ReadAllText(Path.Combine(Backup, "saves/B/level.dat")) = "level" AndAlso ReadLocal("saves/B/level.dat") = "level" AndAlso
+        Verify(File.ReadAllText(Path.Combine(ModpackBackup.Recent(Root), "saves/B/level.dat")) = "level" AndAlso ReadLocal("saves/B/level.dat") = "level" AndAlso
                ReadLocal("saves/B/datapacks/b.zip") = "new" AndAlso Not Directory.Exists(Root & "saves/C"), "worlds")
         Verify(ModpackInfo.Load(Root).Version = "v2" AndAlso Count = Directory.GetDirectories(Home & "game/versions").Length, "same instance")
         Dim Marker = Directory.EnumerateFiles(Backup, "*.removed").First()
@@ -293,9 +650,19 @@ Friend Module ModpackProbe
         File.WriteAllText(CustomRoot & "saves\W\level.dat", "save")
         File.WriteAllText(CustomRoot & "PCL\Setup.ini", "VersionArgumentIndieV2:True" & vbCrLf)
 
+        '另一实例可以把备份放在此处。已有快照不能纳入自建清单，旧清单也不能删除后来被标记的副本。
+        For Each folder In {"world-copy", "old-copy"}
+            Dim snapshot = CustomRoot & "config\\" & folder
+            Directory.CreateDirectory(snapshot & "\saves\B")
+            File.WriteAllText(snapshot & "\saves\B\level.dat", "private")
+        Next
+        File.WriteAllText(CustomRoot & "config\world-copy\.pcl-world-backup", "")
         'R2: 玩家自建版本转换为整合包
         Dim FeedUrl = Server & "/custom-feed.json"
         Dim Created = ModpackInfo.CreateFromInstance(CustomRoot, "My Pack", "1.0.0", "1.21.1", "", "", "Alice", "Custom desc", FeedUrl, Token)
+        Verify(Not Created.Files.Any(Function(f) f.Path.StartsWith("config/world-copy/")) AndAlso
+               Created.Files.Any(Function(f) f.Path = "config/old-copy/saves/B/level.dat" AndAlso f.Owned), "custom pack must not adopt world backups")
+        File.WriteAllText(CustomRoot & "config\old-copy\.pcl-world-backup", "")
         Verify(Created.Format = "Custom" AndAlso Created.CustomUpdateUrl = FeedUrl, "custom pack created")
         Verify(Created.Files.Any(Function(f) f.Path = "mods/a.jar" AndAlso f.Owned) AndAlso
                Created.Files.Any(Function(f) f.Path = "config/mod.toml" AndAlso f.Owned) AndAlso
@@ -308,6 +675,7 @@ Friend Module ModpackProbe
         'R2+R3: Custom -> Modrinth 跨格式更新 + CustomUpdateUrl 保留与迁移
         Dim PlainV2 = ReadPack("v2")
         Dim PreservedPlan = ModpackPlan.Create(CustomRoot, PlainV2, "1.21.1 · 原版", Function(p) True, Function(p) True, Token)
+        Verify(Not PreservedPlan.Rows.Any(Function(row) row.Path.Contains("old-copy")), "old manifest must not delete world backups")
         Verify(PreservedPlan.Target.CustomUpdateUrl = FeedUrl AndAlso PreservedPlan.Target.Author = "Alice", "preserve custom update url on update")
 
         'R3: 导出分发继承（pcl.modpack.json）
@@ -900,7 +1268,7 @@ Friend Module ModpackProbe
             ModpackManager.Start(Instance, Nothing, Target, Releases.First())
             For i = 1 To 500
                 Await Task.Delay(20)
-                If Not McInstanceLock.IsLocked(Instance) Then Exit For
+                If Not McInstanceLock.IsLocked(Instance) AndAlso Not ModpackManager.IsManaging(Instance.PathVersion) Then Exit For
             Next
             Verify(Not McInstanceLock.IsLocked(Instance) AndAlso WarningCount = 3 - Answer, "worker prompt " & Answer & " / " & WarningCount)
             Verify(ModpackInfo.Load(Root).Source.Release = If(Answer = 2, "mr1", "mr2") AndAlso
@@ -923,6 +1291,20 @@ Friend Module ModpackProbe
                Directory.EnumerateFiles(Existing).Count() = 1, "online install conflict")
         Verify(Submitted.State = LoadState.Finished AndAlso ModpackInfo.Load(Installed)?.Source?.Release = "mr1" AndAlso
                Not File.Exists(Installed & "原始整合包.mrpack"), "staged online install " & Submitted.State & " " & Submitted.Error?.Message)
+        Verify(Submitted.PackStatus.FinalPublished AndAlso Submitted.PackStatus.Current.Finished > 0 AndAlso
+               Not LoaderTaskbar.Any(Function(l) l.Name.EndsWith("fresh-online ")), "one tracked install")
+        Dim reserved = ModpackManager.ReserveInstallation(Home & "game/versions/reserved")
+        Verify(reserved IsNot Nothing, "reserve")
+        Try
+            Dim busy = Await PageDownloadResourceDetail.StartPackDownload(Releases.Last(), Origin, "reserved", Nothing, "reserved")
+            For n = 1 To 250
+                If busy.PackStatus.FinalPublished Then Exit For
+                Await Task.Delay(20)
+            Next
+            Verify(busy.State <> LoadState.Finished AndAlso busy.PackStatus.FinalPublished AndAlso Not busy.PackStatus.Pending, "reserved target settled")
+        Finally
+            reserved()
+        End Try
         Mark("online installation staging and same-name player file preserved OK")
         Await CheckInitialInstall()
         FrmMain = PreviousWindow

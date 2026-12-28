@@ -4,6 +4,26 @@ namespace PCLCS;
 
 public sealed record ModpackRow(string Path, string Category, string Status, string Source);
 
+public sealed class ModpackChoice {
+    internal record Key(bool Optional, string Path, string? From, string? Before, string? PriorHash, string Hash, string Project);
+    internal Key Identity { get; }
+    public string Path { get; }
+    public string Reason { get; }
+    public bool IsOptional => Identity.Optional;
+    public bool Selected { get; set; }
+    public bool Skipped => !Selected;
+    public bool NewlyDetected { get; internal set; }
+    internal bool Original { get; }
+    public string ActionLabel => IsOptional ? "安装" : "采用新版";
+
+    internal ModpackChoice(Key id, string path, string reason, bool selected) {
+        Identity = id;
+        Path = path;
+        Reason = reason;
+        Selected = Original = selected;
+    }
+}
+
 public sealed class ModpackPlan {
     public string Root { get; }
     public ModpackInfo Current { get; }
@@ -15,6 +35,9 @@ public sealed class ModpackPlan {
     public bool HasEffectiveChanges => RuntimeChanged || Edits.Count > 0;
     public bool IsNoOpSameVersion => (IsIdenticalArchive || VersionRelation == ModpackVersionRelation.Same) && !HasEffectiveChanges;
     public List<ModpackRow> Rows { get; } = [];
+    public List<ModpackChoice> Choices { get; } = [];
+    public bool OfferWorldBackup { get; private set; }
+    public bool ChoicesChanged => Choices.Any(x => x.Original != x.Selected);
     public List<string> Risks { get; } = [];
     public bool HighRisk => Risks.Count > 0;
     internal record Edit(string Path, string? Before, ModpackFile? Next, ModpackFile? Previous = null);
@@ -125,6 +148,26 @@ public sealed class ModpackPlan {
         return plan;
     }
 
+    // UI 决定仅在本次更新内有效。键包含新旧映射和本地状态，不能把旧授权套在改名后的另一份文件上。
+    public static ModpackPlan Review(string root, ModpackInfo archive, string environment,
+        CancellationToken token, string? expectedVersion, ModpackPlan? previous) {
+        previous?.Validate(token);
+        var answers = previous?.Choices.ToDictionary(c => c.Identity, c => c.Selected) ?? new();
+        var plan = new ModpackPlan(root, archive.ForPreview(), environment, expectedVersion);
+        if (previous != null && plan.RecordHash != previous.RecordHash) throw new IOException("预览后整合包记录已改变。");
+        plan.Compare(null, null, token, answers);
+        if (previous != null)
+            foreach (var choice in plan.Choices) choice.NewlyDetected = !answers.ContainsKey(choice.Identity);
+        plan.OfferWorldBackup = plan.HighRisk && ModpackBackup.HasWorlds(plan.Root);
+        previous?.Validate(token);
+        return plan;
+    }
+
+    public bool RequiresConfirmationAfter(ModpackPlan previous) =>
+        !Risks.SequenceEqual(previous.Risks) ||
+        !Rows.SequenceEqual(previous.Rows) ||
+        !Choices.Select(c => c.Identity).SequenceEqual(previous.Choices.Select(c => c.Identity));
+
     public long DownloadSize => Downloads.Sum(f => f.Size);
     public long BackupSize { get; private set; }
     public long WorldSize { get; private set; }
@@ -133,7 +176,7 @@ public sealed class ModpackPlan {
     public void CheckSpace() {
         var volume = Path.GetPathRoot(Root)!;
         if (volume.Length != 3) return;
-        long required = StageSize + BackupSize + WorldSize;
+        long required = StageSize + BackupSize + (InstanceOnly ? WorldSize : 0);
         if (new DriveInfo(volume).AvailableFreeSpace < required)
             throw new IOException($"暂存与备份空间不足，至少需要 {required / (1024 * 1024) + 1} MB。");
     }
@@ -173,7 +216,26 @@ public sealed class ModpackPlan {
     private void Preserve(ModpackFile file, string reason) =>
         Rows.Add(new ModpackRow(file.Path, file.Category, "保留 · " + reason, file.Origin));
 
-    private void Compare(Func<string, bool> optional, Func<string, bool> useNew, CancellationToken token) {
+    private void Compare(Func<string, bool>? optional, Func<string, bool>? useNew, CancellationToken token,
+        Dictionary<ModpackChoice.Key, bool>? decisions = null) {
+        bool Choose(ModpackChoice.Key key, string path, string reason) {
+            if (decisions == null) return (key.Optional ? optional! : useNew!)(path);
+            decisions.TryGetValue(key, out bool selected);
+            Choices.Add(new ModpackChoice(key, path, reason, selected));
+            return selected;
+        }
+        // 其他实例可能把世界副本放到本实例的配置目录。旧清单也不能取得快照的所有权。
+        // 同一轮比较仅检查每个目录一次，避免为每个文件重复探测祖先。
+        var snapshots = new Dictionary<string, bool>(comparer);
+        bool InSnapshot(string path) {
+            int end = path.LastIndexOf('/');
+            if (end < 0) return false;
+            string folder = path.Substring(0, end);
+            if (snapshots.TryGetValue(folder, out bool result)) return result;
+            return snapshots[folder] = InSnapshot(folder) || ModpackBackup.IsSnapshot(At(Root, folder));
+        }
+        bool Excluded(string path) => Protected(path) || InSnapshot(path);
+
         var old = Current.Files.ToDictionary(f => f.Path, comparer);
         var targets = new HashSet<string>(Target.Files.Select(f => f.Path), comparer);
         static string Identity(ModpackFile f) {
@@ -181,9 +243,10 @@ public sealed class ModpackPlan {
             if (!string.IsNullOrWhiteSpace(f.ModId)) return "mod:" + f.ModId;
             return f.Category + ":hash:" + f.Hash;
         }
-        var projects = Current.Files.Where(f => !targets.Contains(f.Path) && !Protected(f.Path)).ToLookup(Identity);
+        var projects = Current.Files.Where(f => f.Category is "模组" or "资源包" or "光影包" &&
+            !targets.Contains(f.Path) && !Excluded(f.Path)).ToLookup(Identity);
         var incoming = Target.Files.ToLookup(Identity);
-        var previousMods = Current.Files.Where(f => !targets.Contains(f.Path) && f.Category == "模组" && !Protected(f.Path))
+        var previousMods = Current.Files.Where(f => !targets.Contains(f.Path) && f.Category == "模组" && !Excluded(f.Path))
             .ToLookup(f => f.ModId, comparer);
         var newMods = Target.Files.Where(f => f.Category == "模组").ToLookup(f => f.ModId, comparer);
         foreach (var next in Target.Files) {
@@ -202,10 +265,13 @@ public sealed class ModpackPlan {
                 if (prior.Hash == next.Hash && next.ModId == "") next.ModIds = prior.ModIds;
             }
             if (next.World && prior?.Owned != true) { Preserve(next, "未关联的世界"); continue; }
-            if (next.Optional && !(prior?.Selected ?? optional(next.Path))) {
+            if (next.Optional && !(prior?.Selected ?? Choose(
+                new(true, next.Path, null, null, null, next.Hash, next.Project), next.Path, "新增可选文件"))) {
                 next.Selected = false;
                 continue;
             }
+            // 未关联世界和未选可选项无需探测磁盘，尤其不能触碰共享存档联接。
+            if (InSnapshot(next.Path)) { Preserve(next, "存档备份"); continue; }
             // 游戏选中状态引用原 ZIP 文件名，升级内容时保持磁盘名称不变。
             if (prior?.Owned == true && next.Category is "资源包" or "光影包" && !comparer.Equals(prior.Path, next.Path) &&
                 prior.Path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) && next.Path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) &&
@@ -240,7 +306,12 @@ public sealed class ModpackPlan {
                 continue;
             }
             bool conflict = !owned && (before != null || prior?.Selected == true);
-            if (conflict && !useNew(moved ? from + " → " + to : to)) {
+            if (conflict && !Choose(new(false, to, from, before, prior?.Hash, next.Hash, next.Project),
+                moved ? from + " → " + to : to, before == null ? "本地已删除" : prior == null ? "同名本地文件" : "本地已修改")) {
+                if (moved && prior != null) {
+                    next.DeclaredPath = next.Path;
+                    next.Path = prior.Path;
+                }
                 Preserve(next, "玩家选择保留");
                 continue;
             }
@@ -253,7 +324,9 @@ public sealed class ModpackPlan {
         }
         foreach (var prior in old.Values) {
             token.ThrowIfCancellationRequested();
-            if (Protected(prior.Path) || !prior.Selected) continue;
+            if (!prior.Selected || Protected(prior.Path)) continue;
+            // 清单可记载未取得所有权的世界文件。它们不参与移除，不能探测共享存档。
+            if (prior.Owned && InSnapshot(prior.Path)) continue;
             if (!prior.Owned || Disabled(Root, prior.Path) != "" || !Same(prior.Path, prior.Hash)) {
                 Preserve(prior, "新版已移除，本地保留");
                 continue;
@@ -265,7 +338,7 @@ public sealed class ModpackPlan {
             throw new InvalidDataException("更新包含重复的文件变更。");
         int combined = 0;
         foreach (var type in new[] { "模组", "配置" }) {
-            int total = Current.Files.Count(f => f.Selected && f.Category == type && !Protected(f.Path));
+            int total = Current.Files.Count(f => f.Selected && f.Category == type && !Excluded(f.Path));
             counts.TryGetValue(type, out int count);
             combined += count;
             if (count >= 15 || (count >= 3 && total > 0 && count * 10 >= total * 3)) Risks.Add($"变更 {count} 项{type}");
@@ -282,7 +355,7 @@ public sealed class ModpackPlan {
             var file = new FileInfo(At(Root, path));
             if (file.Exists) BackupSize += file.Length;
         }
-        if (HighRisk) WorldSize = ModpackStore.WorldFiles(Root, token).Sum(f => f.Length);
+        if (decisions == null && HighRisk) WorldSize = ModpackStore.WorldFiles(Root, token).Sum(f => f.Length);
     }
 
     private static bool DifferentMod(ModpackFile previous, ModpackFile next) =>
@@ -290,7 +363,8 @@ public sealed class ModpackPlan {
         (next.ModIds.Length > 0 && previous.ModIds.Except(next.ModIds, StringComparer.OrdinalIgnoreCase).Any());
 
     // 远程条目有时只有文件哈希。下载后再读真实 ID，遇到跨来源改名必须重新预览。
-    public bool IdentifyDownloads(IDictionary<string, string> downloads, CancellationToken token) {
+    public bool IdentifyDownloads(IDictionary<string, string> downloads, CancellationToken token, ModpackInfo? original = null) {
+        var declared = original?.Files.ToDictionary(f => f.Path, comparer);
         var byId = Current.Files.ToLookup(f => f.ModId, comparer);
         Enum.TryParse<ModLoaders>(Target.Loader, out var preferred);
         var reader = new ModNode.Reader(preferred, token);
@@ -300,6 +374,7 @@ public sealed class ModpackPlan {
             token.ThrowIfCancellationRequested();
             using var jar = File.OpenRead(downloads[file.Path]);
             file.ModIds = reader.ReadIds(jar);
+            if (declared != null) declared[file.DeclaredPath ?? file.Path].ModIds = file.ModIds;
             if (edit.Previous != null && DifferentMod(edit.Previous, file)) recheck = true;
             if (file.ModId.Length > 0 && byId.Contains(file.ModId)) {
                 var previous = byId[file.ModId].ToList();

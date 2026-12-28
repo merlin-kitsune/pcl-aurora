@@ -69,7 +69,11 @@ public static class Dialogs {
     /// <summary>
     /// 弹出 “选择文件夹” 弹窗，返回用户选择的文件夹路径（以分隔符结尾），若取消则返回空数组。
     /// </summary>
-    public static List<string> SelectFolder(string title, bool multiselect, string? defaultDirectory = null) {
+    public static List<string> SelectFolder(string title, bool multiselect, string? defaultDirectory = null) =>
+        SelectFolder(title, multiselect, defaultDirectory, true);
+
+    /// <summary>选择文件夹。涉及私人目录时可关闭初始路径及返回路径的日志记录。</summary>
+    public static List<string> SelectFolder(string title, bool multiselect, string? defaultDirectory, bool logPaths) {
         var dialog = new Ookii.Dialogs.Wpf.VistaFolderBrowserDialog {
             ShowNewFolderButton = true,
             Description = title,
@@ -78,11 +82,11 @@ public static class Dialogs {
         };
         if (!string.IsNullOrEmpty(defaultDirectory) && DirectoryUtils.Exists(defaultDirectory!)) dialog.SelectedPath = defaultDirectory;
 
-        Logger.Info($"选择文件夹弹窗：{dialog.Description}（Multiselect={dialog.Multiselect}, SelectedPath={dialog.SelectedPath}）");
+        if (logPaths) Logger.Info($"选择文件夹弹窗：{dialog.Description}（Multiselect={dialog.Multiselect}, SelectedPath={dialog.SelectedPath}）");
         if (dialog.ShowDialog() != true) return [];
 
         var results = dialog.SelectedPaths.Where(f => f.Contains(Path.DirectorySeparatorChar)).Select(PathUtils.AddSlashSuffix).ToList();
-        Logger.Info($"选择文件夹弹窗返回：{results.Join(",")}");
+        if (logPaths) Logger.Info($"选择文件夹弹窗返回：{results.Join(",")}");
         return results;
     }
 

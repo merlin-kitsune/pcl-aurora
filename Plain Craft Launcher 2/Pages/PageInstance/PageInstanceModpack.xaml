@@ -49,8 +49,11 @@
                         <local:MyButton x:Name="BtnConfig" Text="整合包配置" Margin="5,0" Padding="4,0" />
                         <local:MyButton x:Name="BtnAssociate" Text="关联原包" Margin="5,0" Padding="4,0" />
                         <local:MyButton x:Name="BtnRestore" Text="还原更新" Margin="5,0" Padding="4,0" Visibility="Collapsed" />
-                        <local:MyButton x:Name="BtnBackups" Text="备份目录" Margin="5,0" Padding="4,0" Visibility="Collapsed" />
                     </UniformGrid>
+                    <StackPanel Orientation="Horizontal" Margin="15,9,15,0" HorizontalAlignment="Right">
+                        <local:MyButton x:Name="BtnWorldBackups" Text="存档备份目录" Padding="10,0" Visibility="Collapsed" />
+                        <local:MyButton x:Name="BtnBackups" Text="更新回滚目录" Margin="10,0,0,0" Padding="10,0" Visibility="Collapsed" />
+                    </StackPanel>
                     <Grid x:Name="PanVersions" Margin="15,10,15,0" Height="35" Visibility="Collapsed">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />

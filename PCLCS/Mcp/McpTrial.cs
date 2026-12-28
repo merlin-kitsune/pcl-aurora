@@ -17,7 +17,8 @@ public static class McpTrial {
         var buffer = new byte[131072];
         foreach (var file in info.Files) {
             token.ThrowIfCancellationRequested();
-            if (file.Path.Split('/')[0] is not ("mods" or "resourcepacks" or "datapacks" or "shaderpacks" or "global_data_packs" or "config" or "defaultconfigs"))
+            if (file.Path.Split('/')[0] is not ("mods" or "resourcepacks" or "datapacks" or "shaderpacks" or "global_data_packs" or "config" or "defaultconfigs") &&
+                !McpExport.IsImportantFile(file.Path))
                 throw new InvalidDataException("超出测试文件范围。");
             string path = ModpackPaths.At(root, file.Path);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -124,8 +125,14 @@ public static class McpTrial {
             var deadline = TimeSpan.FromMinutes(!probe ? 3 : modded ? 10 : 5);
             while (!game.WaitForExit(250)) {
                 token.ThrowIfCancellationRequested();
-                game.Refresh();
-                bool window = game.MainWindowHandle != IntPtr.Zero && game.Responding;
+                bool window;
+                try {
+                    game.Refresh();
+                    window = game.MainWindowHandle != IntPtr.Zero && game.Responding;
+                } catch (InvalidOperationException) when (game.HasExited) {
+                    // Java 可能在 WaitForExit 返回后、查询窗口前退出。仍需收尾并分析退出码和日志。
+                    break;
+                }
                 responding |= window;
                 int signal = Volatile.Read(ref phase);
                 if (window && signal > reached) {

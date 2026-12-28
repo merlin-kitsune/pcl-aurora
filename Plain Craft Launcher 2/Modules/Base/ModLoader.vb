@@ -143,6 +143,7 @@ Public Module ModLoader
         ''' <summary>
         ''' 加载器的执行进度，为 0 至 1 的小数。
         ''' </summary>
+        Friend Property PackStatus As ModpackProgress
         Public Overridable Property Progress As Double
             Get
                 Select Case State
@@ -653,7 +654,7 @@ Restart:
         Public Shared Sub GetLoaderList(Loader As Object, ByRef List As List(Of LoaderBase), Optional RequireShow As Boolean = True)
             For Each SubLoader In Loader.Loaders
                 If SubLoader.Show OrElse Not RequireShow Then List.Add(SubLoader)
-                If GeneralUtils.IsGenericInstanceOf(SubLoader, GetType(LoaderCombo(Of ))) Then GetLoaderList(SubLoader, List)
+                If GeneralUtils.IsGenericInstanceOf(SubLoader, GetType(LoaderCombo(Of ))) Then GetLoaderList(SubLoader, List, RequireShow)
             Next
         End Sub
         ''' <summary>
@@ -689,6 +690,7 @@ Restart:
             Dim NewProgress As Double = LoaderTaskbarProgressGet()
             '若单个任务已中止，或全部任务已完成，则刷新并移除
             For Each Task In LoaderTaskbar
+                If Task.PackStatus IsNot Nothing AndAlso Not Task.PackStatus.FinalPublished Then Continue For
                 If LoaderTaskbar.All(Function(l) l.State <> LoadState.Loading) OrElse
                    (Task.State = LoadState.Waiting OrElse Task.State = LoadState.Canceled) Then
                     FrmSpeedLeft?.TaskRefresh(Task)
@@ -724,7 +726,7 @@ Restart:
     Public Function LoaderTaskbarProgressGet() As Double
         Try
             If Not LoaderTaskbar.Any Then Return 1
-            Return LoaderTaskbar.Select(Function(l) l.Progress).Average().Clamp(0, 1)
+            Return LoaderTaskbar.Select(Function(l) If(l.PackStatus Is Nothing, l.Progress, l.PackStatus.Current.Overall)).Average().Clamp(0, 1)
         Catch ex As Exception
             Logger.Error(ex, "获取任务栏进度出错")
             Return 0.5

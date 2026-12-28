@@ -218,7 +218,7 @@ public static class ModpackArchive {
     public static string Download(string address, string destination, CancellationToken token) =>
         Download(address, destination, token, null);
 
-    public static string Download(string address, string destination, CancellationToken token, Action<double>? onProgress) {
+    public static string Download(string address, string destination, CancellationToken token, Action<double>? onProgress, Action<long, long>? bytes = null) {
         if (!ValidUrl(address)) throw new InvalidDataException("请提供 HTTP 或 HTTPS 整合包直链。");
         var url = new Uri(address);
         bool created = false;
@@ -273,6 +273,7 @@ public static class ModpackArchive {
                         }
                         if (output.Length + n > (8L << 30)) throw new IOException("整合包直链文件超过 8 GB。");
                         output.Write(buffer, 0, n);
+                        bytes?.Invoke(output.Length, totalLength);
                         if (totalLength > 0) onProgress?.Invoke((double)output.Length / totalLength);
                     }
                     if (headRead < 4 || !IsZipMagic(head, headRead)) {

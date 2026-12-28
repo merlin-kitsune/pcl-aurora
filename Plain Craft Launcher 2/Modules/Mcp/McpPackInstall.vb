@@ -60,7 +60,9 @@ Namespace Mcp
                         End Sub)
                     Dim Job As New LoaderCombo(Of Integer)("整合包安装：" & Name, {DirectCast(Stepper, LoaderBase)}) With {.OnStateChanged = AddressOf LoaderStateChangedHintOnly}
                     Invocation.CheckConnection()
+                    Stepper.PackStatus = New ModpackProgress With {.Settled = Function() Entry.IsSettled(), .Source = Source}
                     Job.Start(1)
+                    Stepper.PackStatus.Attach(Job)
                     LoaderTaskbarAdd(Job)
                     Dim Result = McpTasks.Submitted(Job, Entry)
                     Result("instanceName") = Name
@@ -84,8 +86,9 @@ Namespace Mcp
                     Entry.Stage = "download"
                     Archive = Temp & "pack" & Path.GetExtension(Release.FileName)
                     Dim Download = Release.ToNetFile(Archive, ResourceVersion.DownloadReason.Standalone)
-                    ModpackManager.RunStep(New LoaderDownload("下载整合包", {Download}), Token)
+                    ModpackManager.RunStep(New LoaderDownload("下载整合包", {Download}), Token, Owner:=Worker, UntilProgress:=0.15)
                 End If
+                Worker.PackStatus.Report("解析整合包")
                 Entry.Stage = "manifest"
                 Dim Info = ModpackArchive.Read(Archive, AddressOf ModpackManager.ResolvePackFiles, Source, Token)
                 If Source IsNot Nothing AndAlso Source.Platform <> Info.Format Then Throw New InvalidDataException("整合包来源与格式不符。")
@@ -102,7 +105,8 @@ Namespace Mcp
                     Files.Add(New NetFile(Urls, Dest, New FileChecker With {.Hash = Item.Hash}, True))
                 Next
                 Entry.Stage = "download"
-                If Files.Count > 0 Then ModpackManager.RunStep(New LoaderDownload("下载整合包资源", Files), Token)
+                Worker.PackStatus.Report("等待资源下载")
+                If Files.Count > 0 Then ModpackManager.RunStep(New LoaderDownload("下载整合包资源", Files), Token, Owner:=Worker, UntilProgress:=0.5)
                 Worker.Progress = 0.5
                 Entry.Stage = "install"
                 Token.ThrowIfCancellationRequested()
@@ -111,10 +115,12 @@ Namespace Mcp
                 If Directory.Exists(Temporary) Then Throw New IOException("安装目录已存在。")
                 Stage = Directory.CreateDirectory(Temporary).FullName
                 Dim Folder = Directory.CreateDirectory(Path.Combine(Stage, "versions", Name)).FullName & Path.DirectorySeparatorChar
-                McpPackTest.InstallGame(Info, Folder, Name, Token)
+                Worker.PackStatus.Report("准备游戏和加载器")
+                McpPackTest.InstallGame(Info, Folder, Name, Token, Worker)
                 Worker.Progress = 0.8
                 Entry.Stage = "verify"
-                McpPackFiles.Populate(Info, Archive, Folder, Paths, Token)
+                McpPackFiles.Populate(Info, Archive, Folder, Paths, Token,
+                    Sub(stageName, done, total) Worker.PackStatus.Report(stageName, done, total))
                 Dim Ini = Path.Combine(Folder, "PCL", "Setup.ini")
                 WriteIni(Ini, "VersionArgumentIndie", 1)
                 WriteIni(Ini, "VersionArgumentIndieV2", True)
@@ -124,6 +130,7 @@ Namespace Mcp
                 End If
                 File.Delete(Path.Combine(Folder, ".pclignore"))
                 Entry.Stage = "publish"
+                Worker.PackStatus.Report("提交安装记录")
                 Dim Result = JObject.FromObject(New With {.instanceName = Name, .instanceId = McpServer.InstanceId(Target & Path.DirectorySeparatorChar),
                     .minecraft = Info.Game, .loader = Info.Loader, .loaderVersion = Info.LoaderVersion, .format = Info.Format,
                     .files = Info.Files.Where(Function(f) f.Selected).Count(), .tracked = Source IsNot Nothing})
@@ -131,6 +138,7 @@ Namespace Mcp
                     Destination(Root, Name)
                     Directory.CreateDirectory(Path.GetDirectoryName(Target))
                     Token.ThrowIfCancellationRequested()
+                    Worker.PackStatus.BeginCommit(Token)
                     Directory.Move(Folder.TrimEnd(Path.DirectorySeparatorChar), Target)
                     Entry.Committed = True
                     Entry.Report = Result

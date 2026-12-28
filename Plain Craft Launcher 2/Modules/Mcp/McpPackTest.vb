@@ -26,7 +26,7 @@ Namespace Mcp
                 "不会复制账号或存档。"
             If Mode <> "verify" Then Prompt &= "可能下载游戏并运行第三方安装器。"
             If Mode = "menu" OrElse Mode = "world" Then Prompt &= "将加载 PCL 测试组件检查游戏状态。测试结束会清理临时目录及测试存档。"
-            If Mode <> "verify" AndAlso Mode <> "install" Then Prompt &= vbCrLf & "将运行包内 Mod，拥有当前用户权限。临时目录不是安全沙箱。只测试可信内容，检查后将自动关闭测试游戏及其启动的 Java 子进程。"
+            If Mode <> "verify" AndAlso Mode <> "install" Then Prompt &= vbCrLf & "将运行包内 Mod 和脚本，拥有当前用户权限。临时目录不是安全沙箱。只测试可信内容，检查后将自动关闭测试游戏及其启动的 Java 子进程。"
             Return McpActions.Confirm(Prompt, Invocation,
                 Function()
                     Dim Status As New McpTasks.Record With {.Stage = "verify", .Cooperative = True}
@@ -136,7 +136,7 @@ Namespace Mcp
             Status.Stage = "complete"
         End Sub
 
-        Friend Function InstallGame(Info As ModpackInfo, Folder As String, Name As String, Token As CancellationToken) As McInstance
+        Friend Function InstallGame(Info As ModpackInfo, Folder As String, Name As String, Token As CancellationToken, Optional Owner As LoaderBase = Nothing) As McInstance
             Dim Game As New McVersion(Info.Game)
             If Info.Loader <> "" Then Game.ModLoaderVersions.Add(CType([Enum].Parse(GetType(ModLoaders), Info.Loader), ModLoaders), Info.LoaderVersion)
             Dim Entry = GameVersions().FirstOrDefault(Function(v) CStr(v("id")) = Info.Game)
@@ -150,7 +150,7 @@ Namespace Mcp
             Dim Build As New McInstallRequest With {.NewInstanceName = Name, .InstanceFolder = Folder, .IsIntermediateOutput = True,
                 .Components = New McComponents(Info.Game, Game.ModLoaderVersions), .MinecraftJson = CStr(Entry("url")),
                 .ForgeEntry = Selected?.Forge, .NeoForgeEntry = Selected?.NeoForge, .LiteLoaderEntry = Selected?.LiteLoader}
-            ModpackManager.RunStep(New LoaderCombo(Of String)("安装游戏和加载器", McInstallLoadersGet(Build)), Token, Folder)
+            ModpackManager.RunStep(New LoaderCombo(Of String)("安装游戏和加载器", McInstallLoadersGet(Build)), Token, Folder, Owner, 0.8)
             Dim Trial = New McInstance(Folder).PrepareManagement(Token)
             If Trial.State = McInstance.McInstanceState.Error OrElse Not File.Exists(Folder & Name & ".jar") OrElse
                 Not Configs.McInstallManifest.Get(Trial.Config).Components.IsEquivalentTo(Build.Components) Then

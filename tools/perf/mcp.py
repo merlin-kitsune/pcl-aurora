@@ -312,17 +312,30 @@ alias = Path("game/versions/link")
 outside = Path("downloads-elsewhere").resolve()
 outside.mkdir()
 _winapi.CreateJunction(str(outside), str(alias.absolute()))
+kube_external = Path("kube-external").resolve()
+(kube_external / "server_scripts").mkdir(parents=True)
+(kube_external / "server_scripts/demo.js").write_text("test", encoding="utf8")
+(kube_external / "demo.js").write_text("test", encoding="utf8")
+kube_links = [Path("kube-linked-root/kubejs"), Path("kube-linked-sub/kubejs/server_scripts")]
+for link in kube_links:
+    link.parent.mkdir(parents=True)
+    _winapi.CreateJunction(str(kube_external), str(link.absolute()))
 
 with ThreadingHTTPServer(("127.0.0.1", 0), Local) as server:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     os.environ["BENCH_URL"] = f"http://127.0.0.1:{server.server_port}"
     os.environ["NO_PROXY"] = "127.0.0.1,localhost"
     try:
-        subprocess.run(["src/Plain Craft Launcher 2/bin/Plain Craft Launcher 2.exe"], check=True, timeout=170)
+        # MRPACK 和普通 ZIP 各执行一轮 Java 窗口、超时、诊断与退出测试。
+        limit = 340 if os.environ.get("PCL_PERF_MCP_JAVA") == "1" else 170
+        subprocess.run(["src/Plain Craft Launcher 2/bin/Plain Craft Launcher 2.exe"], check=True, timeout=limit)
     finally:
         server.shutdown()
         assert alias.is_junction() and alias.resolve() == outside
         alias.rmdir()
+        for link in kube_links:
+            assert link.is_junction() and link.resolve() == kube_external
+            link.rmdir()
     assert Path("download/demo.zip").read_bytes() == payload
     for product in ("PCL Aurora", "PCL Reborn"):
         assert not list(Path(product).rglob("*.key"))

@@ -366,6 +366,34 @@ class Local(BaseHTTPRequestHandler):
     def do_GET(self):
         key = self.path.split("?")[0].strip("/")
         scenario = self.path.partition("?")[2]
+        if key == "404-not-found":
+            self.send_error(404)
+            return
+        if key in ("resume-last", "resume-two", "resume-full", "resume-no-range", "resume-empty"):
+            if key == "resume-empty":
+                if self.headers.get("Range") or getattr(self.server, "empty_sent", False):
+                    self.send_response(204)
+                    self.send_header("Content-Length", "1")
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    self.close_connection = True
+                    return
+                self.server.empty_sent = True
+            if key == "resume-no-range" and (self.headers.get("Range") or getattr(self.server, "retry_sent", False)):
+                return self.reply(b"0123456789ABCDEF" * 70000, "application/octet-stream")
+            if key == "resume-no-range":
+                self.server.retry_sent = True
+            data = b"0123456789ABCDEF" * 70000
+            if self.headers.get("Range") or key == "resume-full":
+                self.reply_range(data, "application/octet-stream")
+            else:
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Connection", "close")
+                self.end_headers()
+                self.wfile.write(data[:-1 if key in ("resume-last", "resume-empty") else -2])
+                self.close_connection = True
+            return
         if key == "v2/project/testpack/version":
             docs = []
             for i in [1, 2]:
@@ -376,12 +404,15 @@ class Local(BaseHTTPRequestHandler):
                                  files=[dict(primary=False, filename="server.zip"),
                                         dict(primary=True, filename=f"v{i}.mrpack", url=base + f"/v{i}.mrpack",
                                              size=len(raw), hashes=dict(sha1=sha(raw)))]))
+            docs.extend([dict(docs[0], name=None), dict(docs[0], version_type=None), dict(docs[0], game_versions=None)])
             return self.reply(json.dumps(docs).encode(), "application/json")
         if key == "v1/mods/22/files":
             data = [dict(id=12345, gameId=432, modId=22, displayName="v1", fileName="test.zip", fileLength=100,
                          fileDate="2025-02-02T00:00:00Z", releaseType=1, gameVersions=["1.21.4", "Forge"],
                          downloadCount=1, hashes=[dict(algo=1, value="a"*40)], dependencies=[], isServerPack=False)]
-            return self.reply(json.dumps(dict(data=data, pagination=dict(totalCount=1))).encode(), "application/json")
+            data.extend([{k: v for k, v in data[0].items() if k != "gameId"}, dict(data[0], gameVersions=None),
+                         dict(data[0], hashes=[{}]), dict(data[0], dependencies=[{}])])
+            return self.reply(json.dumps(dict(data=data, pagination=dict(totalCount=len(data)))).encode(), "application/json")
         if key == "redirect-308/v2.mrpack":
             self.send_response(308)
             self.send_header("Location", base + "/v2.mrpack")
@@ -465,6 +496,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Local) as server:
     base = os.environ["BENCH_URL"] = f"http://127.0.0.1:{server.server_port}"
     os.environ["NO_PROXY"] = "127.0.0.1,localhost"
     alias = root.parent / "alias"
+    linked = root.parent / "linked-world"
+    linked.mkdir()
+    linked_path = linked / "saves"
+    _winapi.CreateJunction(str((root / "saves").resolve()), str(linked_path.absolute()))
     _winapi.CreateJunction(str(root.resolve()), str(alias.absolute()))
     try:
         subprocess.run([str(Path("src/Plain Craft Launcher 2/bin/Plain Craft Launcher 2.exe").resolve())],
@@ -473,6 +508,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Local) as server:
         server.shutdown()
         assert alias.is_junction() and alias.resolve() == root.resolve()
         alias.rmdir()
+        assert linked_path.is_junction() and linked_path.resolve() == (root / "saves").resolve()
+        linked_path.rmdir()
     assert ("resource", "/v1/mods/files") in seen and ("resource", "/v2/version_files/update_individual") in seen
     for key, (name, *_) in kinds.items():
         assert (root / name / "renamed.zip").read_bytes() == new[key]

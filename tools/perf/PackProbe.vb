@@ -991,6 +991,45 @@ Friend Module PerfProbe
         Mark("cross-platform version comparer and anti-downgrade OK")
     End Sub
 
+    Private Sub CheckModSearchVersion()
+        Dim Previous = DlClientListLoader.Output
+        Dim Cached = Settings.Get(Of String)("ToolUpdateReleaseLast")
+        Try
+            DlClientListLoader.Output = Nothing
+            Settings.Set("ToolUpdateReleaseLast", "26.4")
+            Dim ModPage As PageResource = (New PageDownloadMod()).Content
+            Dim Versions = ModPage.TextSearchVersion
+            Versions.ApplyTemplate()
+            Dim Count = Versions.Items.Count
+            Dim First = Function() CStr(DirectCast(Versions.Items(1), MyComboBoxItem).Content)
+            ModPage.RefreshModVersion()
+            Require(First() = "26.4.1" AndAlso Versions.Items.Count = Count + 1, "patch fallback")
+            Versions.SelectedIndex = 1
+            Dim Request = ModPage.Loader.StartGetInput()
+            Require(Request.GameVersion = "26.4.1" AndAlso Request.GetCurseForgeAddress("", False).Contains("&gameVersion=26.4.1") AndAlso
+                Request.GetModrinthAddress("", False).Contains("versions:'26.4.1'"), "Mod patch search request " & Versions.Text)
+            Settings.Set("ToolUpdateReleaseLast", "26.4.2")
+            DlClientListLoader.Output = New DlClientListResult With {
+                .Value = JObject.FromObject(New With {.latest = New With {.release = "26.4.10", .snapshot = "26.5-rc-1"}})}
+            ModPage.RefreshModVersion()
+            Require(First() = "26.4.10" AndAlso Versions.Text = "26.4.1", "numeric patch ordering and preserved filter")
+            Versions.Text = "26.4"
+            ModPage.RefreshModVersion()
+            Require(Versions.Items.Count = Count + 1 AndAlso ModPage.Loader.StartGetInput().GameVersion = "26.4", "manual Mod version")
+            Dim Offline As New PageResource With {.PageType = ResourceTypes.Mod}
+            DlClientListLoader.Output = Nothing
+            Offline.RefreshModVersion()
+            Require(CStr(DirectCast(Offline.TextSearchVersion.Items(1), MyComboBoxItem).Content) = "26.4.2", "cached patch")
+            Dim Other As New PageResource With {.PageType = ResourceTypes.Shader}
+            Other.RefreshModVersion()
+            Require(Other.TextSearchVersion.Items.Count = Count, "non-Mod filter unchanged")
+            Mark("Mod search exact latest patch, offline cache and manual version OK")
+        Finally
+            DlClientListLoader.Output = Previous
+            Settings.Set("ToolUpdateReleaseLast", Cached)
+        End Try
+    End Sub
+
     Private Async Sub MainRun()
         Try
             Dim Instance As New McInstance(Home & "game\versions\packs") With {.Version = New McVersion("1.21.1")}
@@ -999,6 +1038,7 @@ Friend Module PerfProbe
             PageInstanceLeft.Instance = Instance
             Settings.Entries("SystemDebugSkipCopy").Set(True, Nothing)
             CheckVersionComparer()
+            CheckModSearchVersion()
             '取消还在等待前置任务的下载时，文件尚未登记到管理器。
             Dim Unstarted As New LoaderDownload("waiting", {New NetFile({Url & "/resource"}, Home & "never.zip")})
             Dim Before = NetManager.FileRemain
@@ -1013,6 +1053,36 @@ Friend Module PerfProbe
                     NetManager.FileRemain = Before, "download revived after parent cancellation")
             Mark("cancel before registration and after deduplication OK")
             Await MainPage(Instance)
+            Dim sensitive As New NetSource With {.Url = "https://user:pass@example.com/file?token=sample"}
+            Require(sensitive.LogAddress = "https://example.com/…", "signed addresses")
+            sensitive.Url = "https://example.com/t/private-token/pack.zip"
+            Require(sensitive.LogAddress = "https://example.com/…" AndAlso sensitive.Url.Contains("private-token"), "signed path")
+            Dim Limit = Settings.Get(Of Integer)("ToolDownloadThread")
+            Try
+                Settings.Entries("ToolDownloadThread").Set(0, Nothing)
+                For Each PathPart In {"resume-full", "resume-two", "resume-last", "resume-no-range", "resume-backup"}
+                    Dim Target = Home & PathPart & ".part"
+                    Dim sources = If(PathPart = "resume-backup", {Url & "/404-not-found", Url & "/resume-full"}, {Url & "/" & PathPart})
+                    Dim Item As New NetFile(sources, Target, New FileChecker With {.Hash = "365a47fc50e609d87d069813987adb8b96982781"})
+                    Using Deadline As New CancellationTokenSource(13000)
+                        Await Task.Run(Sub() ModpackManager.RunStep(New LoaderDownload("下载变更资源", {Item}), Deadline.Token))
+                    End Using
+                    Require(ModpackArchive.VerifyHash(Target, "365a47fc50e609d87d069813987adb8b96982781"), "续传内容不符")
+                Next
+                Dim emptyTail As New NetFile({Url & "/resume-empty"}, Home & "empty.part", New FileChecker With {.Hash = "365a47fc50e609d87d069813987adb8b96982781"})
+                Using deadline As New CancellationTokenSource(13000)
+                    Dim failedEmpty As Boolean
+                    Try
+                        Await Task.Run(Sub() ModpackManager.RunStep(New LoaderDownload("空尾响应", {emptyTail}), deadline.Token))
+                    Catch ex As Exception When Not deadline.IsCancellationRequested AndAlso Not TypeOf ex Is OperationCanceledException
+                        failedEmpty = True
+                    End Try
+                    Require(failedEmpty AndAlso Not File.Exists(Home & "empty.part"), "空尾响应未及时失败")
+                End Using
+            Finally
+                Settings.Entries("ToolDownloadThread").Set(Limit, Nothing)
+            End Try
+            Mark("完整下载、尾部 2/1 字节续传、无 Range 与 404 备用源校验通过")
             Await CheckIncompatible(Instance)
             Await ExerciseFailures(Instance)
             Await ExitDuringInstall(Instance)

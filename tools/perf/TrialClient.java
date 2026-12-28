@@ -16,6 +16,11 @@ public final class TrialClient {
         }
         if ("timeout".equals(args[0])) System.out.println("optional ClassNotFoundException");
         if ("early".equals(args[0])) {
+            // 等启动器开始本轮窗口轮询后再退出，覆盖进程恰好在检查窗口前结束的情况。
+            for (int n = 0; !Files.exists(Path.of("poll-started")); n++) {
+                if (n >= 500) throw new IllegalStateException("window poll did not start");
+                Thread.sleep(10);
+            }
             System.err.println("WARN optional: ClassNotFoundException");
             return;
         }
@@ -39,6 +44,30 @@ public final class TrialClient {
             Files.createDirectories(Path.of("crash-reports"));
             Files.writeString(Path.of("crash-reports", "crash-dispatch.txt"),
                 "net.neoforged.fml.ModLoadingException: Test (support) encountered an error while dispatching event private-token");
+            System.exit(1);
+        }
+        if (args[0].startsWith("dispatch-")) {
+            String id = "dispatch-unmapped".equals(args[0]) ? "unmapped" : "dispatch_primary";
+            String error = "java.lang.NoClassDefFoundError";
+            if ("dispatch-registry".equals(args[0])) error = "java.util.NoSuchElementException";
+            else if ("dispatch-unmapped".equals(args[0])) error = "java.lang.ClassNotFoundException";
+            else if ("dispatch-wrapped".equals(args[0])) error = "java.lang.RuntimeException: java.lang.NoSuchMethodError";
+            String event = "encountered an error while dispatching the registry event";
+            if ("dispatch-registry".equals(args[0])) event = "has failed to load correctly";
+            else if ("dispatch-unmapped".equals(args[0])) event = "has class loading errors";
+            Files.createDirectories(Path.of("logs"));
+            Files.writeString(Path.of("logs", "latest.log"),
+                "WARN optional: ClassNotFoundException in port.jar\r\n" +
+                ("dispatch-direct".equals(args[0]) ?
+                    "net.neoforged.fml.ModLoadingException: First (secondary) encountered an error while dispatching event\r\n" +
+                    "x".repeat(3800) + "\r\n" : "") +
+                "net.neoforged.fml.ModLoadingException: Mod loading has failed\r\n" +
+                "\tSuppressed: net.neoforged.fml.ModLoadingException: Loading errors encountered:\r\n" +
+                "\t- Example (" + id + ") " + event + "\r\n" +
+                "\t  " + error + ": private-token\r\n\r\n" +
+                "\tSuppressed: net.neoforged.fml.ModLoadingException: Loading errors encountered:\r\n" +
+                "\t- Other (secondary) encountered an error while dispatching the registry event\r\n" +
+                "\t  java.lang.NullPointerException: unbound registry value in port.jar");
             System.exit(1);
         }
         if ("crash".equals(args[0])) {

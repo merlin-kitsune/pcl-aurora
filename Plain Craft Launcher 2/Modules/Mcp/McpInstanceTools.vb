@@ -130,34 +130,48 @@ Namespace Mcp
         End Function
 
         Friend Function ExportPack(Args As JObject, Invocation As McpInvocation) As JObject
+            '与手动导出不含启动器的整合包一致，两种扩展名共用 Modrinth 清单和 overrides。
+            Dim PackFormat = If(CStr(Args("format")), "mrpack")
+            Dim FormatName As String
+            Select Case PackFormat
+                Case "mrpack"
+                    FormatName = "Modrinth 整合包文件"
+                Case "zip"
+                    FormatName = "普通 ZIP 压缩文件"
+                Case Else
+                    Throw New McpToolException("仅支持 mrpack 和 zip 两种导出格式。")
+            End Select
             Dim Target As New TargetInstance(Args, Invocation.Token)
             Dim Game = Target.Loaded.Version
             If Game.ModLoaders.HasFlagF(ModLoaders.LiteLoader) OrElse Game.ModLoaderVersions.Values.Any(Function(v) String.IsNullOrWhiteSpace(v) OrElse v = "未知版本") Then
                 Throw New McpToolException("无法完整记录加载器版本，请使用手动导出。")
             End If
-            Dim Plan As New McpExport(Target.Instance.PathVersion, Game, CStr(Args("preset")), Invocation.Token)
+            Dim Preset = If(CStr(Args("preset")), "configured")
+            Dim Plan As New McpExport(Target.Instance.PathVersion, Game, Preset, Invocation.Token)
             If Plan.Count = 0 Then Throw New McpToolException("该预设没有可导出的资源文件。")
             Dim PackName = Target.Instance.Name
             Dim Index = PageInstanceExport.BuildIndex(Game, PackName, If(CStr(Args("packVersion")), "1.0.0"), "", New JArray)
-            Dim Prompt = $"允许 Agent 导出「{PackName}」为离线整合包吗？" & vbCrLf &
+            Dim Prompt = $"允许 Agent 将「{PackName}」导出为离线整合包吗？" & vbCrLf &
+                $"导出格式：{FormatName}（.{PackFormat}），使用 Modrinth 清单。" & vbCrLf &
                 $"{Plan.Summary}（共 {Plan.Count} 个文件，{Plan.Bytes / 1048576:F1} MB）" & vbCrLf &
-                If(CStr(Args("preset")) = "configured", "包含 config、defaultconfigs 中的配置，可能含个人信息，请检查后再分享。", "不含配置。") &
+                If(Plan.SkippedKubeJs > 0, $"因隐私或大小限制跳过了 {Plan.SkippedKubeJs} 项 KubeJS 内容，整合包功能可能不完整。" & vbCrLf, "") &
+                If(Preset = "configured", "包含整合包重要数据和筛选后的 Mod 设置。脚本会在游戏中执行，文件可能含个人信息，请检查后再分享。", "不含配置。") &
                 "不含存档、账号目录和启动器。分享前请检查分发许可。"
             Return McpActions.Confirm(Prompt, Invocation,
                 Function()
                     Target.CheckOnUi()
-                    Dim Output = Dialogs.SaveFile("选择整合包导出位置", PackName, Nothing, {("mrpack", "Modrinth 整合包文件")})
+                    Dim Output = Dialogs.SaveFile("选择整合包导出位置", PackName, Nothing, {(PackFormat, FormatName)})
                     McpActions.Guard(Invocation.Token)
                     If String.IsNullOrWhiteSpace(Output) Then Throw New McpToolException("玩家取消了导出。")
-                    If Not Path.GetExtension(Output).Equals(".mrpack", StringComparison.OrdinalIgnoreCase) OrElse
-                       File.Exists(Output) OrElse Directory.Exists(Output) Then Throw New McpToolException("请选择新的 .mrpack 文件。")
+                    If Not Path.GetExtension(Output).Equals("." & PackFormat, StringComparison.OrdinalIgnoreCase) OrElse
+                       File.Exists(Output) OrElse Directory.Exists(Output) Then Throw New McpToolException($"请选择新的 .{PackFormat} 文件。")
                     Target.CheckOnUi()
                     Dim Entry As New McpTasks.Record With {.Output = Output, .ArtifactId = Guid.NewGuid().ToString("N"), .Stage = "export", .Cooperative = True}
                     Dim Steps As New List(Of LoaderBase) From {
                         New LoaderTask(Of Integer, Integer)("写入整合包",
                             Sub(Worker)
                                 Entry.Run(Worker, Sub(Token) Entry.Digest = Plan.Save(Output, Index, Token, Sub(value) Worker.Progress = value))
-                                Entry.Report = JObject.FromObject(New With {.artifactId = Entry.ArtifactId, .files = Plan.Count})
+                                Entry.Report = JObject.FromObject(New With {.artifactId = Entry.ArtifactId, .format = PackFormat, .files = Plan.Count, .skippedKubeJs = Plan.SkippedKubeJs})
                             End Sub)}
                     Dim Job As New LoaderCombo(Of Integer)("导出整合包：" & PackName, Steps) With {.OnStateChanged = AddressOf LoaderStateChangedHintOnly}
                     Invocation.CheckConnection()
@@ -176,7 +190,9 @@ Namespace Mcp
                     FrmMain.BtnExtraDownload.ShowRefresh()
                     FrmMain.BtnExtraDownload.Ribble()
                     Dim Result = McpTasks.Submitted(Job, Entry)
+                    Result("format") = PackFormat
                     Result("files") = Plan.Count
+                    Result("skippedKubeJs") = Plan.SkippedKubeJs
                     Result("artifactId") = Entry.ArtifactId
                     Return Result
                 End Function)

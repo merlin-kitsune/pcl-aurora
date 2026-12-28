@@ -111,12 +111,17 @@ if os.environ.get("PCL_PERF_MCP") == "1":
          ('Request.NewInstanceName & " 安装", McInstallLoadersGet(Request, CreatedSharedManagedFiles)', 'Request.NewInstanceName & " 安装", McpProbe.Install(Job:=Request)'),
          ('TaskId = Loader.Uuid', 'TaskId = Loader.Uuid\n            LoaderTaskbarAdd(Loader)\n            Return True'))
     edit("Modules/Mcp/McpInstanceTools.vb",
-         ('Dialogs.SaveFile("选择整合包导出位置", PackName, Nothing, {("mrpack", "Modrinth 整合包文件")})', 'McpProbe.SaveTarget'),
+         ('Dialogs.SaveFile("选择整合包导出位置", PackName, Nothing, {(PackFormat, FormatName)})', 'McpProbe.ExportPath(PackFormat, FormatName)'),
          ("FrmMain.BtnExtraDownload.ShowRefresh()", ""),
          ("FrmMain.BtnExtraDownload.Ribble()", ""))
     edit("../PCLCS/Mcp/McpTrial.cs",
          ("while (!game.WaitForExit(250)) {",
-          'if (command.Contains("timeout")) deadline = TimeSpan.FromMilliseconds(900);\n            while (!game.WaitForExit(250)) {'))
+          """if (command.Contains("timeout")) deadline = TimeSpan.FromMilliseconds(900);
+            while (!game.WaitForExit(250)) {
+                if (command.Contains("early")) {
+                    File.WriteAllText(Path.Combine(root, "poll-started"), "");
+                    if (!game.WaitForExit(5000)) throw new TimeoutException("trial process did not exit");
+                }"""))
     edit("Modules/Mcp/McpPackTest.vb", ('Dim Outcome = Launch(Trial, Folder, Mode, Info, Status, Token)', 'Dim Outcome = McpProbe.TrialWindow(Folder, Mode, Info, Token)'))
     edit("Modules/Mcp/McpPackInstall.vb",
          ("Archive = ModpackManager.SelectFile()", "Archive = McpProbe.LocalPack"),
@@ -159,6 +164,7 @@ if packs:
     manager = root / main / 'Modules/Minecraft/ModpackManager.vb'
     manager.write_text(manager.read_text("utf-8").replace("DlModRequest(", "ModpackProbe.Api(")
                        .replace("MyMsgBox(", "ModpackProbe.Prompt(")
+                       .replace("MyMsgPack.Choose(", "ModpackProbe.Choose(")
                        .replace("LoaderFolderRun(McInstanceListLoader, McFolderSelected, LoaderFolderRunType.ForceRun, MaxDepth:=1, ExtraPath:=", "'"),
                        encoding="utf-8")
     edit("Modules/Minecraft/ModpackManager.vb",

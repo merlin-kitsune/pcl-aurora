@@ -149,6 +149,7 @@ Public Module ModMain
         [Select]
         Input
         Login
+        Pack
     End Enum
 
     ''' <summary>
@@ -281,6 +282,8 @@ Public Module ModMain
                         FrmMain.PanMsg.Children.Add(New MyMsgSelect(TargetMsgBox))
                     Case MyMsgBoxType.Text
                         FrmMain.PanMsg.Children.Add(New MyMsgText(TargetMsgBox))
+                    Case MyMsgBoxType.Pack
+                        MyMsgPack.ShowRequest(DirectCast(TargetMsgBox.Content, MyMsgPack.Request))
                     Case MyMsgBoxType.Login
                         FrmMain.PanMsg.Children.Add(New MyMsgLogin(TargetMsgBox))
                 End Select

@@ -42,6 +42,18 @@ def fixtures(jar, sha, icon):
     pack("v3", changed, {"minecraft": "1.21.4", "fabric-loader": "0.16.14"})
     mod_old = jar(**{"fabric.mod.json": {"id": "sky", "version": "1"}})
     mod_new = jar(**{"fabric.mod.json": {"id": "sky", "version": "2"}})
+    Path("sky-new.jar").write_bytes(mod_new)
+    reviewed = home.parent / "reviewed"
+    (reviewed / "mods").mkdir(parents=True)
+    (reviewed / "config").mkdir()
+    (reviewed / "config/a.cfg").write_bytes(b"old")
+    (reviewed / "config/b.cfg").write_bytes(b"old")
+    (reviewed / "mods/sky-1.jar").write_bytes(mod_old)
+    pack("review-1", {"mods/sky-1.jar": mod_old, "config/a.cfg": b"old", "config/b.cfg": b"old"}, base)
+    pack("review-2", {"config/a.cfg": b"new", "config/b.cfg": b"new"}, base, [
+        dict(path="mods/sky-2.jar", hashes={"sha1": sha(mod_new)}, downloads=["https://cdn.modrinth.com/data/xyz/versions/2/sky.jar"]),
+        dict(path="config/more.ini", env={"client": "optional"}, hashes={"sha1": sha(b"more")},
+             downloads=["https://cdn.modrinth.com/data/data/versions/2/more.ini"])])
     mod = "mods/sky-1.jar"
     source = home.parent / "origin"
     (source / "mods").mkdir(parents=True)

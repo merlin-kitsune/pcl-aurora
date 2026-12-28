@@ -83,12 +83,25 @@ internal sealed class McpTrialDiagnostics {
                     index = source.Text.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
                     if (index >= 0) break;
                 }
-                if (rule.Code == "MOD_ENTRYPOINT" && failedId.Length != 0 && index < 0) {
-                    var related = info.Files.Where(f => f.Category == "模组" && f.ModIds.Contains(failedId, StringComparer.OrdinalIgnoreCase))
-                        .Select(f => Path.GetFileName(f.Path)).Distinct(StringComparer.OrdinalIgnoreCase).Take(5).ToArray();
-                    if (related.Length > 0) return JObject.FromObject(new {
-                        code = rule.Code, message = rule.Message, suggestion = rule.Advice, source = source.Kind, relatedMods = related
-                    });
+                if (rule.Code == "MOD_ENTRYPOINT") {
+                    // NeoForge 可能先给出直接错误，再列出连锁失败。按出现顺序取第一条带 Mod ID 的明确原因。
+                    // 只从该条紧跟的异常行判断是否缺类，跳过早先可选依赖的警告。
+                    var entry = index < 0 ? Match.Empty : Regex.Match(source.Text,
+                        @"\bModLoadingException:[ \t]+(?:Loading errors encountered:[ \t]*\r?\n[ \t]*-[ \t]+)?" +
+                        @"[^\r\n]{0,512}?\(([a-z0-9_-]{2,64})\) " +
+                        @"(?:encountered an error while dispatching|has failed to load correctly|has class loading errors)[^\r\n]*" +
+                        @"(?:\r?\n[ \t]+(?:java\.lang\.RuntimeException:[ \t]+)?java\.lang\." +
+                        @"(NoClassDefFoundError|ClassNotFoundException|NoSuchMethodError|NoSuchFieldError)(?=[:\r\n]|\z))?",
+                        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                    var id = entry.Success ? entry.Groups[1].Value : index < 0 ? failedId : "";
+                    if (id.Length != 0) {
+                        var related = info.Files.Where(f => f.Category == "模组" && f.ModIds.Contains(id, StringComparer.OrdinalIgnoreCase))
+                            .Select(f => Path.GetFileName(f.Path)).Distinct(StringComparer.OrdinalIgnoreCase).Take(5).ToArray();
+                        var cause = entry.Groups[2].Success ? Rules.First(r => r.Code == "CLASS_LINKAGE") : rule;
+                        if (entry.Success || related.Length > 0) return JObject.FromObject(new {
+                            code = cause.Code, message = cause.Message, suggestion = cause.Advice, source = source.Kind, relatedMods = related
+                        });
+                    }
                 }
                 if (index < 0) continue;
                 int start = Math.Max(0, index - 1200);

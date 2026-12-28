@@ -66,8 +66,12 @@ internal static class McpTools {
             ("gameVersion", true, game), loader, ("instanceId", false, id.Item3), ("loaderVersion", true, Text(80, "^[A-Za-z0-9][A-Za-z0-9._+-]*$")));
         Add("pcl_install_resource", "确认后将指定发行文件直接安装到隔离实例。自动解析必需的 Mod 前置，不写入存档。", true, true,
             id, platform, project, version, resource);
-        Add("pcl_export_modpack", "确认后按预设导出本地离线 mrpack。mods 仅含 Mod，resources 含四类资源，configured 另含白名单配置。返回 artifactId。", true, false,
-            id, ("preset", true, Choice("resources", "mods", "configured")),
+        var exportFormat = Choice("mrpack", "zip");
+        exportFormat["default"] = "mrpack";
+        var preset = Choice("configured", "resources", "mods");
+        preset["default"] = "configured";
+        Add("pcl_export_modpack", "确认后导出离线整合包。format 可选 mrpack（默认）或 zip（普通 ZIP），均使用 Modrinth 清单。mods 仅含 Mod，resources 含四类资源，默认 configured 另含手动页默认的整合包重要数据和筛选后的 Mod 设置。返回 format 和 artifactId。", true, false,
+            id, ("preset", false, preset), ("format", false, exportFormat),
             ("packVersion", false, Text(48, "^[a-zA-Z0-9][a-zA-Z0-9._+-]*$")));
         Add("pcl_status", "查看 PCL 版本、实例加载状态、当前可见实例 ID 和本次会话的操作权限。", false, false);
         Add("pcl_list_instances", "列出当前游戏目录中的可见实例。分页从 0 开始，默认 50 条。", false, false, offset, limit);

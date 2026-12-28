@@ -45,7 +45,7 @@ Public Class PageSpeedLeft
             Else
                 '有任务，输出基本信息
                 Dim Tasks = LoaderTaskbar.Where(Function(l) l.Show).ToList() '筛选掉启动 MC 的任务（#6270）
-                Dim RawPercent As Double = If(Tasks.Any, Tasks.Select(Function(l) l.Progress).Average().Clamp(0, 1), 1)
+                Dim RawPercent As Double = If(Tasks.Any, Tasks.Select(Function(l) If(l.PackStatus Is Nothing, l.Progress, l.PackStatus.Current.Overall)).Average().Clamp(0, 1), 1)
                 Dim PredictText As String = Math.Floor(RawPercent * 100) & "." & Math.Floor((RawPercent * 100 - Math.Floor(RawPercent * 100)) * 100).ToString.EnsureLength("0", 2) & " %"
                 LabProgress.Text = If(RawPercent > 0.999999, "100 %", PredictText)
                 LabSpeed.Text = StringUtils.FormatByteSize(NetManager.Speed) & "/s"
@@ -66,9 +66,108 @@ Public Class PageSpeedLeft
             Logger.Error(ex, "任务管理右栏监视出错")
         End Try
     End Sub
+    Private Class PackCard
+        Inherits MyCard
+        Private ReadOnly Download As New TextBlock()
+        Private ReadOnly Install As New TextBlock()
+        Private ReadOnly Network As New ProgressBar()
+        Private ReadOnly Local As New ProgressBar()
+        Friend ReadOnly CloseButton As New MyButton With {.Text = "取消任务", .Height = 25, .Padding = New Thickness(6, 0, 6, 0),
+            .Margin = New Thickness(0, 7, 15, 0), .HorizontalAlignment = HorizontalAlignment.Right, .VerticalAlignment = VerticalAlignment.Top}
+
+        Friend Sub New(name As String)
+            Title = If(name.Length > 35, name.Substring(0, 32) & "…", name)
+            ToolTip = name
+            Margin = New Thickness(0, 0, 0, 15)
+            Dim panel As New StackPanel With {.Margin = New Thickness(20, 40, 20, 15)}
+            For Each row In {(Download, Network), (Install, Local)}
+                row.Item1.TextWrapping = TextWrapping.Wrap
+                row.Item1.Margin = New Thickness(0, 3, 0, 6)
+                row.Item2.Maximum = 1
+                row.Item2.Height = 5
+                row.Item2.BorderThickness = New Thickness(0)
+                row.Item2.SetResourceReference(ProgressBar.ForegroundProperty, "ColorBrush3")
+                row.Item2.SetResourceReference(ProgressBar.BackgroundProperty, "ColorBrush7")
+                row.Item2.Margin = New Thickness(0, 0, 0, 7)
+                panel.Children.Add(row.Item1)
+                panel.Children.Add(row.Item2)
+            Next
+            Children.Add(panel)
+            Children.Add(CloseButton)
+        End Sub
+
+        Private Shared Function RenderBar(bar As ProgressBar, ratio As Double, active As Boolean) As String
+            bar.IsIndeterminate = ratio < 0 AndAlso active
+            bar.Value = Math.Max(0, ratio)
+            Return If(ratio < 0, "", $"{Math.Floor(ratio * 100)}%　")
+        End Function
+
+        Friend Sub Render(job As LoaderBase)
+            Dim snap = job.PackStatus.Current
+            Dim live = job.State = LoadState.Loading OrElse job.PackStatus.Pending
+            Dim transfer = "等待解析"
+            If snap.Files > 0 Then
+                transfer = $"{snap.Group}　{snap.Finished} / {snap.Files} 项　{StringUtils.FormatByteSize(snap.Received)}"
+                If Not snap.Unknown Then transfer &= " / " & StringUtils.FormatByteSize(snap.Expected)
+                If snap.Running AndAlso live Then transfer &= "　" & StringUtils.FormatByteSize(snap.Speed) & "/s"
+                If snap.Cached > 0 Then transfer &= $"　缓存 {snap.Cached} 项"
+                If snap.Retrying > 0 AndAlso live Then transfer &= $"　重试中 {snap.Retrying} 组"
+            ElseIf snap.Stage = "等待确认" Then
+                transfer = "等待确认"
+            ElseIf snap.Total > 0 OrElse snap.Stage = "提交更新记录" OrElse snap.Stage = "核验整合包" Then
+                transfer = "无需下载"
+            End If
+            Download.Text = "下载进度　" & RenderBar(Network, snap.DownloadRatio, snap.Running AndAlso live) & transfer
+            Dim detail = snap.Stage
+            If snap.Total > 0 Then
+                detail &= If(snap.Stage = "备份存档", $"　{StringUtils.FormatByteSize(snap.Completed)} / {StringUtils.FormatByteSize(snap.Total)}",
+                    $"　{snap.Completed} / {snap.Total} 项")
+            End If
+            If job.State = LoadState.Failed Then detail = "失败 · " & detail & "　" & job.Error?.GetBaseException().Message
+            If job.State = LoadState.Canceled Then detail = If(live, "正在取消", "已取消") & " · " & detail
+            Install.Text = "安装进度　" & RenderBar(Local, snap.InstallRatio, live AndAlso Not snap.Stage.StartsWith("等待")) & detail
+            CloseButton.Text = If(live, "取消任务", "关闭")
+            CloseButton.IsEnabled = Not live OrElse (job.State = LoadState.Loading AndAlso job.PackStatus.CanCancel)
+        End Sub
+    End Class
+
+    Private ReadOnly PackCards As New Dictionary(Of LoaderBase, PackCard)
+    Private Sub RefreshPackCard(job As LoaderBase)
+        Dim card As PackCard = Nothing
+        PackCards.TryGetValue(job, card)
+        If job.State = LoadState.Finished AndAlso Not job.PackStatus.Pending Then
+            If card IsNot Nothing Then
+                PackCards.Remove(job)
+                AniDispose(card, True, AddressOf TryReturnToHome)
+            End If
+            Return
+        End If
+        If card Is Nothing Then
+            card = New PackCard(job.Name)
+            PackCards.Add(job, card)
+            FrmSpeedRight.PanMain.Children.Insert(0, card)
+            AddHandler card.CloseButton.Click, Sub()
+                If job.State = LoadState.Loading Then
+                    If Not job.PackStatus.TryRequestCancel() Then Return
+                    card.CloseButton.IsEnabled = False
+                    RunInThread(Sub() job.Cancel())
+                ElseIf Not job.PackStatus.Pending Then
+                    LoaderTaskbar.Remove(job)
+                    PackCards.Remove(job)
+                    AniDispose(card, True, AddressOf TryReturnToHome)
+                End If
+            End Sub
+        End If
+        card.Render(job)
+    End Sub
+
     Public Sub TaskRefresh(Loader As LoaderBase)
         If Loader Is Nothing OrElse Not Loader.Show Then Return
         Try
+            If Loader.PackStatus IsNot Nothing Then
+                RefreshPackCard(Loader)
+                Return
+            End If
             '获取实际加载器列表
             Dim LoaderList As List(Of LoaderBase) = CType(Loader, Object).GetLoaderList()
             If RightCards.ContainsKey(Loader.Name) Then
