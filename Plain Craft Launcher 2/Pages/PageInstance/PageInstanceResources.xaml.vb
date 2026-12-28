@@ -680,85 +680,38 @@ Install:
     ''' </summary>
     Friend Shared ReadOnly UpdatingInstanceModFolders As New ConcurrentDictionary(Of String, Byte)(StringComparer.OrdinalIgnoreCase)
     Friend Shared Function BuildUpdatedModFileName(Entry As LocalResourceFile, TranslateStyle As Integer) As String
-        '确认更新后的文件名
-        Dim OrigStem As String = PathUtils.GetFileNameWithoutExtension(Entry.ProjectVersion.FileName)
-        Dim CurrentReplaceName = OrigStem
-        Dim NewestReplaceName = PathUtils.GetFileNameWithoutExtension(Entry.UpdateFile.FileName)
-        Dim CurrentSegs = CurrentReplaceName.Split("-"c).ToList()
-        Dim NewestSegs = NewestReplaceName.Split("-"c).ToList()
-        Dim Shortened As Boolean = False
-        Do While True '移除前导相同部分（不能移除所有相同项，这会导致例如 1.2-forge-2 和 1.3-forge-3 中间的 forge 被去掉，导致尝试替换 1.2-2）
-            If Not CurrentSegs.Any() OrElse Not NewestSegs.Any() Then Exit Do
-            If CurrentSegs.First <> NewestSegs.First Then Exit Do
-            CurrentSegs.RemoveAt(0)
-            NewestSegs.RemoveAt(0)
-            Shortened = True
-        Loop
-        Do While True '移除后导相同部分
-            If Not CurrentSegs.Any() OrElse Not NewestSegs.Any() Then Exit Do
-            If CurrentSegs.Last <> NewestSegs.Last Then Exit Do
-            CurrentSegs.RemoveAt(CurrentSegs.Count - 1)
-            NewestSegs.RemoveAt(NewestSegs.Count - 1)
-            Shortened = True
-        Loop
-        If Shortened AndAlso CurrentSegs.Any() AndAlso NewestSegs.Any() Then
-            CurrentReplaceName = CurrentSegs.Join("-")
-            NewestReplaceName = NewestSegs.Join("-")
-        End If
-        Dim LocalName As String = Entry.File.Name
+        '保留原文件的禁用后缀（.disabled / .old）
+        Dim LocalName As String = If(Entry.File?.Name, "")
         Dim DisabledSuffix As String = ""
         If LocalName.EndsWith(".disabled", StringComparison.OrdinalIgnoreCase) Then
             DisabledSuffix = LocalName.Substring(LocalName.Length - 9)
         ElseIf LocalName.EndsWith(".old", StringComparison.OrdinalIgnoreCase) Then
             DisabledSuffix = LocalName.Substring(LocalName.Length - 4)
         End If
-        Dim EnabledPart As String = If(DisabledSuffix.Length > 0, LocalName.Substring(0, LocalName.Length - DisabledSuffix.Length), LocalName)
-        Dim ModExt As String = Path.GetExtension(EnabledPart)
-        Dim Stem As String = If(ModExt.Length > 0, EnabledPart.Substring(0, EnabledPart.Length - ModExt.Length), EnabledPart)
-        If TranslateStyle < 0 OrElse TranslateStyle > 3 Then
-            Return Stem.Replace(CurrentReplaceName, NewestReplaceName) & ModExt & DisabledSuffix
+        Dim LocalEnabled As String = If(DisabledSuffix.Length > 0, LocalName.Substring(0, LocalName.Length - DisabledSuffix.Length), LocalName)
+        '直接以远端新版文件名为基准（空值回退本地文件名），避免失步/跨平台差异导致沿用旧名、短差异串误改 MC 版本或百科改名叠双前缀
+        Dim RawRemoteName As String = Entry.UpdateFile?.FileName
+        Dim BaseName As String = If(String.IsNullOrWhiteSpace(RawRemoteName), LocalEnabled, Path.GetFileName(RawRemoteName.Trim()))
+        If String.IsNullOrWhiteSpace(BaseName) Then BaseName = LocalEnabled
+        Dim ModExt As String = Path.GetExtension(BaseName)
+        Dim BaseStem As String = If(ModExt.Length > 0, BaseName.Substring(0, BaseName.Length - ModExt.Length), BaseName)
+        If ModExt.Length = 0 Then ModExt = Path.GetExtension(LocalEnabled)
+        Dim Formatted As String = $"{BaseStem}{ModExt}{DisabledSuffix}"
+        If TranslateStyle >= 0 AndAlso TranslateStyle <= 3 Then
+            Dim ChineseName As String = Entry.Project?.GetSafeChineseFileName(ForMod:=True)
+            If Not String.IsNullOrEmpty(ChineseName) Then
+                Select Case TranslateStyle
+                    Case 0
+                        Formatted = $"【{ChineseName}】{BaseStem}{ModExt}{DisabledSuffix}"
+                    Case 1
+                        Formatted = $"[{ChineseName}] {BaseStem}{ModExt}{DisabledSuffix}"
+                    Case 2
+                        Formatted = $"{ChineseName}-{BaseStem}{ModExt}{DisabledSuffix}"
+                    Case 3
+                        Formatted = $"{BaseStem}-{ChineseName}{ModExt}{DisabledSuffix}"
+                End Select
+            End If
         End If
-        Dim ChineseName As String = Entry.Project?.GetSafeChineseFileName(ForMod:=True)
-        If String.IsNullOrEmpty(ChineseName) Then
-            Return Stem.Replace(CurrentReplaceName, NewestReplaceName) & ModExt & DisabledSuffix
-        End If
-        '先剥离同 Mod 旧的已知 PCL 中文名格式，再做版本段替换并统一套用目标档位与 ~ 清洗，
-        '避免短差异串（如数字）误改中文名或叠出双前缀。
-        Dim CleanStem As String = Stem
-        Dim BracketPrefix As String = $"[{ChineseName}]"
-        Dim CnBracketPrefix As String = $"【{ChineseName}】"
-        Dim DashPrefix As String = $"{ChineseName}-"
-        Dim LegacyExtSuffix As String = $"{ModExt}-{ChineseName}"
-        Dim DashSuffix As String = $"-{ChineseName}"
-        If CleanStem.StartsWith(CnBracketPrefix, StringComparison.Ordinal) Then
-            CleanStem = CleanStem.Substring(CnBracketPrefix.Length).TrimStart(" "c)
-        ElseIf CleanStem.StartsWith(BracketPrefix, StringComparison.Ordinal) Then
-            CleanStem = CleanStem.Substring(BracketPrefix.Length).TrimStart(" "c)
-        ElseIf CleanStem.StartsWith(DashPrefix, StringComparison.Ordinal) AndAlso Not OrigStem.StartsWith(DashPrefix, StringComparison.Ordinal) Then
-            CleanStem = CleanStem.Substring(DashPrefix.Length)
-        End If
-        If ModExt.Length > 0 AndAlso CleanStem.EndsWith(LegacyExtSuffix, StringComparison.OrdinalIgnoreCase) Then
-            CleanStem = CleanStem.Substring(0, CleanStem.Length - LegacyExtSuffix.Length)
-        ElseIf CleanStem.EndsWith(DashSuffix, StringComparison.Ordinal) AndAlso Not OrigStem.EndsWith(DashSuffix, StringComparison.Ordinal) Then
-            CleanStem = CleanStem.Substring(0, CleanStem.Length - DashSuffix.Length)
-        End If
-        If String.IsNullOrWhiteSpace(CleanStem) Then
-            Return (Stem.Replace(CurrentReplaceName, NewestReplaceName) & ModExt & DisabledSuffix).Replace("~", "-")
-        End If
-        CleanStem = CleanStem.Replace(CurrentReplaceName, NewestReplaceName)
-        Dim Formatted As String
-        Select Case TranslateStyle
-            Case 0
-                Formatted = $"【{ChineseName}】{CleanStem}{ModExt}{DisabledSuffix}"
-            Case 1
-                Formatted = $"[{ChineseName}] {CleanStem}{ModExt}{DisabledSuffix}"
-            Case 2
-                Formatted = $"{ChineseName}-{CleanStem}{ModExt}{DisabledSuffix}"
-            Case 3
-                Formatted = $"{CleanStem}-{ChineseName}{ModExt}{DisabledSuffix}"
-            Case Else
-                Return Stem.Replace(CurrentReplaceName, NewestReplaceName) & ModExt & DisabledSuffix
-        End Select
         Return Formatted.Replace("~", "-")
     End Function
     Public Sub UpdateMods(ModList As IEnumerable(Of LocalResourceFile), Optional Confirmed As Boolean = False)

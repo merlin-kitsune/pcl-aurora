@@ -11,6 +11,11 @@ Public Class FormMain
         Dim FeatureList As New List(Of KeyValuePair(Of Integer, String))
         '统计更新日志条目
         If BuildType = BuildTypes.Release Then
+            If LastVersion < 431 Then 'Release 2.100.1.2
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(39, "修复：更新 Mod 时统一以新版远端文件名生成目标文件名，彻底解决沿用旧文件名、短版本号误改 MC 版本号及百科改名叠双前缀问题"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(38, "修复：无前缀档位或无中文名 Mod 更新时同步清洗文件名中的 ~ 字符，保留 .disabled / .old 禁用后缀"))
+                BugCount += 4
+            End If
             If LastVersion < 429 Then 'Release 2.100.1.1
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(37, "修复整合包下载续传时可能出现的空引用异常，下载和安装进度分开显示"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(36, "整合包更新集中确认覆盖项，支持一键跳过，已确认的相同项目不再重复询问"))
