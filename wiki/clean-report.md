@@ -1,6 +1,6 @@
-# wiki_clean 报告（2026-12-27）
+# wiki_clean 报告（2026-12-29）
 
-raw=33814 kept=28366 no_link=5448 links_dropped=1120 cf_unverified=5715 dup_lost=51 final=28315
+raw=33858 kept=28408 no_link=5450 links_dropped=1124 cf_unverified=5723 dup_lost=52 final=28356
 
 ## 被摘除的链接（最多 50 条：id, platform, slug, reason）
 55	cf	tale-of-kingdoms	name-mismatch
@@ -107,4 +107,4 @@ raw=33814 kept=28366 no_link=5448 links_dropped=1120 cf_unverified=5715 dup_lost
 3737	cf	locatebiome
 
 ## 其余统计
-rows=33814 kept_rows=28366 no_link_rows=5448 dup_lost_rows=51 final_rows=28315
+rows=33858 kept_rows=28408 no_link_rows=5450 dup_lost_rows=52 final_rows=28356
