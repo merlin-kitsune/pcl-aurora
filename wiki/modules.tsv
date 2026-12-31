@@ -28305,6 +28305,7 @@
 34264	nekomas-fixed	nekomas-fixed	Nekoma's Fixed
 34265	ji-afk-cinematic	ji-afk-cinematic	Ji AFK Cinematic
 34269		tinkers-tools	Tinkers' Tools
+34271	dnt-igloo-overhaul		DnT Igloo Overhaul / Dungeons and Taverns Igloo Overhaul
 34272	htmlcraftmiddle-api		HtmlCraftMiddle API
 34273	mega-cells-reforged		Mega Cells Reforged
 34274	ae2-mega-things-reforged		AE2 MEGA Things Reforged
@@ -28335,6 +28336,7 @@
 34304	questponder		QuestPonder
 34305	ftb-armory		FTB Armory
 34306	difficulty-overhaul		难度重制 (Difficulty Overhaul)
+34307	legacy-sharpness		旧版锋利 (Legacy Sharpness)
 34308	just-enough-threads		Just Enough Threads
 34309	glass-day		glass_day
 34313	spearcore-integration		长矛核心：集成 (SpearcoreIntegration)
@@ -28355,3 +28357,74 @@
 34332		create-wooden-sails	Create: Wooden Sails
 34333		xp-ore	XP Ore
 34335	ftb-ultimine-cobblemon-compat	ftb-ultimine-cobblemon-compat	方块宝可梦连锁采集 (FTB Ultimine Cobblemon Compat)
+34338	vis-mygo-visitor-islands-kubejs-mine-fargo		游客岛的KubeJS魂石 (Visitor Island's KubeJS Mine Fargo)
+34340	cantonese-delight		粤菜乐事 (Cantonese Delight)
+34341	create-population-oxygen-compat		机械动力推进工程模拟物理推进器使用通用机械液氧作为氧化剂补丁 (create-population-oxygen-compat)
+34344	applied-energistics-2-fabricated		Applied Energistics 2：Fabricated
+34345	dnt-trial-chamber-overhaul		DnT Trial Chamber Overhaul / Dungeons and Taverns Trial Chamber Overhaul
+34346	vertical-rendering-culling		球体和垂直渲染剔除 (Vertical Rendering Culling)
+34347	taskmanager	taskmanager	任务管理器 (TaskManager)
+34348	sparkbound		灵光集 (Sparkbound)
+34350	hands-on-kaleidoscope		Hands-On: Kaleidoscope
+34353	cgc-compat-fpmodel		自定义枪械永续兼容：第一人称模型 (CGC Compat: FpModel)
+34354	nether-tinkers-compat	nether-tinkers-compat	Nether Tinkers' Compat
+34355	tinkers-quenching	tinkers-quenching	Tinkers' Quenching
+34359	teyvats-mobs		提瓦特生物 (Teyvat's Mobs)
+34360	hands-on-3d-cooking		Hands-On: 3D Cooking
+34361	sable-life		Sable Life
+34364	pbps-gtnoexplosion		格雷保险 (PBP's GTnoexplosion)
+34366	homecooked-delight		家常乐事 (Homecooked Delight)
+34367	farmers-delight-real-cooking		农夫乐事：真实烹饪 (Farmer's Delight: Real Cooking)
+34368	ane-komsomlskaya		AnE Mod / Komsomlskaya
+34370		beta173dimension	Beta 1.7.3 维度 (Beta 1.7.3 Dimension)
+34372	mzyctransit		mzycTransit
+34375	rabbitholes		Rabbitholes
+34376	custom-waterloggings		Custom Waterloggings
+34377	stillpoint-camera		定帧相机 (Stillpoint Camera)
+34378	modern-screenshot-gallery		现代截图画廊 (Modern Screenshot Gallery)
+34380	energy-shield-by-ruivo		能量护盾 (Energy Shield)
+34381	tacticalarchetypes		战术职阶 (TacticalArchetypes)
+34383	frozeneffect		Frozen Effect
+34384	creategluelatethannever		机械动力：胶迟但到
+34385	cnpc-gecko-addon-wuyin		变色龙无垠版 (CNPC Gecko Addon WuYin)
+34386	gravity-lib		Gravity LIB
+34387	cozy-cable-cars		Cozy Cable Cars
+34388	dreamcaslib		DreamCasLib
+34389	hexbooklink		咒法学书页显示 / 帕秋莉书页裁切 (HexBookLink (Patchouli-Cut))
+34390	monsoon-story-billiards		季风物语：桌球 (Monsoon Story: Billiards)
+34391	kongcore		空之核心 (KongCore)
+34392	marvvinekks-emerald-items	marvvinekks-emerald-items	Marvvinekk's Emerald Items!
+34393	tacz-cs-armory-protocol		TaCZ CS 军械档案 (TACZ CS: Armory Protocol)
+34395	war-iteration-guns-swords-magic		战争迭代：枪，剑，魔法 (War Iteration: Guns, Swords & Magic)
+34397	apirender		APIRender
+34399	irons-spells-four-disasters		铁魔法 四天灾 (Iron's Spells-four_disasters)
+34400	cozy-cit-furniture-comes-alive	cozy-cit-furniture-comes-alive	Cozy CIT: Furniture Comes Alive
+34401	jukebox-plus-plus		唱片机增强 (Jukebox++)
+34402	cryo-shatter		碎冰斩杀 (Cryo Shatter)
+34403	icicle-brittle-ice-tweaks		冰柱与脆冰调整 (Icicle & Brittle Ice Tweaks)
+34404	shelf-filters		置物架过滤 (Shelf Filters)
+34405	happy-ghast-builder		开心恶魂建造助手 (Happy Ghast Builder)
+34406	abyssal-nautilus		深渊鹦鹉螺 (Abyssal Nautilus)
+34407	better-leash-caravans		拴绳商队物理精修 (Better Leash Caravans)
+34408	cushion-sulfur-riders		硫磺块坐垫骑乘 (Cushion Sulfur Riders)
+34409	cozy-camp		露营休整 (Cozy Camp)
+34410	create-friendly-logistics		机械动力：友好物流 (Create: Friendly Logistics)
+34411	golden-dandelion-plus		金蒲公英实用扩展 (Golden Dandelion+)
+34412	impactdigits		冲击数字 (ImpactDigits)
+34413	minecolonies-away-guard-request-helper		模拟殖民地：离城守卫与请求助手 (MineColonies Away Guard & Request Helper)
+34414	sophisticated-priority-guard		精妙存储：优先级与防误吞保护 (Sophisticated Priority & Guard)
+34415	occultism-pentacle-inspector-smart-chalk		神秘学：法阵排错与智能选笔 (Occultism: Pentacle Inspector & Smart Chalk)
+34416	easy-villagers-trade-preview-render-guard		简单村民：交易速览与渲染保护 (Easy Villagers: Trade Preview & Render Guard)
+34417	ars-nouveau-source-starbuncle-inspector		新生魔艺：魔源网与星宝石兽诊断 (Ars Nouveau: Source & Starbuncle Inspector)
+34418	modular-routers-all-link-visualizer-jam-inspector		模块化路由器：全链路可视与卡顿诊断 (Modular Routers: All-Link Visualizer & Jam Inspector)
+34419	waystones-resonant-shrines-warp-express		传送石碑：共鸣圣坛与红石快运 (Waystones: Resonant Shrines & Warp Express)
+34420	artifacts-synergy-sets-mimic-bounty		奇异饰品：套装羁绊与防重宝箱怪 (Artifacts: Synergy Sets & Mimic Bounty)
+34421	supplementaries-living-jars-gadget-tricks		锦致装饰：活体生物罐与机关技巧 (Supplementaries: Living Jars & Gadget Tricks)
+34422	kaleidoscope-fish-feast		森罗物语：鱼宴 (Kaleidoscope Fish Feast)
+34423	goety-relics		诡厄遗饰 (Goety Relics)
+34424	scc-super-cool-calculator		Sophisticated Backpacks: Digital Storage (AE2, RS, TOMS, SCC, ID)
+34426	sophisticated-backpacks-creative-fantasy		精妙背包：创意幻想 (Sophisticated Backpacks: Creative Fantasy)
+34427	windchime	windchime	Wind Chimes
+34428		realtimeseasons	RealtimeSeasons
+34429	customnpcs-qiying		祈樱 NPC (CustomNPCs:QiYing)
+34430	piggy-pal		猪咪 (Piggy Pal)
