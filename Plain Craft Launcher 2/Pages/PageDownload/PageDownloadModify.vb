@@ -310,7 +310,7 @@ Public Class PageDownloadModify
         OriginalName = Task.Input.Name
         CustomLogo = Nothing
         If ReadIni(Task.Input.PathVersion & "PCL\Setup.ini", "LogoCustom", False) Then
-            CustomLogo = If(Task.Input.Logo.EndsWithF("PCL\Logo.png"), Task.Input.PathVersion & "PCL\Logo.png", Task.Input.Logo)
+            CustomLogo = Task.Input.LogoPath
         End If
         Dim Item = McDownloadListItem(VanillaData, Nothing, False).Init()
         VanillaName = Item.Title

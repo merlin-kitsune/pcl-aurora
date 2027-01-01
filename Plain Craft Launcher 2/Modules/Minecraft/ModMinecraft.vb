@@ -310,11 +310,16 @@ Public Module ModMinecraft
         ''' 显示的版本图标。
         ''' </summary>
         Public Logo As String
-
         '旧版保存的自定义图标可能是移动实例前的绝对路径。概览与整合包页共用同一解析规则。
         Friend ReadOnly Property DisplayLogo As String
             Get
+                If String.IsNullOrEmpty(Logo) Then Load()
                 Return If(Logo IsNot Nothing AndAlso Logo.EndsWithF("PCL\Logo.png"), PathVersion & "PCL\Logo.png", Logo)
+            End Get
+        End Property
+        Public ReadOnly Property LogoPath As String
+            Get
+                Return DisplayLogo
             End Get
         End Property
         ''' <summary>

@@ -13,7 +13,7 @@ files = subprocess.check_output(['git', 'ls-files', '-z', '--', main, 'PCLCS',
                                  'MeloongCore/Shared', 'MeloongCore/Wpf']).decode().split(chr(0))
 # 包含尚未提交的代码及归属声明，也支持本地重命名后的源文件。
 extra = subprocess.check_output(['git', 'ls-files', '-z', '--others', '--exclude-standard', '--',
-    main, 'PCLCS']).decode().split(chr(0))
+    main, 'PCLCS', 'MeloongCore/Shared', 'MeloongCore/Wpf']).decode().split(chr(0))
 for name in set(filter(None, files)) | {name for name in extra if name.endswith(('.vb', '.cs', '.xaml', '/NOTICE.txt', '/McpTrialAgent.jar'))}:
     if not Path(name).is_file():
         continue

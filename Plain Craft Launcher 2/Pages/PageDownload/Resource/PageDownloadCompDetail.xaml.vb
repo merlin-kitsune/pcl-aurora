@@ -82,7 +82,6 @@ Public Class PageDownloadResourceDetail
         End Sub
     End Class
 
-
     '同一份后台快照服务于初始展示和后续筛选。空字符串代表全部。
     Private Class VersionGroups
         Public Filters As List(Of String)
@@ -105,14 +104,7 @@ Public Class PageDownloadResourceDetail
 
     Private Shared Function GroupVersions(Results As List(Of ResourceVersion), Source As ResourceProject,
                                           Kind As ResourceTypes, Target As String, Loaders As ModLoaders) As VersionGroups
-        Select Case Kind
-            Case ResourceTypes.Any
-                Results = Results.Where(Function(r) r.ResourceType <> ResourceTypes.Plugin).ToList()
-            Case ResourceTypes.Shader, ResourceTypes.ResourcePack
-                '原版光影可能使用资源包格式（#6473）。
-            Case Else
-                Results = Results.Where(Function(r) r.ResourceType = Kind).ToList()
-        End Select
+        Results = Results.Where(Function(r) r.MatchesType(Kind)).ToList()
         Dim Groups As New VersionGroups
         Dim Names = Results.SelectMany(Function(v) v.GameVersions).Select(Function(v) If(v, "")).Distinct().ToList()
         Dim FilterMap As Dictionary(Of String, String) = Nothing
@@ -176,7 +168,6 @@ Public Class PageDownloadResourceDetail
         End If
         UpdateFilterResult(Groups, Groups.DefaultFilter)
     End Sub
-
     Private Sub UpdateFilterResult(Groups As VersionGroups, FilterName As String)
         If Groups IsNot ResourceFileLoader.Output Then Return
         Dim Dict = Groups.Cards(FilterName)
@@ -232,25 +223,23 @@ Public Class PageDownloadResourceDetail
     Private Sub InitializeStackResourceVersions(Stack As StackPanel)
         Dim Versions = CType(Stack.Tag, List(Of ResourceVersion))
         Dim HasDuplicates = Versions.DistinctBy(Function(a) a.Display).Count <> Versions.Count
-        Dim Dependences As List(Of String)
-        '获取并添加前置信息
-        If TargetResourceType = ResourceTypes.ModPack Then
-            Dependences = New List(Of String) '整合包的前置信息会显示其中包含的一大堆 Mod，不是真正意义的前置
-        Else
-            Dependences = Versions.SelectMany(Function(f) f.Dependencies).Distinct.Ordered.ToList()
+        Dim Dependencies As New List(Of ResourceProject)
+        If TargetResourceType <> ResourceTypes.ModPack Then '整合包的前置信息会显示其中包含的一大堆 Mod，不是真正意义的前置
+            For Each Id In Versions.SelectMany(Function(f) f.Dependencies).Distinct.Ordered
+                Dim Project = ResourceProject.Cache.GetOrDefault(Id)
+                If Project Is Nothing Then
+                    Logger.Warn($"未找到 ID {Id} 的前置信息")
+                Else
+                    Dependencies.Add(Project)
+                End If
+            Next
         End If
-        If Dependences.Any() Then
-            Dependences = Dependences.Where(
-            Function(d)
-                If Not ResourceProject.Cache.ContainsKey(d) Then Logger.Warn($"未找到 ID {d} 的前置信息")
-                Return ResourceProject.Cache.ContainsKey(d)
-            End Function).ToList
+        If Dependencies.Any Then
             '添加开头间隔
             Stack.Children.Add(New TextBlock With {.Text = "前置资源", .FontSize = 14, .HorizontalAlignment = HorizontalAlignment.Left, .Margin = New Thickness(6, 2, 0, 5)})
             '添加前置列表
-            For Each Dep In Dependences
-                Dim Item = ResourceProject.Cache(Dep).ToResourceItem(False, False)
-                Stack.Children.Add(Item)
+            For Each Dependency In Dependencies
+                Stack.Children.Add(Dependency.ToResourceItem(False, False))
             Next
             '添加结尾间隔
             Stack.Children.Add(New TextBlock With {.Text = "版本列表", .FontSize = 14, .HorizontalAlignment = HorizontalAlignment.Left, .Margin = New Thickness(6, 12, 0, 5)})
@@ -259,8 +248,14 @@ Public Class PageDownloadResourceDetail
         Dim IsPack = Not RestrictMcDownload AndAlso TargetResourceType = ResourceTypes.ModPack
         Rows.SetRows(Versions.Count, 42,
         Function(Index, OldRow)
-            If IsPack Then Return Versions(Index).CreateListItem(AddressOf Install_Click, AddressOf Save_Click, IsBadDisplay:=HasDuplicates)
-            Return Versions(Index).CreateListItem(AddressOf Save_Click, IsBadDisplay:=HasDuplicates)
+            Dim Row = Versions(Index).CreateListItem(IsBadDisplay:=HasDuplicates)
+            AddHandler Row.Click, If(IsPack, CType(AddressOf Install_Click, MyListItem.ClickEventHandler), AddressOf Save_Click)
+            If IsPack Then
+                Dim BtnSave As New MyIconButton With {.Logo = Logo.IconButtonSave, .ToolTip = "另存为"}
+                AddHandler BtnSave.Click, AddressOf Save_Click
+                Row.Buttons = {BtnSave}
+            End If
+            Return Row
         End Function)
         Stack.Children.Add(Rows)
         Stack.Children.Add(New FrameworkElement With {.Height = 18})
@@ -300,7 +295,10 @@ Public Class PageDownloadResourceDetail
         If ResourceItem IsNot Nothing Then PanIntro.Children.Remove(ResourceItem)
         ResourceItem = Project.ToResourceItem(True, True).Init()
         ResourceItem.CanInteraction = False
-        ResourceItem.Margin = New Thickness(-7, -7, 0, 8)
+        ResourceItem.Margin = New Thickness(-8.5, -8.5, 0, 6.5)
+        ResourceItem.LabVersion.MaxWidth = ResourceItem.LabVersion.Width
+        ResourceItem.LabVersion.Width = Double.NaN
+        ResourceItem.LabVersion.Margin = New Thickness(4, 0, 30, 0)
         PanIntro.Children.Insert(0, ResourceItem)
 
         '决定按钮显示
@@ -332,6 +330,26 @@ Public Class PageDownloadResourceDetail
     End Sub
 
     '整合包安装
+    Public Shared Async Sub InstallPack(Project As ResourceProject, File As ResourceVersion, LogoFileAddress As String, Optional Started As Action(Of LoaderBase) = Nothing)
+        Try
+            Dim Source = ModpackManager.SourceFor(Project, File)
+            If Await Task.Run(Function() ModpackManager.OfferUpdate(Source.Platform, Source, Nothing, File)) Then Return
+            Dim LoaderName As String = $"{Project.Platform} 整合包下载：{Project.TranslatedName} "
+            Dim PackName As String = Project.TranslatedName.Replace(".zip", "").Replace(".rar", "").Replace(".mrpack", "").Replace("\", "＼").Replace("/", "／").Replace("|", "｜").Replace(":", "：").Replace("<", "＜").Replace(">", "＞").Replace("*", "＊").Replace("?", "？").Replace("""", "").Replace("： ", "：")
+            Dim InstanceName As String = GetModpackInstanceName(PackName, AlwaysAsk:=True)
+            Dim Loader = Await StartPackDownload(File, Source, InstanceName, LogoFileAddress, LoaderName)
+            If Loader Is Nothing Then Return
+            Started?.Invoke(Loader)
+            FrmMain.BtnExtraDownload.ShowRefresh()
+            FrmMain.PageChange(FormMain.PageType.TaskManager)
+        Catch ex As OperationCanceledException
+            Return
+        Catch ex As Exception
+            Logger.Error(ex, "下载资源整合包失败")
+            Hint("下载整合包失败：" & ex.GetDisplay(False), HintType.Red)
+        End Try
+    End Sub
+
     Public Async Sub Install_Click(sender As MyListItem, e As EventArgs)
         Try
 
@@ -427,6 +445,12 @@ Public Class PageDownloadResourceDetail
 
     '资源下载；整合包另存为
     Public Shared ReadOnly CachedFolder As New ConcurrentDictionary(Of ResourceTypes, String) '仅在本次缓存的下载文件夹
+    Friend Shared Sub OpenDownloadLocation(Kind As ResourceTypes, Location As String)
+        Select Case Kind
+            Case ResourceTypes.ModPack, ResourceTypes.Map, ResourceTypes.ResourcePack, ResourceTypes.Shader
+                OpenExplorer(Location)
+        End Select
+    End Sub
     Public Sub Save_Click(sender As Object, e As EventArgs)
         Dim File As ResourceVersion = If(TypeOf sender Is MyListItem, sender, sender.Parent).Tag
         Dim Source = Project
@@ -448,14 +472,7 @@ Public Class PageDownloadResourceDetail
                 '确认默认保存位置
                 Dim DefaultFolder As String = Nothing
                 If File.ResourceType <> ResourceTypes.ModPack Then
-                    Dim SubFolder As String = Nothing
-                    Select Case File.ResourceType
-                        Case ResourceTypes.Mod : SubFolder = "mods\"
-                        Case ResourceTypes.ResourcePack : SubFolder = "resourcepacks\"
-                        Case ResourceTypes.Shader : SubFolder = "shaderpacks\"
-                        Case ResourceTypes.Map : SubFolder = "saves\"
-                        Case ResourceTypes.DataPack : SubFolder = "" '导航到版本根目录
-                    End Select
+                    Dim SubFolder = Resource.GetSubFolder(File.ResourceType)
                     Dim IsInstanceSuitable As Func(Of McInstance, Boolean) = Nothing
                     '获取资源所需的加载器
                     Dim AllowedLoaders As ModLoaders = ModLoaders.None
@@ -505,7 +522,7 @@ Public Class PageDownloadResourceDetail
                             End Function) Then Return False
                         End If
                         '加载器
-                        Return AllowedLoaders = ModLoaders.None OrElse AllowedLoaders.Flags.Intersect(Instance.Version.ModLoaders.Flags).Any
+                        Return AllowedLoaders = ModLoaders.None OrElse (AllowedLoaders And Instance.Version.ModLoaders) <> 0
                     End Function
                     '获取常规资源默认下载位置
                     DefaultFolder = DownloadTarget?.PackDestination(File.ResourceType)
@@ -548,25 +565,7 @@ Public Class PageDownloadResourceDetail
                     End If
                 End If
                 '获取基本信息
-                Dim FileName As String
-                Dim ChineseName As String = Source.GetSafeChineseFileName()
-                If ChineseName Is Nothing Then
-                    FileName = File.FileName
-                Else
-                    Select Case Settings.Get(Of Integer)("ToolDownloadTranslateV2")
-                        Case 0
-                            FileName = $"【{ChineseName}】{File.FileName}"
-                        Case 1
-                            FileName = $"[{ChineseName}] {File.FileName}"
-                        Case 2
-                            FileName = $"{ChineseName}-{File.FileName}"
-                        Case 3
-                            FileName = $"{File.FileName}-{ChineseName}"
-                        Case Else
-                            FileName = File.FileName
-                    End Select
-                End If
-                If File.ResourceType = ResourceTypes.Mod Then FileName = FileName.Replace("~", "-") '~ 会导致 Mixin 加载失败
+                Dim FileName = File.DownloadName(Source)
                 RunInUi(
                 Sub()
                     '弹窗要求选择保存位置
@@ -681,7 +680,7 @@ Public Class PageDownloadResourceDetail
         OpenWebsite("https://www.mcmod.cn/class/" & Project.WikiId & ".html")
     End Sub
     Private Sub BtnIntroCopy_Click(sender As Object, e As EventArgs) Handles BtnIntroCopy.Click
-        ClipboardSet(ResourceItem.LabTitle.Text & ResourceItem.LabTitleRaw.Text)
+        ClipboardSet(ResourceItem.Title)
     End Sub
 
     'Mod / 数据包 互相跳转

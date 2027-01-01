@@ -233,8 +233,9 @@ Namespace Mcp
 
         Private Function Search(Args As JObject, Token As CancellationToken) As JObject
             Dim Kind = [Enum].Parse(GetType(ResourceTypes), CStr(Args("kind")), True)
+            Dim GameVer = CStr(Args("gameVersion"))
             Dim Request As New ResourceSearcher.SearchRequest(CType(Kind, ResourceTypes), New ResourceSearcher.SearchResult, 20) With {
-                .Sources = Platform(Args), .SearchText = CStr(Args("query")), .GameVersion = CStr(Args("gameVersion"))}
+                .Sources = Platform(Args), .SearchText = CStr(Args("query")), .GameVersions = If(String.IsNullOrWhiteSpace(GameVer), {}, {GameVer})}
             If Args("loader") IsNot Nothing Then Request.ModLoaders = CType([Enum].Parse(GetType(ModLoaders), CStr(Args("loader"))), ModLoaders)
             Dim Worker = ResourceSearcher.GetLoader(Function() Request)
             Try

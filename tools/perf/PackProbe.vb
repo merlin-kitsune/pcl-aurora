@@ -998,31 +998,33 @@ Friend Module PerfProbe
             DlClientListLoader.Output = Nothing
             Settings.Set("ToolUpdateReleaseLast", "26.4")
             Dim ModPage As PageResource = (New PageDownloadMod()).Content
-            Dim Versions = ModPage.TextSearchVersion
-            Versions.ApplyTemplate()
-            Dim Count = Versions.Items.Count
-            Dim First = Function() CStr(DirectCast(Versions.Items(1), MyComboBoxItem).Content)
+            Dim Versions = ModPage.FilterVersion
+            Dim Count = Versions.Options.Count
+            Dim First = Function() CStr(Versions.Options.First.Header)
             ModPage.RefreshModVersion()
-            Require(First() = "26.4.1" AndAlso Versions.Items.Count = Count + 1, "patch fallback")
-            Versions.SelectedIndex = 1
+            Require(First() = "26.4.1" AndAlso Versions.Options.Count = Count, "patch fallback")
+            Versions.Options.First.IsChecked = True
             Dim Request = ModPage.Loader.StartGetInput()
-            Require(Request.GameVersion = "26.4.1" AndAlso Request.GetCurseForgeAddress("", False).Contains("&gameVersion=26.4.1") AndAlso
-                Request.GetModrinthAddress("", False).Contains("versions:'26.4.1'"), "Mod patch search request " & Versions.Text)
+            Require(Request.GameVersion = "26.4.1" AndAlso Request.GetCurseForgeAddresses("").Any(Function(u) Uri.UnescapeDataString(u).Contains("""26.4.1""")) AndAlso
+                Uri.UnescapeDataString(Request.GetModrinthAddress("")).Contains("versions:26.4.1"), "Mod patch search request " & String.Join(",", Versions.Selected))
             Settings.Set("ToolUpdateReleaseLast", "26.4.2")
             DlClientListLoader.Output = New DlClientListResult With {
                 .Value = JObject.FromObject(New With {.latest = New With {.release = "26.4.10", .snapshot = "26.5-rc-1"}})}
             ModPage.RefreshModVersion()
-            Require(First() = "26.4.10" AndAlso Versions.Text = "26.4.1", "numeric patch ordering and preserved filter")
-            Versions.Text = "26.4"
+            Require(First() = "26.4.10" AndAlso Versions.Selected.SequenceEqual({"26.4.1"}), "numeric patch ordering and preserved filter")
+            Versions.ClearSelection()
+            Dim ManualItem As New MyMenuItem With {.Header = "26.4", .IsChecked = True}
+            Versions.Options.Add(ManualItem)
             ModPage.RefreshModVersion()
-            Require(Versions.Items.Count = Count + 1 AndAlso ModPage.Loader.StartGetInput().GameVersion = "26.4", "manual Mod version")
+            Require(ModPage.Loader.StartGetInput().GameVersion = "26.4", "manual Mod version")
             Dim Offline As New PageResource With {.PageType = ResourceTypes.Mod}
             DlClientListLoader.Output = Nothing
             Offline.RefreshModVersion()
-            Require(CStr(DirectCast(Offline.TextSearchVersion.Items(1), MyComboBoxItem).Content) = "26.4.2", "cached patch")
+            Require(CStr(Offline.FilterVersion.Options.First.Header) = "26.4.2", "cached patch")
             Dim Other As New PageResource With {.PageType = ResourceTypes.Shader}
+            Dim OtherCount = Other.FilterVersion.Options.Count
             Other.RefreshModVersion()
-            Require(Other.TextSearchVersion.Items.Count = Count, "non-Mod filter unchanged")
+            Require(Other.FilterVersion.Options.Count = OtherCount, "non-Mod filter unchanged")
             Mark("Mod search exact latest patch, offline cache and manual version OK")
         Finally
             DlClientListLoader.Output = Previous

@@ -11,6 +11,16 @@ Public Class FormMain
         Dim FeatureList As New List(Of KeyValuePair(Of Integer, String))
         '统计更新日志条目
         If BuildType = BuildTypes.Release Then
+            If LastVersion < 433 Then 'Release 2.100.2.0
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(45, "新增：一键安装与更新 Mod，自动解析并下载未安装的前置，区分安装/更新/已安装（可降级）/已禁用状态"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(44, "新增：社区资源下载 V2，支持多选 MC 版本、加载器与标签，输入或改筛选自动重新搜索"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(43, "优化：重做菜单 UI 与展开动画，更新卡片/按钮/侧栏/提示框圆角阴影与背景配色，修复半透明动画闪黑"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(42, "修复：网络缓存损坏报错（#8150）、Modrinth 改名 308 跳转、取消线程同步取消请求与 JVM 粘贴光标偏移"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(41, "修复：游戏重建窗口后自定义标题失效（#9482）、TaCZ 自定义枪包导出规则（#9663）与地图刷新图标方向"))
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(40, "优化：补充雪球大战 4 件披风译名，多版本并发识别 Mod 缓存合并与批量写入，修正登录提示错字"))
+                FeatureCount += 14
+                BugCount += 11
+            End If
             If LastVersion < 431 Then 'Release 2.100.1.2
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(39, "修复：更新 Mod 时统一以新版远端文件名生成目标文件名，彻底解决沿用旧文件名、短版本号误改 MC 版本号及百科改名叠双前缀问题"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(38, "修复：无前缀档位或无中文名 Mod 更新时同步清洗文件名中的 ~ 字符，保留 .disabled / .old 禁用后缀"))
@@ -176,6 +186,9 @@ Public Class FormMain
             '3：BUG+ IMP* FEAT-
             '2：BUG* IMP-
             '1：BUG-
+            If LastVersion < 416 Then 'Snapshot 2.99.0.1
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(1, "优化：为设置更新添加部分黑名单"))
+            End If
             If LastVersion < 412 Then 'Snapshot 2.14.0.0
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "新增：允许修改、添加、移除、更新已安装版本的各个组件，可从版本设置中进入"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(2, "优化：启动游戏时允许按 Esc 取消"))
@@ -373,6 +386,7 @@ Public Class FormMain
         [AddHandler](DragDrop.DragOverEvent, New DragEventHandler(AddressOf HandleDrag), handledEventsToo:=True)
         '加载 UI
         InitializeComponent()
+        RectLeftBorder.BorderThickness = New Thickness(0, 0, 1 / VisualTreeHelper.GetDpi(Me).DpiScaleX, 0)
         Opacity = 0
         '开启管理员权限下的文件拖拽
         If WindowsUtils.HasAdminRole() Then
@@ -1454,7 +1468,7 @@ Public Class FormMain
             Select Case Stack.Page
                 Case PageType.Download
                     If FrmDownloadLeft Is Nothing Then FrmDownloadLeft = New PageDownloadLeft
-                    CType(FrmDownloadLeft.PanItem.Children(SubType), MyListItem).SetChecked(True, True, Stack = PageCurrent)
+                    FrmDownloadLeft.PanItem.Children.OfType(Of MyListItem).First(Function(item) CInt(item.Tag) = SubType).SetChecked(True, True, Stack = PageCurrent)
                 Case PageType.Setup
                     If FrmSetupLeft Is Nothing Then FrmSetupLeft = New PageSetupLeft
                     CType(FrmSetupLeft.PanItem.Children(SubType), MyListItem).SetChecked(True, True, Stack = PageCurrent)
@@ -1672,31 +1686,36 @@ Public Class FormMain
     End Sub
 
     '左边栏改变
+    Protected Overrides Sub OnDpiChanged(oldDpi As DpiScale, newDpi As DpiScale)
+        MyBase.OnDpiChanged(oldDpi, newDpi)
+        RectLeftBorder.BorderThickness = New Thickness(0, 0, 1 / newDpi.DpiScaleX, 0)
+    End Sub
     Private Sub PanMainLeft_SizeChanged(sender As Object, e As SizeChangedEventArgs) Handles PanMainLeft.SizeChanged
         If Not e.WidthChanged Then Return
         PanMainLeft_Resize(e.NewSize.Width)
     End Sub
     Private Sub PanMainLeft_Resize(NewWidth As Double)
-        Dim Delta As Double = NewWidth - RectLeftBackground.Width
+        Dim Delta As Double = NewWidth - PanLeft.Width
         If Math.Abs(Delta) > 0.1 AndAlso AniControlEnabled = 0 Then
             If PanMain.Opacity < 0.1 Then PanMainLeft.IsHitTestVisible = False '避免左边栏指向背景未能完美覆盖左边栏
             If NewWidth > 0 Then
                 '宽度足够，显示
                 AniStart({
-                    AaWidth(RectLeftBackground, NewWidth - RectLeftBackground.Width, 180,, New AniEaseOutFluent(AniEasePower.ExtraStrong)),
+                    AaWidth(PanLeft, Delta, 180,, New AniEaseOutFluent(AniEasePower.ExtraStrong)),
                     AaOpacity(RectLeftShadow, 1 - RectLeftShadow.Opacity, 180),
                     AaCode(Sub() PanMainLeft.IsHitTestVisible = True, 150)
                 }, "FrmMain LeftChange", True)
             Else
                 '宽度不足，隐藏
                 AniStart({
-                    AaWidth(RectLeftBackground, -RectLeftBackground.Width, 180,, New AniEaseOutFluent),
+                    AaWidth(PanLeft, -PanLeft.Width, 180,, New AniEaseOutFluent),
                     AaOpacity(RectLeftShadow, -RectLeftShadow.Opacity, 180),
                     AaCode(Sub() PanMainLeft.IsHitTestVisible = True, 150)
                 }, "FrmMain LeftChange", True)
             End If
         Else
-            RectLeftBackground.Width = NewWidth
+            PanLeft.Width = NewWidth
+            RectLeftShadow.Opacity = If(NewWidth > 0, 1, 0)
             PanMainLeft.IsHitTestVisible = True
             AniStop("FrmMain LeftChange")
         End If

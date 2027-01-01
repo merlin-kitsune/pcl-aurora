@@ -1214,7 +1214,7 @@ Public Module ModDownload
         For Each Source In Urls
             Try
                 Return NetRequestByClient(Source.Url, Method, Content, ContentType, Timeout:=Source.Timeout * 1000, Encoding:=Encoding.UTF8, RequireJson:=True).DeserializeJson()
-            Catch ex As Exception
+            Catch ex As Exception When Not ex.IsCanceled
                 Errors.Add(ex)
             End Try
         Next

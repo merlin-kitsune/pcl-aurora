@@ -107,46 +107,22 @@ Public Class PageDownloadLeft
                 DlOptiFabricLoader.Start(IsForceRestart:=True)
                 ItemInstall.Checked = True
             Case FormMain.PageSubType.DownloadMod
-                If FrmDownloadMod IsNot Nothing Then
-                    FrmDownloadMod.Content.Storage = New ResourceSearcher.SearchResult
-                    FrmDownloadMod.Content.Page = 0
-                    FrmDownloadMod.PageLoaderRestart()
-                End If
+                FrmDownloadMod?.Content.RefreshResults()
                 ItemMod.Checked = True
             Case FormMain.PageSubType.DownloadPack
-                If FrmDownloadPack IsNot Nothing Then
-                    FrmDownloadPack.Content.Storage = New ResourceSearcher.SearchResult
-                    FrmDownloadPack.Content.Page = 0
-                    FrmDownloadPack.PageLoaderRestart()
-                End If
+                FrmDownloadPack?.Content.RefreshResults()
                 ItemPack.Checked = True
             Case FormMain.PageSubType.DownloadResourcePack
-                If FrmDownloadResourcePack IsNot Nothing Then
-                    FrmDownloadResourcePack.Content.Storage = New ResourceSearcher.SearchResult
-                    FrmDownloadResourcePack.Content.Page = 0
-                    FrmDownloadResourcePack.PageLoaderRestart()
-                End If
+                FrmDownloadResourcePack?.Content.RefreshResults()
                 ItemResourcePack.Checked = True
             Case FormMain.PageSubType.DownloadShader
-                If FrmDownloadShader IsNot Nothing Then
-                    FrmDownloadShader.Content.Storage = New ResourceSearcher.SearchResult
-                    FrmDownloadShader.Content.Page = 0
-                    FrmDownloadShader.PageLoaderRestart()
-                End If
+                FrmDownloadShader?.Content.RefreshResults()
                 ItemShader.Checked = True
             Case FormMain.PageSubType.DownloadMap
-                If FrmDownloadMap IsNot Nothing Then
-                    FrmDownloadMap.Content.Storage = New ResourceSearcher.SearchResult
-                    FrmDownloadMap.Content.Page = 0
-                    FrmDownloadMap.PageLoaderRestart()
-                End If
+                FrmDownloadMap?.Content.RefreshResults()
                 ItemMap.Checked = True
             Case FormMain.PageSubType.DownloadDataPack
-                If FrmDownloadDataPack IsNot Nothing Then
-                    FrmDownloadDataPack.Content.Storage = New ResourceSearcher.SearchResult
-                    FrmDownloadDataPack.Content.Page = 0
-                    FrmDownloadDataPack.PageLoaderRestart()
-                End If
+                FrmDownloadDataPack?.Content.RefreshResults()
                 ItemDataPack.Checked = True
         End Select
         Hint("正在刷新……", Log:=False)
