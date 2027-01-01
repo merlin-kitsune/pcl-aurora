@@ -33,9 +33,9 @@
                 <TextBox Grid.Column="1" x:Name="Search" ToolTip="搜索相对路径" Height="29" Margin="7,0" Padding="5,0" VerticalContentAlignment="Center"/>
                 <TextBlock Grid.Column="1" x:Name="Placeholder" Text="搜索文件" Foreground="#808080" Margin="14,0" IsHitTestVisible="False" VerticalAlignment="Center"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
-                    <local:MyButton x:Name="SelectGroup" Padding="6,0"/>
-                    <local:MyButton x:Name="SkipGroup" Text="跳过本组" Padding="6,0" Margin="5,0,0,0"/>
-                    <local:MyButton x:Name="SkipAll" Text="全部跳过" Padding="6,0" ToolTip="跳过全部冲突和新增可选文件，保留本地状态" Margin="5,0,0,0"/>
+                    <local:MyButton x:Name="SelectGroup" Padding="6,0" UseLayoutRounding="True"/>
+                    <local:MyButton x:Name="SkipGroup" Text="跳过本组" Padding="6,0" Margin="5,0,0,0" UseLayoutRounding="True"/>
+                    <local:MyButton x:Name="SkipAll" Text="全部跳过" Padding="6,0" ToolTip="跳过全部冲突和新增可选文件，保留本地状态" Margin="5,0,0,0" UseLayoutRounding="True"/>
                 </StackPanel>
             </Grid>
             <ListBox Grid.Row="3" x:Name="Items" BorderThickness="0" Background="#EFF3F7"
@@ -64,16 +64,16 @@
             <StackPanel Grid.Row="4" Margin="2,6,2,0">
                 <TextBlock x:Name="Status" Foreground="{DynamicResource ColorBrush2}" TextWrapping="Wrap"/>
                 <DockPanel x:Name="Worlds" Margin="0,5,0,0">
-                    <local:MyButton x:Name="DefaultPath" DockPanel.Dock="Right" Text="恢复默认" Margin="6,0,0,0" Padding="6,0"/>
-                    <local:MyButton x:Name="Browse" DockPanel.Dock="Right" Text="更换目录" Padding="6,0"/>
+                    <local:MyButton x:Name="DefaultPath" DockPanel.Dock="Right" Text="恢复默认" Margin="6,0,0,0" Padding="8,0" Height="26" UseLayoutRounding="True"/>
+                    <local:MyButton x:Name="Browse" DockPanel.Dock="Right" Text="更换目录" Padding="8,0" Height="26" UseLayoutRounding="True"/>
                     <TextBlock x:Name="Folder" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 </DockPanel>
             </StackPanel>
-            <WrapPanel Grid.Row="5" HorizontalAlignment="Right" Margin="0,10,0,0">
-                <local:MyButton x:Name="Accept" ColorType="Highlight" Padding="9,0" Height="33"/>
-                <local:MyButton x:Name="SkipWorlds" Text="我已了解风险，跳过存档备份并更新" Padding="8,0" Height="33" Margin="8,0,0,0"/>
-                <local:MyButton x:Name="Dismiss" Text="取消更新" Padding="9,0" Margin="8,0,0,0" Height="33"/>
-            </WrapPanel>
+            <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                <local:MyButton x:Name="Accept" ColorType="Highlight" Padding="11,0" Height="33" UseLayoutRounding="True"/>
+                <local:MyButton x:Name="SkipWorlds" Text="我已了解风险，跳过存档备份并更新" Padding="10,0" Height="33" Margin="8,0,0,0" UseLayoutRounding="True"/>
+                <local:MyButton x:Name="Dismiss" Text="取消更新" Padding="11,0" Margin="8,0,0,0" Height="33" UseLayoutRounding="True"/>
+            </StackPanel>
         </Grid>
     </Border>
 </Grid>

@@ -11,6 +11,10 @@ Public Class FormMain
         Dim FeatureList As New List(Of KeyValuePair(Of Integer, String))
         '统计更新日志条目
         If BuildType = BuildTypes.Release Then
+            If LastVersion < 435 Then 'Release 2.100.2.1
+                FeatureList.Add(New KeyValuePair(Of Integer, String)(46, "修复：预览整合包更新弹窗底部按钮受新按钮样式亚像素舍入影响折行错位的问题，并修正存档备份目录按钮高度"))
+                BugCount += 1
+            End If
             If LastVersion < 433 Then 'Release 2.100.2.0
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(45, "新增：一键安装与更新 Mod，自动解析并下载未安装的前置，区分安装/更新/已安装（可降级）/已禁用状态"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(44, "新增：社区资源下载 V2，支持多选 MC 版本、加载器与标签，输入或改筛选自动重新搜索"))
