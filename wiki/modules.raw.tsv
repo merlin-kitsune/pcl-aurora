@@ -33517,6 +33517,7 @@
 33896	steam-letters		机械动力：来自蒸汽的信 (Create: Letter's in Steam)
 33897	seasonality		Seasonality
 33898	create-drinks	create-drinks	Create: Drinks
+33899	create-compact-worlds		机械动力：压缩空间 (Create: Compact Worlds)
 33900	wimblies		Wimblies
 33901	taintsuns-mob-tracker		Taintsun的生物追踪 (Taintsun's Mob Tracker)
 33902	gears-of-wear-a-quick-fix		常器速拾 (Gears of Wear:A Quick Fix)
@@ -33875,6 +33876,7 @@
 34359	teyvats-mobs		提瓦特生物 (Teyvat's Mobs)
 34360	hands-on-3d-cooking		Hands-On: 3D Cooking
 34361	sable-life		Sable Life
+34362	no-more-timeout		不要再超时了 (No More Timeouts)
 34363		withers-delight	凋灵乐事 (Wither's Delight)
 34364	pbps-gtnoexplosion		格雷保险 (PBP's GTnoexplosion)
 34366	homecooked-delight		家常乐事 (Homecooked Delight)
@@ -33975,3 +33977,53 @@
 34478	oxygen-breath	thinair-relived	吸氧 (oxygen breath)
 34479	dashlock		Dashlock
 34480	hairplus		Hair+
+34481	majruszs-progressive-difficulty-continued		Majrusz的进阶难度：延续 (Majrusz's Progressive Difficulty Continued)
+34482	cc-names-diffusion	cc-names-diffusion	CC编号牌：扩散 (CC Names-Diffusion)
+34483	starwardhearth		星引遥乡 (StarwardHearth)
+34486	slidejump		滑铲，轻功，纵云梯 (slidejump)
+34488	dragon-survival-visual		龙之生存：来客化身 (Dragon Survival: Visual)
+34489	santalera		檀香纪元 (SantalEra)
+34490	keel		龙骨 (Keel)
+34491	lapse		Lapse
+34492	naturalist		Naturalist Lag Fix
+34493		datatweak	Datatweak
+34494	weaverborn		Weaverborn
+34497		tacz-firstaid-compat	急救/医疗护理兼容 ([TaCZ] FirstAid Compat)
+34498	firstaid-hud-scale		急救/医疗护理 HUD比例表 (FirstAid HUD Scale)
+34500	chew-delight		嚼嚼乐事 (Chew Delight)
+34501	touhou-meigensou	touhou-meigensou	東方冥幻想 (Touhou Meigensou)
+34503	free-village		自由村庄 (Free Village)
+34504	create-ship-assembly		机械动力：船舶装配
+34505	silver-cinder		Silver&Cinder
+34506	wait-let-me-pose		Wait, Let Me Pose
+34507	dtt-dynamic-trees-tweaks		Dynamic Trees: Tweaks
+34508	stylish-golems		Stylish Golems
+34510	modfix-suite		模组修复合集 (ModFix Suite)
+34512	mob-forms		Mob Forms
+34513	charcoal-night-market		炭火夜市 (Charcoal Night Market)
+34515	create-arms-industry		机械动力：军械工业 (Create: Arms Industry)
+34516	fancylive2d	fl2d	FancyLive2D
+34518	maidcurios		女仆饰品栏调整 (MaidCurios)
+34519	ds-x-project-mach-compat		龙之生存 x 马赫计划 兼容 (DS x ProjecT MACH Compat)
+34520	tfs-twilight-forest-spells-irons-spells-addon		暮色法术 (Twilight Forest Spells - Iron's Spells Addon)
+34521	goety-neoawaken		诡厄巫法：新觉醒 (Goety:NeoAwaken)
+34523	wasteland-continent-22nd-century-shattered-planet		废土大陆22世纪 (WCC22-1)
+34524	advanced-netherite-tool		高级下界合金扩展 (Advanced Netherite Tool)
+34525		betterbookshelves	Bookshelf Inspector
+34526	teleport-anchor		传送锚点 (Teleport Anchor)
+34527	gd656killicon-ce-port		GD656Killicon CE port
+34529	puffish-apothic-attributes-fix		Pufferfish 与 Apothic 属性修复 (Pufferfish's Apothic Attributes Fix)
+34530	choco-mocha-core		可可摩卡核心 (Choco Mocha Core)
+34532	ae2-defrag		AE2 磁盘整理 (AE2 Defrag)
+34533	everfeast		长明宴桌 (EverFeast)
+34534	kubejs-astral-dice		KubeJS Astral Dice
+34537	customflammables		CustomFlammables
+34538	traveler-companion		远行者 - 和你的同伴踏上冒险之旅 (Traveler - Go on an adventure with your companion.)
+34541	sakura-memorial		繁樱幻忆 (Sakura Memorial)
+34542	sable-physics-compat	sablecompat	Sable: Physics Compat
+34543	pluvveils-better-sleep		PluvVeil的更好睡眠 (pluvveil's better sleep)
+34544		tinkers-construct-fabric-fly	匠魂3 Fabric 移植飞跃版 (Tinker's Construct Fabric Fly)
+34545		jietou-bawang	接头霸王 (Astrum)
+34547	hex-memory		咒法记忆 (Hex Memory)
+34549	villager-trade-swap		Villager Trade Swap
+34550	island-wave		Island Wave
